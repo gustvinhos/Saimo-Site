@@ -290,3 +290,7 @@ A lista `radios.txt` agora vem como `nome|endereço|logo|estilo|uf`. A tela de r
 - **Estatísticas pela conta**: horas por plataforma, horas de filmes, séries e TV ao vivo, e o que mais foi assistido (contrato: SaimoPlayer `docs/tempo-assistido.md`). Vai dentro do pacote que já era sincronizado, sem pedido novo ao Cloudflare. Conteúdo adulto não entra na lista.
 - Aviso de que o app é gratuito e cobrança é golpe.
 - TVs Samsung/LG: player redesenhado (PR #12), velocidades 0,5x a 2x funcionando na Samsung, 1,75x, "Limpar buscas".
+
+## 3.8.0, correção (19/12/2026)
+
+- TVs Samsung/LG: filmes e séries que começam com número ou símbolo voltam a abrir (`filmes-%23.txt`).

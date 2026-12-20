@@ -975,7 +975,7 @@ export class Api {
 
     const bases = await this.fetchBases();
     const letra = item.letra || item.title.charAt(0).toUpperCase();
-    const gaveta = /[A-Z]/.test(letra) ? letra : '#';
+    const gaveta = /[A-Z]/.test(letra) ? letra : '%23'; // '#' cru cortava o endereço
 
     try {
       const url = `${this.getBaseUrl('filmes')}filmes-${gaveta}.txt?t=${Date.now()}`;
@@ -1027,7 +1027,7 @@ export class Api {
 
     const bases = await this.fetchBases();
     const letra = item.letra || item.title.charAt(0).toUpperCase();
-    const gaveta = /[A-Z]/.test(letra) ? letra : '#';
+    const gaveta = /[A-Z]/.test(letra) ? letra : '%23'; // '#' cru cortava o endereço
 
     try {
       // 1. Descobre o pedaço da série em series-{gaveta}.txt
