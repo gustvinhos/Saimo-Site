@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { definirNotificarNoSistema, notificarNoSistema } from '../services/novosEpisodios';
 import { aoMudarAssistidos, duracaoLegivel, estatisticas, limparAssistidos } from '../services/assistidos';
+import { usoPorPlataforma } from '../services/uso';
 import { DESTAQUES, FUNDOS, TAMANHOS, aoMudarTema, definirTema, marcarAcessibilidade, temaAtual, type Acessibilidade, type Animacoes, type Fundo } from '../plataforma/tema';
 import {
   OPCOES, aoMudarEstiloDeLegenda, definirEstiloDeLegenda, estiloAtual, cssDaLegenda, type EstiloDeLegenda,
@@ -30,6 +31,30 @@ export function EstatisticasPessoais() {
             <div className="estat-cartao largo"><strong>{e.maisVista.titulo}</strong><span>Série mais vista · {e.maisVista.episodios} episódios</span></div>
           )}
         </div>
+      )}
+      {usoPorPlataforma().linhas.length > 0 && (
+        <>
+          <h3>Horas em todas as plataformas: {usoPorPlataforma().total}</h3>
+          <div className="estat-grade">
+            {usoPorPlataforma().linhas.map((l) => (
+              <div key={l.nome} className="estat-cartao"><strong>{l.tempo}</strong><span>{l.nome}</span></div>
+            ))}
+          </div>
+          <h3>Filmes, séries e TV ao vivo</h3>
+          <div className="estat-grade">
+            {usoPorPlataforma().tipos.map((l) => (
+              <div key={l.nome} className="estat-cartao"><strong>{l.tempo}</strong><span>{l.nome}</span></div>
+            ))}
+          </div>
+          {usoPorPlataforma().titulos.length > 0 && (
+            <>
+              <h3>O que você mais assistiu</h3>
+              <ol>
+                {usoPorPlataforma().titulos.map((t) => <li key={t.tipo + t.nome}><strong>{t.nome}</strong> · {t.tempo} · {t.tipo}</li>)}
+              </ol>
+            </>
+          )}
+        </>
       )}
       {!vazio && (
         <div className="ajustes-botoes">

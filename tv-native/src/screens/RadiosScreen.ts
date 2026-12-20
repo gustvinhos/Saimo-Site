@@ -1,5 +1,6 @@
 /** Rádios por estilo; OK toca em tela cheia e cima/baixo trocam a estação. */
 
+import { noAr } from '../../../src/services/uso';
 import { State } from '../core/State';
 import { Api, RadioStation } from '../core/Api';
 import { TVPlayerInstance } from '../player/TVPlayer';
@@ -92,6 +93,7 @@ export class RadiosScreen {
     SpatialNav.limpar();
     SpatialNav.pausado = true;
     State.emit('tela-cheia', true);
+    noAr(s.name, 'v');
     this.player.play({ url: s.url, title: s.name, isLive: true }).catch(() => {});
   }
 

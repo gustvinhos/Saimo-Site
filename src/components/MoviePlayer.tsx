@@ -25,6 +25,7 @@ import { fontePreferida, lembrarFonte } from '../utils/fontePreferida';
 import { resolveVodSources } from '../utils/resolveVodSources';
 import castService, { type CastMethod, type CastState } from '../services/castService';
 import * as telemetria from '../services/telemetria';
+import { noAr } from '../services/uso';
 import { episodiosDaTemporada, type EpisodioTmdb } from '../services/tmdbService';
 import './MoviePlayer.css';
 import './AvisoApp.css';
@@ -442,6 +443,7 @@ export const MoviePlayer = memo(function MoviePlayer({ movie, onBack, seriesInfo
     const url = ehExternaAddon ? urlAtiva : getProxiedUrl(urlAtiva);
     const tituloMonitor = seriesInfo?.seriesName || movie.seriesName || movie.name;
     telemetria.comecou('vod', tituloMonitor, urlAtiva, 1);
+    noAr(/adult|\+18|xxx/i.test(String(movie.category)) ? '' : tituloMonitor, seriesInfo || movie.type === 'series' ? 's' : 'f');
     const abertura = { titulo: tituloMonitor, url: urlAtiva, desde: performance.now(), avisado: false, falhou: false };
 
     const avisarFalha = (detalhe: string) => {

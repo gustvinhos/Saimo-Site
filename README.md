@@ -283,3 +283,10 @@ Modo Agrupar (padrão) / Todos / Escolher para Globo, SBT, Record e Band. Contra
 
 ## Rádios: filtros
 A lista `radios.txt` agora vem como `nome|endereço|logo|estilo|uf`. A tela de rádios filtra por estilo (15 estilos) e por estado, com fileiras "Rádios de <UF>"; sem as colunas novas, o estilo sai do nome da rádio.
+
+## 3.8.0 (19/12/2026)
+
+- **Verificar conexão** no fim dos Ajustes: internet, hora, servidor do Saimo, listas, DNS, proxy e velocidade, com relatório (contrato: SaimoPlayer `docs/verificar-conexao.md`).
+- **Estatísticas pela conta**: horas por plataforma, horas de filmes, séries e TV ao vivo, e o que mais foi assistido (contrato: SaimoPlayer `docs/tempo-assistido.md`). Vai dentro do pacote que já era sincronizado, sem pedido novo ao Cloudflare. Conteúdo adulto não entra na lista.
+- Aviso de que o app é gratuito e cobrança é golpe.
+- TVs Samsung/LG: player redesenhado (PR #12), velocidades 0,5x a 2x funcionando na Samsung, 1,75x, "Limpar buscas".

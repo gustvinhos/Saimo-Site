@@ -214,7 +214,13 @@ export class SearchScreen {
       subtitle: 'Buscar de novo',
       image: '',
       onClick: () => { this.currentQuery = t; this.updateQueryDisplay(); this.scheduleSearch(); },
-    })));
+    })).concat([{
+      id: 'search_recent_limpar',
+      title: 'Limpar buscas',
+      subtitle: 'Apaga as recentes',
+      image: '',
+      onClick: () => { try { localStorage.removeItem(RECENTES); } catch { /* sem armazenamento */ } this.mostrarRecentes(); this.keyboard.focusFirst(); },
+    }]));
   }
 
   private guardarRecente(q: string) {

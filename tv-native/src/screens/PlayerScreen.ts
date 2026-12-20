@@ -9,6 +9,7 @@ import { painelFechouHa } from '../components/Escolha';
 import { MODOS_TELA, aplicarModoTela, guardarModoTela, limparModoTela, modoTelaAtual } from '../core/ModoTela';
 import { resolverDinamica } from '../core/Dinamica';
 import { State } from '../core/State';
+import { noAr } from '../../../src/services/uso';
 import { ehAssistido, marcarAssistido, somarTempo } from '../../../src/services/assistidos';
 import { estiloAtual } from '../../../src/plataforma/legendaEstilo';
 import { Storage, VODProgress } from '../core/Storage';
@@ -365,6 +366,7 @@ export class PlayerScreen {
 
     try {
       LogoCarregando.mostrar((vod as { poster?: string; logo?: string }).poster || (vod as { logo?: string }).logo);
+      noAr(State.unlockedExtras ? '' : vod.title, vod.isSeries ? 's' : 'f');
       await this.player.play({
         url: streamUrl,
         title,
@@ -399,6 +401,7 @@ export class PlayerScreen {
   }
 
   leave() {
+    noAr('');
     this.entrada++;
     this.esquecerBusca();
     LogoCarregando.esconder();
@@ -728,7 +731,7 @@ export class PlayerScreen {
   }
 
   selectVelocidade(recusada?: number) {
-    const opcoes = [0.5, 0.75, 1, 1.25, 1.5, 2];
+    const opcoes = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
     const nome = (v: number) => (v === 1 ? 'Normal (1×)' : `${String(v).replace('.', ',')}×`);
     // Samsung: o vídeo roda no AVPlay e só ele muda a velocidade (o <video> é só a janela).
     const titulo = recusada ? `Velocidade · ${nome(recusada)} não funciona neste vídeo nesta TV` : 'Velocidade';

@@ -1,4 +1,7 @@
 import { LOJA } from '../loja';
+import { verificarConexao as testarConexao } from '../../../src/services/verificarConexao';
+import { fetchDasListas } from '../core/cofre';
+import { usoPorPlataforma } from '../../../src/services/uso';
 import { Escolha } from '../components/Escolha';
 import { Api } from '../core/Api';
 import {
@@ -103,6 +106,36 @@ export class SettingsScreen {
   /** No perfil Kids os Ajustes pedem o código (a criança não mexe nas listas nem nos ajustes). */
   private liberado = false;
   private caixa: HTMLElement | null = null;
+
+  /** Verificar conexão: testa tudo e mostra o relatório numa caixa. */
+  private async verificarConexao() {
+    const caixa = document.createElement('div');
+    caixa.className = 'tv-conta logada';
+    caixa.innerHTML = `
+      <div class="tv-perfis-titulo">Verificando a conexão</div>
+      <div class="tv-conexao-linhas"></div>
+      <div class="tv-perfis-acoes"><div class="tv-btn nav-focusable" data-nav="true">Fechar</div></div>`;
+    const titulo = caixa.querySelector<HTMLElement>('.tv-perfis-titulo')!;
+    const linhas = caixa.querySelector<HTMLElement>('.tv-conexao-linhas')!;
+    const fechar = caixa.querySelector<HTMLElement>('.tv-btn')!;
+    fechar.addEventListener('click', () => {
+      this.mostrarCaixa(null);
+      this.renderSettings();
+      setTimeout(() => { const i = document.getElementById('setting-conexao'); if (i) SpatialNav.focus(i); }, 50);
+    });
+    this.mostrarCaixa(caixa);
+    setTimeout(() => SpatialNav.focus(fechar), 50);
+    const r = await testarConexao(Api.enderecoSaimo('canais'), Api.enderecoSaimo('filmes'), fetchDasListas,
+      (texto) => { linhas.textContent = texto; });
+    titulo.textContent = r.veredito;
+    linhas.textContent = '';
+    for (const l of r.linhas) {
+      const linha = document.createElement('div');
+      linha.className = 'tv-perfis-sub';
+      linha.textContent = `${l.ok === null ? '–' : l.ok ? '✓' : '✗'} ${l.texto}`;
+      linhas.appendChild(linha);
+    }
+  }
 
   private mostrarCaixa(c: HTMLElement | null) {
     this.caixa?.remove();
@@ -234,6 +267,7 @@ export class SettingsScreen {
         const pos = (perfilAtivo().kids ? 0 : 1) + n;
         addOption(`grupo-${x.id}`, x.nome, x.sobre, () => { this.abrirGrupo(x.id, pos); });
       });
+      addOption('conexao', 'Verificar conexão', 'Internet, servidor, DNS, bloqueios e velocidade', () => { void this.verificarConexao(); });
       // O clique de cada linha redesenha a lista: o grupo aberto troca a tela logo em seguida.
       return;
     }
@@ -249,6 +283,10 @@ export class SettingsScreen {
     addSection('Suas estatísticas');
     const est = estatisticas();
     addOption('estat-tempo', 'Tempo assistido', est.tempoTotal < 60 ? 'Ainda nada' : duracaoLegivel(est.tempoTotal), () => {});
+    const uso = usoPorPlataforma();
+    addOption('estat-plataformas', 'Horas em todas as plataformas', uso.linhas.length ? `${uso.total} · ${uso.linhas.map((l) => `${l.nome}: ${l.tempo}`).join(' · ')}` : 'Ainda nada', () => {});
+    addOption('estat-tipos', 'Filmes, séries e TV ao vivo', uso.tipos.map((l) => `${l.nome}: ${l.tempo}`).join(' · '), () => {});
+    uso.titulos.slice(0, 10).forEach((t, i) => addOption(`estat-visto-${i}`, `${i + 1}. ${t.nome}`, `${t.tempo} · ${t.tipo}`, () => {}));
     addOption('estat-filmes', 'Filmes concluídos', String(est.filmes), () => {});
     addOption('estat-eps', 'Episódios concluídos', `${est.episodios}${est.series ? ` · ${est.series} séries` : ''}`, () => {});
     if (est.maisVista) addOption('estat-top', 'Série mais vista', `${est.maisVista.titulo} (${est.maisVista.episodios})`, () => {});

@@ -5,6 +5,7 @@
  * própria para mandar o endereço a alguém. Não aparece em menu nenhum.
  */
 
+import { AvisoGolpe } from './AvisoGolpe';
 import { useEffect } from 'react';
 import { DoacaoConteudo } from './DoacaoConteudo';
 import './ApoiePagina.css';
@@ -16,6 +17,7 @@ export function ApoiePagina() {
 
   return (
     <main className="apoie-pagina">
+      <AvisoGolpe />
       <div className="saimo-doacao-card apoie-pagina-card">
         <DoacaoConteudo tituloId="apoie-titulo" />
       </div>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AvisoGolpe } from '../components/AvisoGolpe';
 import { Link, useNavigate } from 'react-router-dom';
 import { PAGINAS_LEGAIS, SITE } from './config';
 import { Cabecalho, Rodape } from './Moldura';
@@ -1505,6 +1506,7 @@ export function Landing() {
       </aside>
       <Cabecalho ancoras />
       <main>
+        <AvisoGolpe />
         <Heroi />
         <Faixa />
         <Manifesto />

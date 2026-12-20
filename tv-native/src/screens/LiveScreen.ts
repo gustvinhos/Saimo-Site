@@ -5,6 +5,7 @@
  * Seletor de Fontes acessível por Direita, Play/Pause, Tools ou pelas Teclas Coloridas.
  */
 
+import { noAr } from '../../../src/services/uso';
 import { State } from '../core/State';
 import { ehCanalDeAddon, resolverCanalDeAddon } from '../../../src/utils/addonCanais';
 import { Addons } from '../core/Addons';
@@ -321,6 +322,7 @@ export class LiveScreen {
         const h = fontes[0].headers || {};
         alvo = { url: fontes[0].url, referer: h.Referer || h.referer, userAgent: h['User-Agent'] || h['user-agent'] };
       }
+      noAr(/adult|\+18|xxx/i.test(String(channel.category)) ? '' : channel.name, 'v');
       await this.player.play({
         url: alvo.url,
         title: channel.name,

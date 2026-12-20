@@ -372,6 +372,16 @@ export class TizenAVPlayer implements TVPlayerInstance {
       return true;
     }
     if (this.backend === 'avplay' && this.isPrepared) {
+      // O AVPlay só tem velocidades inteiras de avanço (e sem som): 0,5x a 1,75x não fazem
+      // nada e 2x fica mudo. Fora do 1x o vídeo passa para o <video> da TV, que tem as duas
+      // coisas, no mesmo ponto. Fonte que exige cabeçalho próprio só abre no AVPlay.
+      const fonte = this.currentSource;
+      if (v !== 1 && fonte && !fonte.isLive && !exigeCabecalho(fonte)) {
+        this.velocidade = v;
+        this.pendingSeek = this.getCurrentTime();
+        void this.startHls(fonte, this.playGen);
+        return true;
+      }
       if (!this.aplicarVelocidadeAvplay(v)) return false;
       this.velocidade = v;
       return true;

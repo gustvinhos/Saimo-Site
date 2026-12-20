@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { AvisoGolpe } from './AvisoGolpe';
 import { useNavigate } from 'react-router-dom';
 import { buscarVersao, type Plataforma, type Versao } from '../services/versao';
 import {
@@ -399,6 +400,7 @@ export function AppDownload() {
       </header>
 
       <main className="download-main">
+        <AvisoGolpe />
         <section className="download-hero">
           <h1>Baixe o Saimo<span>TV</span></h1>
           <p>Grátis, sem cadastro obrigatório. Escolha onde vai assistir.</p>

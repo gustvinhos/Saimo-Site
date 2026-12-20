@@ -1,0 +1,19 @@
+.aviso-golpe {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-sizing: border-box;
+  width: min(900px, calc(100% - 32px));
+  margin: 16px auto;
+  padding: 16px 20px;
+  border: 2px solid #ffc21a;
+  border-radius: 14px;
+  background: #3b1d00;
+  color: #fff;
+  text-align: center;
+  line-height: 1.45;
+  position: relative;
+  z-index: 2;
+}
+.aviso-golpe strong { color: #ffd34d; font-size: 1.15rem; }
+.aviso-golpe span { font-size: 1rem; }

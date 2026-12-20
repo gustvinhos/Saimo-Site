@@ -11,6 +11,7 @@
  * Site: entra com o e-mail (código de 6 números) e aprova TVs pelo código do QR.
  * TV: mostra o QR (pedirCodigoDaTv) e espera o celular aprovar (conferirAprovacao).
  */
+import { aplicarUso, iniciarContadorDeUso, pacoteDeUso } from '../services/uso';
 import { aoMudarPersonalizado, aplicarPersonalizado, pacotePersonalizado } from '../utils/personalizado';
 import { aoMudarRegionais } from '../utils/canaisRegionais';
 import type { Json } from '../types/json';
@@ -230,6 +231,7 @@ export function montarPacote(a: Adaptador): Obj {
     ...(Array.isArray(extras.addonsRemovidos) ? { addonsRemovidos: extras.addonsRemovidos } : {}),
     ...(extras.debrid ? { debrid: extras.debrid } : {}),
     ...pacotePersonalizado(),
+    ...(pacoteDeUso() ? { uso: pacoteDeUso() } : {}),
   };
 }
 
@@ -253,6 +255,7 @@ export function aplicarPacote(a: Adaptador, p: Obj): void {
   if (p.listas && a.aplicarListas) void a.aplicarListas(p.listas).catch(() => { /* lista fora do ar: segue */ });
   if ((Array.isArray(p.addons) || Array.isArray(p.addonsRemovidos) || p.debrid) && a.aplicarAddons) { try { a.aplicarAddons(p); } catch { /* mantém os daqui */ } }
   aplicarPersonalizado(p);
+  aplicarUso(p.uso);
   a.avisarTelas?.();
 }
 
@@ -340,6 +343,7 @@ export function agendar(ms = 15000): void {
 let iniciada = false;
 /** Na abertura: liga a sincronia (abrir, voltar para a aba, mudanças, a cada 10 min). */
 export function iniciarConta(a: Adaptador): void {
+  iniciarContadorDeUso();
   adaptador = a;
   if (iniciada) return;
   iniciada = true;

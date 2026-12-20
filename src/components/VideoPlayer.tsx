@@ -17,6 +17,7 @@ import { audioInteligenteService } from '../services/audioInteligente';
 import { zeroDelayService, EVENTO_ZERO_DELAY, type ModoZeroDelay } from '../services/zeroDelay';
 import { iniciarVigiaAoVivo, type VigiaAoVivoHandle, type LatenciaInfo } from '../utils/vigiaAoVivo';
 import * as telemetria from '../services/telemetria';
+import { noAr } from '../services/uso';
 import { fonteDoCanal, guardarFonteDoCanal } from '../utils/fonteDoCanal';
 import './VideoPlayer.css';
 import './AvisoApp.css';
@@ -461,6 +462,7 @@ export const VideoPlayer = memo(function VideoPlayer({
     const posicaoDaFonte = urlsDasFontes.indexOf(source.url) + 1;
     const chaveAbertura = `${channel.id}|${reloadTick}`;
     telemetria.comecou('live', channel.name, source.url, posicaoDaFonte, aberturaRef.current !== chaveAbertura);
+    noAr(/adult|\+18|xxx/i.test(String(channel.category)) ? '' : channel.name, 'v');
     aberturaRef.current = chaveAbertura;
     tentativaRef.current = { titulo: channel.name, url: source.url, fonte: posicaoDaFonte, desde: performance.now(), avisado: false };
 

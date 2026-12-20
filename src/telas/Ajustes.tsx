@@ -24,6 +24,7 @@ import {
 import { adicionarLista, lerListaBaixada, resumoContagemLista } from '../services/minhasListas';
 import type { Channel } from '../types/channel';
 import './Ajustes.css';
+import { VerificarConexao } from '../components/VerificarConexao';
 import { IconeMaterial, type NomeIcone } from '../components/IconeMaterial';
 import { MinhasListas } from './MinhasListas';
 import { abrirModalDoacao } from '../services/doacaoService';
@@ -239,6 +240,7 @@ function AjustesConteudo() {
               </button>
             ))}
           </nav>
+          <VerificarConexao />
         </>)}
         {g && (<>
           <div className="ajustes-grupo-topo">

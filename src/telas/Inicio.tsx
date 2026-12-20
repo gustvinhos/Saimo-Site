@@ -3,6 +3,7 @@
  * alto, e fileiras embaixo: Continue assistindo, Ao vivo agora (cartões largos
  * com o programa no ar), Favoritos e os destaques do catálogo.
  */
+import { AvisoGolpe } from '../components/AvisoGolpe';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Abertura } from '../components/Abertura';
@@ -117,6 +118,7 @@ export function Inicio() {
       <Abertura />
       <BarraTopo />
       <Heroi item={heroi} />
+      <AvisoGolpe />
 
       {!links.canais && !temMinhas && !temAddons && <SemLista tipo="canais" />}
       {!temVod && !temAddons && <SemLista tipo="filmes" />}
