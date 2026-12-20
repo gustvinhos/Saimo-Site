@@ -117,8 +117,8 @@ export function Inicio() {
     <div className="tela tela-com-barra">
       <Abertura />
       <BarraTopo />
-      <Heroi item={heroi} />
       <AvisoGolpe />
+      <Heroi item={heroi} />
 
       {!links.canais && !temMinhas && !temAddons && <SemLista tipo="canais" />}
       {!temVod && !temAddons && <SemLista tipo="filmes" />}

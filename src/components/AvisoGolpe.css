@@ -17,3 +17,6 @@
 }
 .aviso-golpe strong { color: #ffd34d; font-size: 1.15rem; }
 .aviso-golpe span { font-size: 1rem; }
+
+/* No início do app o aviso vem antes do destaque: desce o suficiente para não ficar sob a barra fixa. */
+.tela-com-barra > .aviso-golpe { margin-top: 84px; margin-bottom: 0; }
