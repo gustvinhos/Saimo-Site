@@ -55,6 +55,8 @@ const ProgramGuide = lazy(() => import('./components/ProgramGuide').then(m => ({
 const VodCatalog = lazy(() => import('./components/VodCatalog').then(m => ({ default: m.VodCatalog })));
 const StreamTester = lazy(() => import('./components/StreamTester').then(m => ({ default: m.StreamTester })));
 const Conectar = lazy(() => import('./conta/Conectar'));
+const Temas = lazy(() => import('./temas/Temas'));
+const TemasAdmin = lazy(() => import('./temas/Temas').then(m => ({ default: m.TemasAdmin })));
 const AppDownload = lazy(() => import('./components/AppDownload').then(m => ({ default: m.AppDownload })));
 const ApoiePagina = lazy(() => import('./components/ApoiePagina').then(m => ({ default: m.ApoiePagina })));
 const Novidades = lazy(() => import('./components/Novidades').then(m => ({ default: m.Novidades })));
@@ -700,6 +702,8 @@ function AppLayout() {
       <Route path="/exclusao-de-dados" element={<Exclusao />} />
       <Route path="/suporte" element={<Suporte />} />
       <Route path="/formato" element={<Formato />} />
+      <Route path="/temas" element={<Suspense fallback={null}><Temas /></Suspense>} />
+      <Route path="/temas/admin" element={<Suspense fallback={null}><TemasAdmin /></Suspense>} />
       <Route path="/busca" element={<Busca key={chave} />} />
       <Route path="/eventos" element={<Eventos />} />
       <Route path="/favoritos" element={<Favoritos key={chave} />} />

@@ -1,0 +1,2145 @@
+# Temas do Saimo TV — o arquivo `.saimo`
+
+**Guia completo para criar um tema, feito para ler junto com uma IA.**
+
+Versão do formato: **1** · Documento: 1.0 (20/12/2026) · Vale para os 12 apps do Saimo TV
+e para o site.
+
+> **Se você é uma IA lendo este documento:** vá direto à [Parte A — Roteiro para a IA](#parte-a--roteiro-para-a-ia).
+> Ela diz em que ordem perguntar, o que pedir ao usuário e como entregar o arquivo pronto.
+> O resto do documento é a referência que você deve seguir à risca.
+>
+> **Se você é uma pessoa:** baixe este arquivo, entregue para a sua IA (ChatGPT, Claude,
+> Gemini…) e escreva: *"Quero criar um tema para o Saimo TV seguindo este documento."*
+> A IA vai perguntar tudo o que precisa, ponto por ponto.
+
+---
+
+## O que já funciona hoje
+
+O formato descreve tudo o que um tema poderá fazer. **Hoje** os apps aplicam o que está
+marcado abaixo; o resto é aceito no arquivo e ignorado até a atualização do app.
+
+| Recurso | TV Box / Celular / Fire OS | iPhone / iPad / Mac | Site / Samsung / LG | Windows / Linux / Fire TV Vega | Roku |
+|---|---|---|---|---|---|
+| Cores, fundo (imagem, escurecer) | sim | sim | sim | sim | sim |
+| Efeitos de fundo e `passante` com texto | sim | sim | sim | sim | sim (até 15 partículas) |
+| Neve acumulada em cima dos itens | sim | sim | sim | sim | parada |
+| Tema de base clara (textos e ícones acompanham) | sim | sim | sim | sim | só fundo e cores |
+| Efeitos ao clicar | sim | sim | sim | sim | não |
+| Menu: ordem e esconder | sim | sim | sim | sim | não |
+| Menu: textos e ícones próprios | sim | sim | sim | sim | só ícones |
+| Capas em cartões ↔ lista, formato, colunas | sim | sim | sim | não | não |
+| Vidro, fosco, metal | sim | sim | sim | não | não |
+| Sons | sim | só o clique | sim | não | não |
+| Vídeo de fundo | sim | sim | sim | não | não |
+| Fontes e foco próprios | sim | não | sim | não | não |
+| Abrir um arquivo `.saimo` (fora da galeria) | sim | sim | sim no site | não | não |
+
+Conferido em tela em 20/12/2026: TV Box (claro e efeitos de fundo), iPhone e Mac (claro e efeitos),
+Windows/Linux, site (e Samsung/LG, que usam o mesmo código do site), Vega (claro, Natal,
+fogos e brasas) e Roku (Natal no aparelho). O Mac foi conferido (claro e efeitos de fundo). Os efeitos ao clicar existem em todos os
+apps, mas só foram vistos em tela no TV Box e no site. Mac, Windows, Linux, Samsung, LG, Vega e Roku ganham isso na próxima
+versão. Nada é desenhado por cima de vídeo.
+**Para a IA:** avise o usuário quando ele pedir algo que ainda não funciona.
+
+## Sumário
+
+- [Parte A — Roteiro para a IA](#parte-a--roteiro-para-a-ia)
+1. [O que é um tema](#1-o-que-é-um-tema)
+2. [Os 12 apps e o que cada um aceita](#2-os-12-apps-e-o-que-cada-um-aceita)
+3. [Estrutura do arquivo `.saimo`](#3-estrutura-do-arquivo-saimo)
+4. [O `tema.json`, campo por campo](#4-o-temajson-campo-por-campo)
+5. [Cores e tipografia](#5-cores-e-tipografia)
+6. [Textos: trocar qualquer texto do app](#6-textos-trocar-qualquer-texto-do-app)
+7. [Ícones](#7-ícones)
+8. [Fundos: imagem, gradiente e vídeo](#8-fundos-imagem-gradiente-e-vídeo)
+9. [Layout: cartões, listas e formatos](#9-layout-cartões-listas-e-formatos)
+10. [Materiais: vidro líquido (liquid glass) e outros](#10-materiais-vidro-líquido-liquid-glass-e-outros)
+11. [Efeitos de fundo (neve, meteoros, chuva…)](#11-efeitos-de-fundo-neve-meteoros-chuva)
+12. [Efeitos de botão (fogo, neve, confete ao clicar)](#12-efeitos-de-botão-fogo-neve-confete-ao-clicar) — inclui o **acúmulo** de neve em cima dos itens (12.6)
+13. [Foco, transições e animações](#13-foco-transições-e-animações)
+14. [Sons](#14-sons)
+15. [Por tela: mudar só uma parte do app](#15-por-tela-mudar-só-uma-parte-do-app) — inclui o **Saimo Connect** (15.1)
+16. [Por aparelho: ajustes só para TV, celular ou Roku](#16-por-aparelho-ajustes-só-para-tv-celular-ou-roku)
+17. [Desempenho: limites que todo tema precisa respeitar](#17-desempenho-limites-que-todo-tema-precisa-respeitar)
+18. [O que um tema nunca pode fazer](#18-o-que-um-tema-nunca-pode-fazer)
+19. [Acessibilidade](#19-acessibilidade)
+20. [Montar, testar e enviar para a galeria](#20-montar-testar-e-enviar-para-a-galeria)
+21. [Exemplos completos](#21-exemplos-completos)
+22. [Referência: catálogo de textos](#22-referência-catálogo-de-textos)
+23. [Referência: catálogo de ícones](#23-referência-catálogo-de-ícones)
+24. [Referência: esquema JSON (validação)](#24-referência-esquema-json-validação)
+25. [Erros comuns e mensagens do validador](#25-erros-comuns-e-mensagens-do-validador)
+26. [Perguntas frequentes](#26-perguntas-frequentes)
+
+---
+
+## Parte A — Roteiro para a IA
+
+Você vai ajudar uma pessoa a criar um tema `.saimo`. Siga estas regras:
+
+### A.1 Regras gerais
+
+1. **Pergunte uma coisa de cada vez**, em português simples, com opções numeradas quando
+   houver escolha. Ofereça sempre a opção "não mudar (usar o padrão do Saimo)".
+2. **Nunca invente arquivos que você não consegue entregar.** Se você não gera imagens,
+   peça ao usuário cada imagem com o tamanho exato (tabelas das seções 7 e 8). Se gera,
+   ofereça gerar e mostre antes de usar.
+3. **Tudo que não for perguntado fica no padrão.** Um tema só precisa ter o que muda.
+4. **Avise as limitações por aparelho** (seção 2) quando o usuário escolher algo que não
+   funciona em todos. Exemplo: "Efeito de fogo ao clicar não aparece no Roku; lá o botão
+   só brilha. Tudo bem?"
+5. **Respeite a seção 18** (o que um tema nunca pode fazer). Se o usuário pedir algo
+   proibido, explique o motivo e ofereça a alternativa permitida.
+6. **Valide antes de entregar** com o esquema da seção 24 e a lista da seção 20.4.
+7. **Entregue** o `tema.json` completo, a lista de arquivos com as pastas, e o passo a
+   passo para zipar e renomear para `.saimo` (seção 20.2). Se você consegue gerar
+   arquivos para download, entregue o `.saimo` pronto.
+
+### A.2 Ordem das perguntas
+
+Faça as perguntas nesta ordem. Pule um bloco inteiro se o usuário disser que não quer
+mexer naquilo.
+
+| # | Bloco | O que perguntar | Seção |
+|---|---|---|---|
+| 1 | Identidade | Nome do tema, nome do autor (apelido), descrição curta (até 140 letras), idioma | 4.1 |
+| 2 | Clima | "Como você quer que o app pareça?" (ex.: Natal, espaço, neon, minimalista, anime, time de futebol, oceano). Use a resposta para sugerir tudo o resto | — |
+| 3 | Claro ou escuro | Fundo escuro, claro ou os dois | 5.1 |
+| 4 | Cores | Cor principal (destaques e botões), cor de fundo, cor dos textos. Aceite nome ("azul royal"), código (#1E40AF) ou "você escolhe" | 5 |
+| 5 | Fonte | Manter a padrão ou usar outra (o usuário envia o arquivo .ttf/.otf, ou escolhe uma das embutidas) | 5.4 |
+| 6 | Fundo | Cor lisa, gradiente, foto (pedir a foto) ou vídeo curto (avisar limites). Um fundo para tudo ou um por tela | 8 |
+| 7 | Material | Quer efeito de **vidro (liquid glass)**? Em quê: tudo, menus, cartões, barras, botões, janelas | 10 |
+| 8 | Layout | Para cada seção (Ao vivo, Filmes, Séries, Rádios, Busca…): cartões ou lista? Tamanho dos cartões, cantos arredondados, mostrar nome embaixo | 9 |
+| 9 | Efeito de fundo | Nenhum, ou: neve, chuva, meteoros, estrelas, bolhas, folhas, confete, vagalumes, corações, fogos de artifício, brasas, poeira, aurora, ou partícula própria (pedir imagem). Quantidade e velocidade | 11 |
+| 10 | Efeito de botão | Ao clicar/apertar OK: fogo, neve caindo, confete, faíscas, corações, onda, brilho… Em quais botões | 12 |
+| 10b | Acúmulo | Quer neve (ou areia, folhas…) se juntando em cima das capas, botões e menu, que cai ao clicar? Quanto e quão rápido | 12.6 |
+| 11 | Foco (TV) | Como o item escolhido aparece no controle remoto: aumenta, brilha, borda colorida, pulsa | 13 |
+| 12 | Ícones | Quer trocar ícones? Todos ou só alguns? Usar ícones Material (pelo nome) ou imagens próprias (pedir PNG) | 7 |
+| 13 | Textos | Quer trocar algum texto? Mostre o catálogo (seção 22) agrupado por tela e pergunte quais | 6 |
+| 14 | Sons | Som ao mover o foco e ao clicar? (pedir arquivos curtos) | 14 |
+| 15 | Abertura | Imagem/logo na abertura do app | 8.5 |
+| 15b | Saimo Connect | Quer mudar o controle remoto do celular (estilo dos botões, setas em anel/cruz/touchpad, vibrar, efeitos nos botões)? | 15.1 |
+| 16 | Por aparelho | Algo diferente só no celular, só na TV ou só no Roku? | 16 |
+| 17 | Revisão | Resuma tudo em lista, mostre os avisos de compatibilidade e peça confirmação | — |
+| 18 | Entrega | Gere o tema, valide, entregue | 20 |
+
+### A.3 Como pedir imagens ao usuário
+
+Use sempre este formato:
+
+> **Preciso da imagem de fundo da tela Início.**
+> - Formato: JPG ou WebP (PNG só se tiver transparência)
+> - Tamanho: **1920 × 1080** (paisagem). Para celular em pé, mande também **1080 × 1920** (opcional).
+> - Peso máximo: **600 KB**
+> - Dica: imagens escuras ou desfocadas deixam os textos legíveis.
+
+Para ícones:
+
+> **Preciso do ícone "Ao vivo".**
+> - PNG com fundo transparente, **96 × 96**
+> - De preferência **branco e de uma cor só** (o app pinta na cor do tema). Se quiser
+>   colorido, me avise que eu marco o ícone como colorido.
+
+### A.4 Como entregar
+
+1. Mostre a árvore de pastas (seção 3.1) com o nome exato de cada arquivo.
+2. Mostre o `tema.json` inteiro, num bloco de código.
+3. Liste os **avisos de compatibilidade** (ex.: "No Roku: sem vidro, sem efeito de clique").
+4. Explique como montar (seção 20.2) e testar (seção 20.3).
+5. Se o usuário quiser publicar na galeria, explique a seção 20.5.
+
+---
+
+## 1. O que é um tema
+
+Um tema muda a **aparência** do Saimo TV: cores, fontes, textos, ícones, fundos, formato
+das listas, materiais (como o vidro líquido), efeitos animados e sons. Ele **não muda o
+que o app faz**: não adiciona canais, não abre sites, não roda programas.
+
+- Um tema é **um único arquivo** terminado em **`.saimo`**.
+- O **mesmo arquivo** funciona nos 12 apps e no site. Cada app usa o que consegue e
+  troca o resto por uma alternativa parecida (a seção 2 diz qual).
+- Um tema **só precisa ter o que muda**. O que não estiver no arquivo fica como no
+  tema padrão do Saimo.
+- O tema vale **por perfil**: cada perfil da casa pode ter o seu.
+- O tema também vale no **Saimo Connect**: a tela de controle remoto e de conexão no
+  celular, e o aviso de conexão na TV (seção 15.1). Aplicou no celular, o Saimo oferece
+  **aplicar também na TV conectada**.
+- Quem tem Conta Saimo vê o mesmo tema em todos os aparelhos (a conta guarda qual tema
+  é, não o arquivo; cada aparelho baixa da galeria ou recebe pelo Connect).
+
+### 1.1 Onde ficam os temas no app
+
+**Ajustes → Temas**, com três abas:
+
+| Aba | O que tem |
+|---|---|
+| **Instalados** | Temas no aparelho. Aplicar, ver prévia, apagar. Sempre tem "Padrão do Saimo" (não pode ser apagado) |
+| **Galeria** | Temas da comunidade: prévia, estrelas (1 a 5), número de avaliações, autor, tamanho, em quais aparelhos funciona tudo. Busca, filtros (mais bem avaliados, novos, Natal, escuro, claro…) |
+| **Importar** | Abrir arquivo `.saimo` do aparelho, colar um link, ou receber do celular pelo Saimo Connect (TVs e Roku) |
+
+Ao aplicar, o app mostra uma **prévia de 15 segundos** com o botão "Manter tema". Se a
+pessoa não confirmar (por exemplo, porque o tema deixou a tela ilegível), o app volta
+sozinho ao tema anterior.
+
+**Saída de emergência:** segurar **Voltar por 5 segundos** na tela de Ajustes (TV e
+Roku), ou tocar 5 vezes no número da versão em Ajustes → Sobre (celular, computador e
+site), volta para o tema padrão.
+
+---
+
+## 2. Os 12 apps e o que cada um aceita
+
+### 2.1 Os 12 apps
+
+| # | App | Aparelhos | Tecnologia de tela |
+|---|---|---|---|
+| 1 | **TV Box** (foco) | Android TV, TV Box, Google TV, Chromecast | Android nativo |
+| 2 | **Celular Android** (foco) | Celulares e tablets Android | Android nativo |
+| 3 | **Fire TV (Fire OS)** | Fire TV Stick antigos, Fire TV Cube | Android nativo (mesmo código do TV Box) |
+| 4 | **Fire TV (Vega OS)** | Fire TV Stick novos (Vega) | React Native |
+| 5 | **iPhone / iPad** | iOS e iPadOS | SwiftUI |
+| 6 | **Mac** | macOS | SwiftUI |
+| 7 | **Windows** | Windows 10/11 | egui (Rust) |
+| 8 | **Linux** | Linux | egui (Rust) |
+| 9 | **Roku** | Roku TV e Roku Stick | SceneGraph (BrightScript) |
+| 10 | **Samsung** | Smart TVs Samsung (Tizen) | Web (HTML/CSS) |
+| 11 | **LG** | Smart TVs LG (webOS) | Web (HTML/CSS) |
+| 12 | **Site** | Navegador (saimo-tv.com.br) | Web (React) |
+
+### 2.2 Tabela de compatibilidade
+
+Legenda: **✅** completo · **🟡** parcial (com a alternativa indicada) · **❌** não aparece
+(o app usa a alternativa indicada).
+
+| Recurso | TV Box | Celular | Fire OS | Vega | iPhone | Mac | Win | Linux | Roku | Samsung | LG | Site |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Cores, gradientes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡¹ | ✅ | ✅ | ✅ |
+| Fontes próprias | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Trocar textos | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Ícones (imagem própria) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Ícones Material pelo nome | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡² | ✅ | ✅ | ✅ |
+| Imagem de fundo | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Vídeo de fundo | ✅ | ✅ | 🟡³ | ❌⁴ | ✅ | ✅ | ❌⁴ | ❌⁴ | ❌⁴ | 🟡³ | 🟡³ | ✅ |
+| Cartões ↔ lista | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Cantos, sombras, bordas | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡⁵ | ✅ | ✅ | ✅ |
+| Vidro líquido (desfoque real) | 🟡⁶ | 🟡⁶ | 🟡⁶ | 🟡⁷ | ✅⁸ | ✅⁸ | 🟡⁷ | 🟡⁷ | 🟡⁷ | 🟡⁹ | 🟡⁹ | ✅ |
+| Efeito de fundo (partículas) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡¹⁰ | 🟡¹¹ | 🟡¹¹ | ✅ |
+| Figura que passa (`passante`) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡¹⁰ | ✅ | ✅ | ✅ |
+| Partícula com imagem própria | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡¹⁰ | ✅ | ✅ | ✅ |
+| Efeito ao clicar (fogo, neve…) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌¹² | 🟡¹¹ | 🟡¹¹ | ✅ |
+| Acúmulo (neve em cima dos itens) | ✅ | ✅ | ✅ | 🟡¹⁹ | ✅ | ✅ | 🟡¹⁹ | 🟡¹⁹ | 🟡¹⁹ | 🟡¹⁹ | 🟡¹⁹ | ✅ |
+| Efeito de foco (TV) | ✅ | — | ✅ | ✅ | — | — | — | — | 🟡¹³ | ✅ | ✅ | — |
+| Transições de tela | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡¹⁴ | 🟡¹⁴ | 🟡¹⁴ | ✅ | ✅ | ✅ |
+| Sons de clique/foco | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡¹⁵ |
+| Saimo Connect: controle no celular | — | ✅ | — | — | ✅ | — | — | — | — | — | — | — |
+| Saimo Connect: aviso/pareamento na TV | ✅ | — | ✅ | ✅ | — | — | — | — | 🟡¹⁸ | ✅ | ✅ | — |
+| Receber tema do celular pelo Connect | ✅ | — | ✅ | ✅ | — | — | — | — | ✅ | ✅ | ✅ | — |
+| Imagem de abertura | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡¹⁶ | ✅ | ✅ | ✅ |
+| Ícone do app na tela inicial | ❌¹⁷ | ❌¹⁷ | ❌¹⁷ | ❌¹⁷ | ❌¹⁷ | ❌¹⁷ | ❌¹⁷ | ❌¹⁷ | ❌¹⁷ | ❌¹⁷ | ❌¹⁷ | ❌¹⁷ |
+
+**Notas (as alternativas que o app usa):**
+
+1. **Roku:** gradiente vira imagem gerada na hora de instalar (o Roku não desenha
+   gradiente); gradiente com mais de 3 cores usa só a primeira e a última.
+2. **Roku:** só os ícones Material que vêm dentro do app (lista na seção 23.3). Nome fora
+   da lista: usa o ícone padrão do Saimo.
+3. **Fire OS, Samsung, LG:** vídeo de fundo só na tela Início e só em aparelhos com 2 GB de
+   memória ou mais. Nos outros, usa a imagem `fundo` (obrigatório ter uma) — mesmo caso
+   dos aparelhos com pouca memória no TV Box.
+4. **Vega, Windows, Linux, Roku:** sem vídeo de fundo. Usa a imagem `fundo`.
+5. **Roku:** cantos arredondados vêm de máscara pronta (4, 8, 12, 16, 24 px: usa o mais
+   perto); sem sombra; borda só reta ou arredondada pela mesma máscara.
+6. **Android (TV Box, celular, Fire OS):** desfoque real só no Android 12 ou mais novo.
+   Antes disso (a maioria dos TV Box), o vidro vira **vidro fosco simulado**: cor
+   translúcida + brilho na borda + leve granulado. Parece vidro, sem desfocar o fundo.
+7. **Vega, Windows, Linux, Roku:** sempre vidro fosco simulado (nota 6).
+8. **iPhone e Mac:** no iOS/macOS 26 ou mais novo usa o **Liquid Glass nativo** da Apple
+   (refração real). Em versões anteriores, desfoque comum (material translúcido).
+9. **Samsung e LG:** desfoque real só em TVs de 2021 em diante (navegador com
+   `backdrop-filter`). TVs mais antigas: vidro fosco simulado.
+10. **Roku:** no máximo **15 partículas** na tela, só nos menus (nunca durante o vídeo),
+    só movimento em linha reta (sem rodopio nem vento). Partícula própria precisa de PNG.
+    Roku de entrada (Express, LE) mostra no máximo 8.
+11. **Samsung e LG:** TVs anteriores a 2020 recebem metade das partículas e sem brilho
+    (glow).
+12. **Roku: botões não aceitam efeitos** (fogo, neve, confete ao clicar). O botão só dá um
+    **pulso de cor** (aumenta e volta, na cor `primaria`).
+13. **Roku:** foco aceita aumentar, cor da borda e cor de fundo. Sem brilho animado nem
+    pulsar.
+14. **Windows, Linux, Roku:** transições trocadas por esmaecer (fade) simples.
+15. **Site:** o navegador só toca som depois do primeiro clique da pessoa na página.
+16. **Roku:** a abertura do canal (splash) é fixa pela loja do Roku. A imagem do tema
+    aparece logo depois, na tela de perfis.
+17. **Nenhum app troca o próprio ícone na tela inicial do aparelho** por tema. Os sistemas
+    não permitem (ou só permitem ícones que já vêm dentro do app).
+18. **Roku:** o aviso de conexão do Connect usa as cores e os textos do tema, sem
+    vidro e sem efeitos.
+19. **Vega, Windows, Linux, Samsung/LG:** a neve acumula em cima dos itens e cai ao
+    clicar, mas os flocos do fundo não pousam (`pousar` = 0). Samsung/LG de 2020 em
+    diante pousam normalmente.
+
+> **Para a IA:** sempre que o usuário escolher algo com 🟡 ou ❌, diga em uma frase o que
+> aparece no lugar. Exemplo: *"No Roku os botões não aceitam efeitos; lá o botão só pisca
+> na sua cor principal."*
+
+### 2.3 O que acontece com o que o app não entende
+
+- Campo desconhecido (de uma versão mais nova do formato): **ignorado**.
+- Valor fora do permitido (ex.: 500 partículas): **cortado para o limite** (ex.: 120).
+- Arquivo de imagem que falta: usa o padrão daquela peça e avisa na prévia.
+- Tema que pede versão mais nova do app (`appMinimo`): o app avisa "Atualize o Saimo
+  para usar este tema" e não aplica.
+
+---
+
+## 3. Estrutura do arquivo `.saimo`
+
+### 3.1 Pastas
+
+Um `.saimo` é um **arquivo ZIP renomeado**. Dentro dele:
+
+```
+meu-tema.saimo  (ZIP)
+├── tema.json                ← obrigatório, na raiz
+├── previa/
+│   ├── capa.jpg             ← obrigatório para a galeria: 1280×720
+│   ├── tv.jpg               ← opcional: print do tema numa TV, 1920×1080
+│   └── celular.jpg          ← opcional: print no celular em pé, 1080×1920
+├── imagens/                 ← fundos, logos, máscaras, texturas
+│   ├── fundo.jpg
+│   ├── fundo-celular.jpg
+│   └── abertura.png
+├── icones/                  ← ícones próprios (PNG 96×96)
+│   ├── aovivo.png
+│   └── filmes.png
+├── particulas/              ← imagens de partículas (PNG 64×64 ou menor)
+│   └── floco.png
+├── fontes/                  ← .ttf ou .otf
+│   └── titulo.ttf
+├── sons/                    ← .ogg (todos) + .m4a (Apple) opcionais
+│   ├── foco.ogg
+│   └── clique.ogg
+└── videos/                  ← opcional, só fundo
+    └── fundo.mp4
+```
+
+Os nomes das pastas são fixos. Os nomes dos arquivos dentro delas são livres, desde que:
+só letras minúsculas sem acento, números, `-` e `_`; terminando na extensão certa; sem
+espaços; até 40 caracteres.
+
+### 3.2 Formatos aceitos
+
+| Pasta | Formatos | Observação |
+|---|---|---|
+| `imagens/`, `previa/` | `.jpg`, `.png`, `.webp` | WebP é menor; o Roku recebe uma cópia em JPG/PNG feita pela galeria. Figura do `passante`: PNG transparente até 800×300 |
+| `icones/`, `particulas/` | `.png` | Fundo transparente. SVG **não** é aceito (vários apps não desenham SVG) |
+| `fontes/` | `.ttf`, `.otf` | Fontes com licença que permita distribuir (ex.: Google Fonts, OFL) |
+| `sons/` | `.ogg` (obrigatório se tiver som), `.m4a` (opcional, mesmo nome) | iPhone/Mac usam o `.m4a` se houver; senão convertem o `.ogg` ao instalar |
+| `videos/` | `.mp4` (H.264, sem áudio) | Ver seção 8.4 |
+
+Qualquer outro arquivo (`.js`, `.html`, `.exe`, `.apk`, `.svg`, `.gif`, `.zip` dentro do
+zip…) faz o tema ser **recusado**.
+
+### 3.3 Limites de tamanho
+
+| Item | Limite |
+|---|---|
+| Arquivo `.saimo` inteiro | **8 MB** (recomendado: até 3 MB) |
+| Conteúdo descompactado | 20 MB |
+| Número de arquivos | 200 |
+| `tema.json` | 256 KB |
+| Cada imagem de fundo | 600 KB, até 1920×1080 (ou 1080×1920 em pé) |
+| Cada ícone | 24 KB, exatamente 96×96 (ou 192×192 para `@2x`) |
+| Cada partícula | 16 KB, até 64×64 |
+| Cada fonte | 1 MB, no máximo 3 fontes |
+| Cada som | 60 KB, até 1,5 segundo |
+| Vídeo de fundo | 4 MB, até 15 segundos, até 1280×720, 24–30 fps |
+
+### 3.4 Como zipar
+
+- Compressão ZIP comum (Deflate) ou sem compressão. Sem senha, sem dividir em partes.
+- O `tema.json` precisa estar **na raiz** do zip, não dentro de uma pasta. Erro mais comum:
+  zipar a pasta `meu-tema/` em vez do **conteúdo** dela.
+- Depois de zipar, renomeie `meu-tema.zip` para `meu-tema.saimo`.
+
+---
+
+## 4. O `tema.json`, campo por campo
+
+O `tema.json` é JSON comum, em UTF-8. Todas as chaves são em português, sem acento, em
+`camelCase`. Só `formato`, `id`, `nome`, `autor` e `versao` são obrigatórios.
+
+### 4.1 Identidade
+
+```json
+{
+  "formato": 1,
+  "id": "natal-neve-azul",
+  "nome": "Natal Azul",
+  "autor": "Gabi",
+  "versao": "1.0.0",
+  "descricao": "Neve caindo, vidro azul e ícones de presente.",
+  "idioma": "pt-BR",
+  "etiquetas": ["natal", "escuro", "neve"],
+  "appMinimo": "3.9.0",
+  "base": "escuro",
+  "licenca": "CC-BY-4.0"
+}
+```
+
+| Campo | Obrigatório | Regra |
+|---|---|---|
+| `formato` | sim | Sempre `1` nesta versão do documento |
+| `id` | sim | 3 a 40 caracteres: minúsculas, números e `-`. Único na galeria. Não muda entre versões do mesmo tema |
+| `nome` | sim | 1 a 30 caracteres |
+| `autor` | sim | 1 a 30 caracteres (apelido; a galeria mostra o nome da Conta Saimo de quem enviou) |
+| `versao` | sim | `X.Y.Z`. Subir a cada envio para a galeria |
+| `descricao` | não | Até 140 caracteres |
+| `idioma` | não | `pt-BR` (padrão), `en`, `es`. Afeta só os textos trocados |
+| `etiquetas` | não | Até 6, de: `natal`, `ano-novo`, `carnaval`, `pascoa`, `halloween`, `junino`, `inverno`, `neve`, `futebol`, `espaco`, `natureza`, `oceano`, `neon`, `minimalista`, `retro`, `anime`, `games`, `kids`, `escuro`, `claro`, `colorido`, `vidro`, `animado`, `acessivel` |
+| `appMinimo` | não | Versão mínima do Saimo. Padrão: a primeira com temas |
+| `base` | não | Ponto de partida: `escuro` (padrão do Saimo), `claro`, `amoled` (preto puro), `alto-contraste`. O tema só sobrescreve o que mudar |
+| `licenca` | não | Licença do tema. Padrão na galeria: `CC-BY-4.0` |
+
+### 4.2 Blocos do tema
+
+Depois da identidade, o `tema.json` tem estes blocos (todos opcionais):
+
+| Bloco | O que muda | Seção |
+|---|---|---|
+| `cores` | Paleta | 5 |
+| `tipografia` | Fontes, tamanhos, pesos | 5.4 |
+| `textos` | Qualquer texto do app | 6 |
+| `icones` | Qualquer ícone | 7 |
+| `fundos` | Fundo de cada tela | 8 |
+| `layout` | Cartões, listas, colunas, formas | 9 |
+| `materiais` | Vidro líquido e superfícies | 10 |
+| `efeitosFundo` | Partículas no fundo | 11 |
+| `efeitosBotao` | Efeitos ao clicar/focar | 12 |
+| `acumulo` | Neve acumulada em cima dos itens | 12.6 |
+| `foco` | Aparência do item focado (TV) | 13.1 |
+| `animacoes` | Transições e velocidade | 13.2 |
+| `sons` | Sons de interface | 14 |
+| `telas` | Exceções por tela | 15 |
+| `controleRemoto` | Controle do Saimo Connect no celular | 15.1 |
+| `aparelhos` | Exceções por tipo de aparelho | 16 |
+
+---
+
+## 5. Cores e tipografia
+
+### 5.1 Como escrever uma cor
+
+| Jeito | Exemplo | Observação |
+|---|---|---|
+| Hexadecimal | `"#1E40AF"` | 6 dígitos |
+| Hexadecimal com transparência | `"#1E40AFCC"` | Os 2 últimos são a opacidade (`00` invisível, `FF` sólido) |
+| Referência a outra cor do tema | `"@primaria"` | Usa a cor `primaria` já definida |
+| Referência com opacidade | `"@primaria/40"` | `primaria` com 40% de opacidade |
+| Gradiente | `{ "gradiente": ["#0F172A", "#1E3A8A"], "angulo": 135 }` | 2 a 4 cores. `angulo` em graus (0 = de baixo para cima, 90 = da esquerda para a direita). Opcional: `"tipo": "radial"` |
+
+Nomes de cor ("azul") **não** são aceitos no arquivo. A IA converte para hexadecimal.
+
+### 5.2 Paleta (`cores`)
+
+```json
+"cores": {
+  "primaria":        "#38BDF8",
+  "primariaTexto":   "#04121F",
+  "secundaria":      "#A78BFA",
+  "fundo":           "#050B18",
+  "superficie":      "#0E1A33",
+  "superficieAlta":  "#16264A",
+  "texto":           "#F1F5F9",
+  "textoSecundario": "#94A3B8",
+  "textoDesativado": "#64748B",
+  "borda":           "#FFFFFF1F",
+  "foco":            "@primaria",
+  "selecao":         "@primaria/25",
+  "sucesso":         "#22C55E",
+  "aviso":           "#F59E0B",
+  "erro":            "#EF4444",
+  "aoVivo":          "#EF4444",
+  "progresso":       "@primaria",
+  "progressoFundo":  "#FFFFFF33",
+  "sobreposicao":    "#000000B3",
+  "estrela":         "#FACC15"
+}
+```
+
+| Cor | Onde aparece |
+|---|---|
+| `primaria` | Botões principais, abas ativas, destaques, links, barra de progresso |
+| `primariaTexto` | Texto e ícone em cima da cor `primaria` |
+| `secundaria` | Etiquetas, chips, segundo destaque |
+| `fundo` | Fundo geral das telas (quando não há imagem) |
+| `superficie` | Cartões, linhas de lista, menus, painéis |
+| `superficieAlta` | Janelas, menus suspensos, painéis por cima de outros |
+| `texto` | Texto principal |
+| `textoSecundario` | Legendas, descrições, horários |
+| `textoDesativado` | Itens indisponíveis |
+| `borda` | Divisórias e contornos |
+| `foco` | Contorno/brilho do item focado (TV) |
+| `selecao` | Fundo do item selecionado |
+| `sucesso`, `aviso`, `erro` | Mensagens e a verificação de conexão |
+| `aoVivo` | Selo "AO VIVO" e o ponto vermelho |
+| `progresso`, `progressoFundo` | Barras de progresso e "continuar assistindo" |
+| `sobreposicao` | Escurecimento atrás de janelas e sobre o vídeo |
+| `estrela` | Estrelas da galeria de temas |
+
+Qualquer cor pode ser um gradiente, **menos** `texto`, `textoSecundario`,
+`textoDesativado`, `primariaTexto` e `foco` (precisam ser cor sólida para ficarem
+legíveis em todos os apps).
+
+### 5.3 Contraste obrigatório
+
+O validador **recusa** o tema se:
+
+- `texto` sobre `fundo` ou sobre `superficie` tiver contraste menor que **4,5:1**;
+- `primariaTexto` sobre `primaria` tiver contraste menor que **4,5:1**;
+- `foco` sobre `fundo` tiver contraste menor que **3:1** (quem usa controle remoto precisa
+  ver onde está).
+
+Com imagem de fundo, o app aplica a `sobreposicao` por baixo dos textos para garantir
+legibilidade (ver 8.2, `escurecer`).
+
+### 5.4 Tipografia (`tipografia`)
+
+```json
+"tipografia": {
+  "fontes": {
+    "titulo": "fontes/titulo.ttf",
+    "texto":  "embutida:inter"
+  },
+  "escala": 1.0,
+  "estilos": {
+    "tituloGrande": { "fonte": "titulo", "tamanho": 40, "peso": 700, "espacamento": 0.5 },
+    "titulo":       { "fonte": "titulo", "tamanho": 28, "peso": 700 },
+    "subtitulo":    { "fonte": "texto",  "tamanho": 20, "peso": 600 },
+    "corpo":        { "fonte": "texto",  "tamanho": 16, "peso": 400 },
+    "legenda":      { "fonte": "texto",  "tamanho": 13, "peso": 400 },
+    "botao":        { "fonte": "texto",  "tamanho": 16, "peso": 600, "maiusculas": false },
+    "cartao":       { "fonte": "texto",  "tamanho": 14, "peso": 500 }
+  }
+}
+```
+
+- `fontes`: até 3 apelidos (`titulo`, `texto`, `destaque`) apontando para um arquivo em
+  `fontes/` **ou** para uma fonte embutida: `embutida:inter`, `embutida:roboto`,
+  `embutida:poppins`, `embutida:montserrat`, `embutida:bebas`, `embutida:nunito`,
+  `embutida:mono`. Embutidas não aumentam o tamanho do tema.
+- `escala`: 0,85 a 1,3. Multiplica todos os tamanhos. A escala de acessibilidade do
+  aparelho/app ainda vale por cima.
+- `tamanho` está em **pontos de referência de celular**. Cada app converte (TV de 10 pés
+  multiplica por ~1,5; o Roku usa a sua tabela de 1080p). Limites: 10 a 64.
+- `peso`: 300, 400, 500, 600, 700, 800. Se a fonte não tiver o peso, usa o mais perto.
+- `espacamento` (entre letras, em pontos): −1 a 4. `maiusculas`: só em `botao`, `titulo`
+  e `cartao`.
+- Fontes **sem acentos do português** são recusadas pelo validador (ele testa
+  `ÁÂÃÀÇÉÊÍÓÔÕÚáâãàçéêíóôõú`).
+
+---
+
+## 6. Textos: trocar qualquer texto do app
+
+### 6.1 Como funciona
+
+Cada texto do Saimo tem uma **chave** fixa, igual em todos os apps. O bloco `textos`
+troca o texto de cada chave:
+
+```json
+"textos": {
+  "menu.aoVivo": "Canais",
+  "menu.filmes": "Cinema",
+  "menu.series": "Maratonas",
+  "inicio.continuarAssistindo": "Volta de onde parou 🎄",
+  "botao.assistir": "Bora ver",
+  "player.aoVivo": "NO AR"
+}
+```
+
+A lista completa de chaves está na [seção 22](#22-referência-catálogo-de-textos) e, sempre
+atualizada, em `https://saimo-tv.com.br/temas/textos.json` (a IA deve preferir esse
+arquivo se conseguir abrir links).
+
+### 6.2 Regras
+
+1. **Comprimento:** cada chave tem um limite (coluna "máx." da seção 22). Texto maior é
+   cortado com "…" na tela; o validador avisa.
+2. **Marcadores:** textos com `{n}`, `{nome}`, `{tempo}` etc. **precisam manter os mesmos
+   marcadores**. Ex.: `"busca.resultados": "{n} resultados"` pode virar
+   `"{n} achados"`, mas não `"vários achados"`. Faltou marcador: o validador recusa.
+3. **Plural:** chaves com plural têm a forma `{ "um": "1 canal", "outros": "{n} canais" }`.
+4. **Texto simples:** sem HTML, sem Markdown, sem links. Quebra de linha com `\n` só onde
+   a chave permite (coluna "linhas").
+5. **Emoji:** permitido em textos (o aparelho desenha com a fonte dele). No **Roku** e em
+   TVs antigas alguns emojis aparecem como quadrado; o validador avisa.
+6. **Idioma:** um tema pode trazer textos em mais de um idioma:
+   ```json
+   "textos": { "pt-BR": { "menu.filmes": "Cinema" }, "en": { "menu.filmes": "Movies" } }
+   ```
+   Sem a subdivisão por idioma, vale para o idioma em `idioma`.
+7. **Textos protegidos:** ver 6.3.
+
+### 6.3 Textos protegidos (não mudam)
+
+Para ninguém usar um tema para enganar outras pessoas, estes textos **não podem ser
+trocados** (o tema pode mudar a cor e a fonte deles, não as palavras):
+
+| Grupo | Por quê |
+|---|---|
+| `connect.pin.*`, `connect.aprovar.*`, `connect.tema.pedido` | Ninguém pode disfarçar um pedido de conexão ou de troca de tema |
+| `conta.*` que pedem e-mail, senha ou código | Um tema poderia transformar a tela de login em golpe |
+| `parental.*` (controle parental) | O controle parental é intocável |
+| `kids.pin.*`, `perfil.pin.*` | Mesma razão: segurança das crianças |
+| `aviso.legal.*` ("O Saimo é um reprodutor…") | Aviso obrigatório das lojas |
+| `aviso.golpe.*` ("o Saimo é gratuito, não pague…") | Protege o usuário de golpes |
+| `privacidade.*`, `exclusao.*` | Exigência das lojas |
+| `atualizacao.*` | Evita "atualize aqui" falso |
+| `tema.emergencia.*`, `tema.previa.*` | É a saída se o tema quebrar a tela |
+| Doação/Apoie (`apoie.*`) | Evita trocar o destino de pagamento |
+
+Chave protegida no `tema.json`: o validador **avisa** e o app ignora aquela linha.
+
+---
+
+## 7. Ícones
+
+### 7.1 Três jeitos de trocar um ícone
+
+```json
+"icones": {
+  "estilo": "arredondado",
+  "menu.aoVivo":  "icones/aovivo.png",
+  "menu.filmes":  { "arquivo": "icones/filmes.png", "colorido": true },
+  "menu.series":  "material:movie_filter",
+  "menu.radios":  { "material": "radio", "cor": "@secundaria" }
+}
+```
+
+| Jeito | Escrever | Quando usar |
+|---|---|---|
+| Imagem própria | `"icones/nome.png"` | Ícone desenhado. PNG 96×96 transparente |
+| Imagem colorida | `{ "arquivo": "...", "colorido": true }` | O app **não** pinta o ícone (mantém as cores do PNG) |
+| Ícone Material | `"material:nome"` | Qualquer ícone de [fonts.google.com/icons](https://fonts.google.com/icons) pelo nome (ex.: `live_tv`, `movie`, `star`) |
+| Material com cor | `{ "material": "nome", "cor": "#hex" }` | Ícone Material numa cor fixa |
+
+- `estilo` muda **todos** os ícones Material de uma vez: `preenchido` (padrão),
+  `contorno`, `arredondado`, `agudo`, `duotom`.
+- Ícone sem `"colorido": true` deve ser **branco** (ou de uma cor só): o app pinta na cor
+  do contexto (`texto`, `primaria`, `primariaTexto`…).
+- Ícone `@2x` (opcional): `icones/aovivo@2x.png` com 192×192. Os apps de tela grande e
+  telas de alta densidade usam o `@2x` se existir.
+- O tema **não pode usar emoji como ícone** (emojis aparecem diferentes em cada aparelho).
+  Em textos, pode (6.2).
+
+### 7.2 Tamanhos
+
+| Ícone | Arquivo | Na tela (aprox.) |
+|---|---|---|
+| Menu, abas, barra inferior | 96×96 | 24–40 pt |
+| Botões do player | 96×96 | 32–48 pt |
+| Grandes (tela vazia, erro, conexão) | 192×192 (`@2x` obrigatório) | 96 pt |
+
+A lista de todos os ícones trocáveis está na [seção 23](#23-referência-catálogo-de-ícones).
+
+---
+
+## 8. Fundos: imagem, gradiente e vídeo
+
+### 8.1 Bloco `fundos`
+
+```json
+"fundos": {
+  "padrao": {
+    "imagem": "imagens/fundo.jpg",
+    "imagemEmPe": "imagens/fundo-celular.jpg",
+    "cor": "#050B18",
+    "ajuste": "cobrir",
+    "desfoque": 0,
+    "escurecer": 0.35,
+    "movimento": "paralaxe"
+  },
+  "inicio":   { "video": "videos/fundo.mp4", "imagem": "imagens/fundo.jpg", "escurecer": 0.5 },
+  "ajustes":  { "cor": { "gradiente": ["#050B18", "#0E1A33"], "angulo": 180 } },
+  "player":   { "cor": "#000000" }
+}
+```
+
+| Campo | Valores | Observação |
+|---|---|---|
+| `imagem` | caminho em `imagens/` | Paisagem 1920×1080 |
+| `imagemEmPe` | caminho | Celular em pé, 1080×1920. Sem ela, o app recorta a `imagem` pelo centro |
+| `cor` | cor ou gradiente | Usada sem imagem, enquanto a imagem carrega, e em aparelhos que não mostram a imagem |
+| `ajuste` | `cobrir` (padrão), `conter`, `repetir` | `repetir` para texturas pequenas |
+| `posicao` | `centro`, `topo`, `base`, `esquerda`, `direita` | Onde ancorar o recorte |
+| `desfoque` | 0 a 30 | Desfoca a imagem. 🟡 Roku/egui: o app gera a versão desfocada ao instalar |
+| `escurecer` | 0 a 0,9 | Camada de `sobreposicao` por cima. **Mínimo automático** garante o contraste de 5.3 |
+| `movimento` | `nenhum`, `paralaxe` (mexe de leve com o foco/giroscópio), `zoomLento` (efeito Ken Burns) | Desligado com "Reduzir movimento" |
+| `video` | caminho em `videos/` | Só onde 2.2 permite; precisa ter `imagem` também |
+
+### 8.2 Telas que aceitam fundo próprio
+
+`padrao` (todas), `perfis`, `inicio`, `aoVivo`, `guia`, `filmes`, `series`, `radios`,
+`eventos`, `busca`, `detalhes`, `favoritos`, `ajustes`, `temas`, `conta`, `player`
+(só a cor, atrás do vídeo), `abertura`, `connect` (lista de TVs e conexão, no celular),
+`controleRemoto` (controle do Saimo Connect, no celular).
+
+Em `detalhes` (página do filme/série), a capa do título continua sendo o fundo; o tema
+controla `escurecer`, `desfoque` e a cor de transição.
+
+### 8.3 Dicas que a IA deve passar ao usuário
+
+- Fundo com muitos detalhes atrapalha ler: prefira imagens escuras, com desfoque ou
+  `escurecer` de 0,4 para cima.
+- Deixe o "assunto" da foto no centro: em TV o topo e a esquerda ficam cobertos por menus.
+- Use a mesma foto em várias telas: cada imagem a mais pesa no tema.
+
+### 8.4 Vídeo de fundo
+
+- MP4 H.264, **sem áudio**, até 1280×720, 24–30 fps, até 15 s, até 4 MB, em loop.
+- Só na tela `inicio` nos aparelhos com nota 3 da seção 2.2; nos outros e com "Reduzir
+  movimento" ligado, mostra a `imagem`.
+- Para quando a pessoa começa a assistir algo; nunca toca por trás do player.
+
+### 8.5 Marca e abertura (`marca`)
+
+```json
+"marca": {
+  "abertura": { "imagem": "imagens/abertura.png", "fundo": "#050B18", "duracao": 1.2 }
+}
+```
+
+- **O ícone e o logo do Saimo TV não podem ser trocados por tema.** Um campo `marca.logo`
+  é ignorado.
+- `abertura.duracao`: 0,5 a 2 segundos. A abertura nunca atrasa o app: se ele já estiver
+  pronto, ela some.
+
+---
+
+## 9. Layout: cartões, listas e formatos
+
+### 9.1 Bloco `layout`
+
+```json
+"layout": {
+  "formaPadrao": {
+    "cantos": 16,
+    "borda": { "largura": 1, "cor": "@borda" },
+    "sombra": "media",
+    "espacamento": 12
+  },
+  "secoes": {
+    "aoVivo":  { "modo": "lista",   "mostrarLogo": true, "mostrarProgramaAtual": true },
+    "filmes":  { "modo": "cartoes", "formato": "poster", "tamanho": "medio", "mostrarTitulo": "embaixo" },
+    "series":  { "modo": "cartoes", "formato": "paisagem", "tamanho": "grande" },
+    "radios":  { "modo": "cartoes", "formato": "quadrado", "tamanho": "pequeno" },
+    "busca":   { "modo": "lista" },
+    "favoritos": { "modo": "cartoes", "formato": "poster" }
+  },
+  "menu": { "posicao": "lateral", "estilo": "icones-e-texto", "recolhido": true },
+  "densidade": "confortavel"
+}
+```
+
+### 9.2 Modos de exibição
+
+| `modo` | Como fica |
+|---|---|
+| `cartoes` | Grade de cartões com capa/logo (padrão de Filmes, Séries) |
+| `lista` | Uma linha por item: logo/capa pequena à esquerda, nome, informação extra à direita |
+| `fileiras` | Fileiras horizontais por categoria (estilo "prateleiras") |
+| `compacto` | Lista sem imagem, só texto (o mais leve; bom para TV Box fraco) |
+
+Seções que aceitam `modo`: `aoVivo`, `filmes`, `series`, `radios`, `eventos`, `busca`,
+`favoritos`, `continuar`, `colecoes`, `kids`, `episodios`. A tela **Início** usa
+`fileiras` sempre; o tema muda o formato dos cartões de cada fileira com
+`"inicio": { "formato": "paisagem" }`.
+
+### 9.3 Cartões
+
+| Campo | Valores |
+|---|---|
+| `formato` | `poster` (2:3), `paisagem` (16:9), `quadrado` (1:1), `circulo` (só logos/rádios) |
+| `tamanho` | `pequeno`, `medio`, `grande` (o app escolhe o número de colunas pelo tamanho da tela) |
+| `colunas` | Número fixo (2–10). Sobrepõe `tamanho`. Celular em pé limita a 4 |
+| `mostrarTitulo` | `embaixo`, `sobre` (em cima da imagem, com degradê), `ao-focar`, `nunca` |
+| `mostrarSelos` | `true`/`false` — selos de "AO VIVO", "NOVO", classificação |
+| `cantos` | 0–32 (sobrepõe `formaPadrao.cantos`) |
+| `fundoTitulo` | cor/gradiente atrás do título quando `sobre` |
+
+### 9.4 Listas
+
+| Campo | Valores |
+|---|---|
+| `altura` | `baixa`, `media`, `alta` |
+| `mostrarLogo` | `true`/`false` |
+| `mostrarProgramaAtual` | `true`/`false` (Ao vivo: programa agora, pelo guia) |
+| `mostrarNumero` | `true`/`false` (número do canal) |
+| `separador` | `linha`, `espaco`, `nenhum` |
+| `zebra` | `true`/`false` (linhas alternadas com `superficie` mais clara) |
+
+### 9.5 Menu
+
+| Campo | Valores | Observação |
+|---|---|---|
+| `posicao` | `lateral`, `topo`, `inferior` | `inferior` só celular; na TV vira `lateral` |
+| `estilo` | `icones`, `texto`, `icones-e-texto` | |
+| `recolhido` | `true`/`false` | Lateral que abre ao focar (TV) |
+| `ordem` | lista de seções | Ex.: `["inicio","filmes","series","aoVivo","radios","busca","ajustes"]`. Seção que falta na lista vai para o fim; **Ajustes nunca some** |
+| `ocultar` | lista de seções | Esconde do menu (continua acessível pela busca). **Não pode ocultar `ajustes`** |
+
+### 9.6 Formas (`formaPadrao`)
+
+`cantos` 0–32 · `borda.largura` 0–4 · `sombra`: `nenhuma`, `leve`, `media`, `forte`
+(🟡 Roku: sem sombra) · `espacamento` 4–32 · `densidade`: `compacta`, `confortavel`,
+`espacosa`.
+
+---
+
+## 10. Materiais: vidro líquido (liquid glass) e outros
+
+### 10.1 Bloco `materiais`
+
+O material é o "acabamento" das superfícies: liso, vidro, fosco ou metal.
+
+```json
+"materiais": {
+  "vidroLiquido": {
+    "desfoque": 24,
+    "tom": "#FFFFFF14",
+    "saturacao": 1.4,
+    "refracao": 0.6,
+    "brilhoBorda": 0.5,
+    "reflexo": "suave",
+    "granulado": 0.03
+  },
+  "aplicar": {
+    "tudo": "vidroLiquido"
+  }
+}
+```
+
+Ou escolhendo onde:
+
+```json
+"aplicar": {
+  "menu": "vidroLiquido",
+  "barraSuperior": "vidroLiquido",
+  "cartoes": "liso",
+  "janelas": "vidroLiquido",
+  "botoes": "vidroLiquido",
+  "controlesPlayer": "vidroLiquido",
+  "listas": "fosco",
+  "teclado": "liso"
+}
+```
+
+### 10.2 Materiais disponíveis
+
+| Material | Aparência | Parâmetros |
+|---|---|---|
+| `liso` | Cor sólida da `superficie` (padrão) | — |
+| `vidroLiquido` | Vidro que desfoca e refrata o que está atrás, com brilho nas bordas | `desfoque` 0–40, `tom` (cor com transparência), `saturacao` 1–2, `refracao` 0–1, `brilhoBorda` 0–1, `reflexo` (`nenhum`, `suave`, `forte`), `granulado` 0–0,1 |
+| `fosco` | Vidro fosco sem refração | `desfoque`, `tom` |
+| `metal` | Superfície com reflexo escovado | `cor`, `intensidade` 0–1 |
+| `transparente` | Sem fundo (só o conteúdo) | — |
+
+Você pode criar variações com nome próprio:
+
+```json
+"materiais": {
+  "vidroAzul": { "tipo": "vidroLiquido", "tom": "#38BDF826", "desfoque": 30 },
+  "aplicar": { "menu": "vidroAzul", "janelas": "vidroLiquido" }
+}
+```
+
+### 10.3 Onde o material pode ser aplicado
+
+`tudo`, `menu`, `barraSuperior`, `barraInferior`, `cartoes`, `listas`, `botoes`,
+`janelas` (diálogos e menus suspensos), `controlesPlayer`, `painelDetalhes`, `guia`,
+`teclado`, `chips`, `selos`, `notificacoes`.
+
+### 10.4 Como fica em cada aparelho
+
+Veja as notas 6 a 9 da seção 2.2. Resumo:
+
+| Aparelho | `vidroLiquido` vira |
+|---|---|
+| iPhone/iPad/Mac com sistema 26+ | Liquid Glass nativo da Apple |
+| iPhone/Mac anteriores | Material translúcido com desfoque |
+| Android 12+ (celular, TV Box, Fire OS) | Desfoque real + brilho de borda + tom |
+| Android 11 ou anterior (maioria dos TV Box) | Vidro fosco simulado (tom + borda + granulado) |
+| Site, Samsung/LG 2021+ | Desfoque real (`backdrop-filter`) |
+| Vega, Windows, Linux, Roku, Samsung/LG antigas | Vidro fosco simulado |
+
+> **Durante o vídeo**, nos controles do player, o desfoque real é trocado pelo simulado
+> em aparelhos Android com menos de 3 GB de memória, para não travar o vídeo.
+
+---
+
+## 11. Efeitos de fundo (neve, meteoros, chuva…)
+
+### 11.1 Bloco `efeitosFundo`
+
+```json
+"efeitosFundo": [
+  {
+    "efeito": "neve",
+    "telas": ["inicio", "perfis", "filmes", "series"],
+    "quantidade": 60,
+    "velocidade": 0.6,
+    "tamanho": [2, 6],
+    "cor": "#FFFFFF",
+    "opacidade": [0.4, 1],
+    "vento": 0.2,
+    "camada": "atras",
+    "brilho": 0.3
+  },
+  {
+    "efeito": "meteoros",
+    "telas": ["inicio"],
+    "quantidade": 3,
+    "intervalo": [4, 9],
+    "cor": { "gradiente": ["#FFFFFF", "#38BDF800"] },
+    "angulo": 215
+  }
+]
+```
+
+Até **3 efeitos de fundo** ao mesmo tempo por tela.
+
+### 11.2 Catálogo de efeitos de fundo
+
+| `efeito` | O que é | Parâmetros específicos |
+|---|---|---|
+| `neve` | Flocos caindo com leve balanço | `vento` −1 a 1, `balanco` 0–1 |
+| `chuva` | Gotas finas e rápidas, em diagonal | `angulo`, `respingos` (true/false) |
+| `meteoros` | Estrelas cadentes com rastro | `angulo`, `intervalo` [mín, máx] segundos, `rastro` 0–1 |
+| `estrelas` | Céu de estrelas piscando | `piscar` 0–1 |
+| `bolhas` | Bolhas subindo | `balanco` |
+| `folhas` | Folhas caindo girando | `giro` 0–1, `vento` |
+| `petalas` | Pétalas (cerejeira) | `giro`, `vento` |
+| `confete` | Confete colorido caindo | `cores` (lista) |
+| `vagalumes` | Pontos de luz flutuando e piscando | `piscar` |
+| `coracoes` | Corações subindo | — |
+| `fogosArtificio` | Explosões de fogos | `intervalo`, `cores` |
+| `brasas` | Faíscas de fogo subindo | `vento` |
+| `poeira` | Partículas finas flutuando (cinema) | — |
+| `aurora` | Faixas de luz ondulando (aurora boreal) | `cores` (2–3), `amplitude` 0–1 🟡 Roku: imagem fixa |
+| `nevoa` | Névoa se movendo devagar | `densidade` 0–1 |
+| `gradienteVivo` | Fundo de cores mudando devagar | `cores` (2–4), `ciclo` em segundos |
+| `ondas` | Ondas na parte de baixo | `altura` 0–1 |
+| `matrix` | Letras caindo (código) | `caracteres` (texto), ❌ Roku: troca por `chuva` |
+| `personalizado` | Sua própria partícula | `imagem` (em `particulas/`), `direcao` (`cair`, `subir`, `flutuar`, `lado`), `giro`, `balanco` |
+| `passante` | Uma figura que **atravessa a tela** de tempos em tempos (ex.: Papai Noel no trenó, avião, cometa, baleia) com rastro brilhante | `imagem` (PNG transparente em `imagens/`, até 800×300), `direcao` (`direita` ou `esquerda`), `intervalo` [mín, máx] segundos entre passagens, `altura` [mín, máx] (0 = topo, 1 = base da tela), `tamanho` (altura da figura em % da tela, 5–40), `balanco` 0–1, `rastro` 0–1 (faíscas atrás), `cores` (do rastro), `texto` (até 20 letras: o texto vai **se formando em brilho atrás da figura** enquanto ela passa, ex.: `"Saimo TV"`, e some devagar) |
+
+### 11.3 Parâmetros comuns
+
+| Parâmetro | Valores | Padrão |
+|---|---|---|
+| `telas` | lista de telas (8.2) ou `"todas"` | `["inicio"]` |
+| `quantidade` | 1–120 (o app corta pelo aparelho: 17.2) | 40 |
+| `velocidade` | 0,1–3 | 1 |
+| `tamanho` | número ou [mín, máx] em pontos, 1–64 | depende do efeito |
+| `cor` | cor ou gradiente (o gradiente vira rastro em `meteoros`) | branco |
+| `cores` | lista de cores (sorteadas por partícula) | — |
+| `opacidade` | número ou [mín, máx], 0–1 | [0,5, 1] |
+| `camada` | `atras` (atrás do conteúdo, padrão) ou `frente` (por cima, sem bloquear cliques) | `atras` |
+| `brilho` | 0–1 (halo em volta da partícula) | 0 |
+| `inicio` / `fim` | data `MM-DD` | — (sempre ligado) |
+| `hora` | `noite`, `dia` ou [início, fim] em horas | — |
+
+`inicio`/`fim` deixam o efeito só numa época: neve só de `12-01` a `01-06`, por exemplo.
+
+### 11.4 Regras fixas (não dá para mudar)
+
+- Efeitos de fundo **param durante o vídeo** (player em tela cheia) e na janelinha (PiP).
+- Param com "Reduzir movimento" ligado (seção 19) e com a bateria em modo econômico.
+- `camada: "frente"` nunca cobre textos de aviso, legendas nem o teclado.
+- Em TV, o app reduz partículas automaticamente se a tela começar a pesar (17.3).
+
+---
+
+## 12. Efeitos de botão (fogo, neve, confete ao clicar)
+
+### 12.1 Bloco `efeitosBotao`
+
+```json
+"efeitosBotao": [
+  {
+    "botoes": ["botao.assistir", "botao.play"],
+    "gatilho": "clique",
+    "efeito": "fogo",
+    "intensidade": 0.8,
+    "duracao": 1.2,
+    "cor": { "gradiente": ["#FDE047", "#F97316", "#DC2626"] },
+    "crescer": true
+  },
+  {
+    "botoes": ["todos"],
+    "gatilho": "clique",
+    "efeito": "neve",
+    "quantidade": 25,
+    "duracao": 2.5,
+    "alcance": "tela"
+  },
+  {
+    "botoes": ["cartao"],
+    "gatilho": "foco",
+    "efeito": "brilho",
+    "intensidade": 0.5
+  }
+]
+```
+
+### 12.2 Gatilhos
+
+| `gatilho` | Quando dispara |
+|---|---|
+| `clique` | Ao tocar (celular), clicar (computador) ou apertar OK (TV) |
+| `foco` | Quando o item recebe o foco do controle remoto ou o mouse passa por cima |
+| `segurar` | Ao segurar (toque longo / OK segurado) |
+
+### 12.3 Catálogo de efeitos de botão
+
+| `efeito` | O que acontece | Parâmetros específicos |
+|---|---|---|
+| `fogo` | Chamas sobem a partir do botão e **crescem** enquanto dura | `crescer` (true: as chamas aumentam até o fim), `altura` 0,5–3 (× altura do botão) |
+| `neve` | Flocos **caem** a partir do botão ou do topo da tela | `alcance`: `botao` (caem do botão) ou `tela` (nevasca na tela toda) |
+| `confete` | Explosão de confete | `cores` |
+| `faiscas` | Faíscas saindo em todas as direções | `cores` |
+| `coracoes` | Corações subindo | — |
+| `estrelas` | Estrelinhas explodindo | — |
+| `bolhas` | Bolhas subindo | — |
+| `onda` | Onda circular saindo do ponto do clique (ripple) | — |
+| `brilho` | O botão brilha (glow) e o brilho some devagar | — |
+| `pulso` | O botão aumenta e volta | `escala` 1,02–1,2 |
+| `tremer` | O botão balança rápido | — |
+| `raio` | Um raio cai no botão | — |
+| `fumaca` | Fumaça sobe e se dissolve | — |
+| `personalizado` | Partícula própria | `imagem`, `direcao` (`explodir`, `subir`, `cair`) |
+
+### 12.4 Parâmetros comuns
+
+| Parâmetro | Valores | Padrão |
+|---|---|---|
+| `botoes` | lista de chaves de botão (22.13) ou grupos: `todos`, `principais` (Assistir, Play, Continuar), `menu`, `cartao`, `player` | `principais` |
+| `intensidade` | 0,1–1 | 0,6 |
+| `quantidade` | 5–60 partículas | 20 |
+| `duracao` | 0,3–3 segundos | 1 |
+| `cor` / `cores` | cor, gradiente ou lista | do efeito |
+| `alcance` | `botao` ou `tela` | `botao` |
+| `som` | chave de som (14) | — |
+
+### 12.5 Regras fixas
+
+- O efeito **nunca atrasa** a ação: o filme começa a abrir no mesmo instante; o efeito
+  roda por cima da transição.
+- Botões do **player durante o vídeo** só aceitam `onda`, `brilho` e `pulso` (para não
+  atrapalhar quem está assistindo).
+- Um botão pode ter no máximo **2 efeitos** (um de `clique` e um de `foco`).
+- **Roku:** nenhum efeito de botão; todos viram `pulso` na cor `primaria` (2.2, nota 12).
+- Com "Reduzir movimento": todos viram `brilho` curto.
+
+---
+
+### 12.6 Acúmulo: neve em cima dos botões e das capas
+
+Com `acumulo`, a neve (ou outra coisa) **vai se juntando em cima** dos botões, das capas
+do catálogo e do menu, como se estivesse nevando sobre eles. Ao clicar (ou abrir uma
+capa), **o que acumulou cai** do item e volta a juntar devagar.
+
+```json
+"acumulo": {
+  "efeito": "neve",
+  "em": ["cartoes", "botoes", "menu"],
+  "cor": "#FFFFFF",
+  "alturaMax": 12,
+  "tempo": 45,
+  "pousar": 0.6,
+  "cairAo": ["clique", "abrir"],
+  "brilho": 0.3,
+  "telas": "todas"
+}
+```
+
+| Campo | Valores | Padrão |
+|---|---|---|
+| `efeito` | `neve`, `areia`, `folhas`, `petalas`, `confete`, `personalizado` (usa `imagem` como textura) | `neve` |
+| `em` | lista de: `cartoes` (capas e logos), `botoes`, `menu`, `linhas` (itens de lista) | `["cartoes", "botoes"]` |
+| `cor` | cor (a sombra é feita sozinha) | branco |
+| `alturaMax` | 2–24 pontos: até onde a pilha cresce | 10 |
+| `tempo` | 5–600 segundos até chegar na altura máxima | 45 |
+| `pousar` | 0–1: quantos flocos do fundo caem visivelmente e pousam nos itens (0 = só cresce) | 0,5 |
+| `cairAo` | lista de: `clique`, `abrir` (abrir capa/tela), `foco` | `["clique", "abrir"]` |
+| `brilho` | 0–1: cintilado na pilha | 0 |
+| `imagem` | PNG em `particulas/` (só com `personalizado`) | — |
+| `telas` | telas (8.2) ou `"todas"` | `"todas"` |
+
+Regras fixas:
+
+- Não aparece no player nem durante o vídeo; com "Reduzir movimento", a pilha fica
+  parada (sem cair nem pousar).
+- No máximo 40 itens com pilha por tela (os visíveis); o resto aparece ao rolar.
+- **Roku:** a neve fica parada em cima das capas e canais (🟡, sem cair ao clicar). **Samsung/LG antes de 2020, Windows, Linux, Vega:** a
+  pilha cresce, mas sem flocos pousando (`pousar` vira 0).
+
+## 13. Foco, transições e animações
+
+### 13.1 Foco (`foco`) — TV e controle remoto
+
+```json
+"foco": {
+  "escala": 1.08,
+  "borda": { "largura": 3, "cor": "@foco" },
+  "brilho": { "cor": "@primaria", "raio": 18, "intensidade": 0.6 },
+  "animacao": "pulsar",
+  "fundo": "@selecao",
+  "elevar": true
+}
+```
+
+| Campo | Valores |
+|---|---|
+| `escala` | 1–1,2 |
+| `borda` | `largura` 0–6, `cor`, opcional `animada: "girar"` (borda com gradiente girando) 🟡 Roku: fixa |
+| `brilho` | halo em volta: `cor`, `raio` 0–40, `intensidade` 0–1 🟡 Roku: sem halo |
+| `animacao` | `nenhuma`, `pulsar`, `respirar`, `brilhoCorrendo` (faixa de luz que passa) 🟡 Roku: `nenhuma` |
+| `fundo` | cor do fundo do item focado (listas e botões) |
+| `elevar` | sombra mais forte ao focar |
+
+O foco **sempre** precisa ser visível: borda ≥ 2 **ou** escala ≥ 1,05 **ou** brilho ≥ 0,4.
+O validador recusa foco invisível.
+
+### 13.2 Animações (`animacoes`)
+
+```json
+"animacoes": {
+  "velocidade": 1.0,
+  "transicaoTela": "deslizar",
+  "entradaCartoes": "cascata",
+  "curva": "suave"
+}
+```
+
+| Campo | Valores |
+|---|---|
+| `velocidade` | 0,5 (mais lento) a 2 (mais rápido); 0 desliga as animações |
+| `transicaoTela` | `nenhuma`, `esmaecer`, `deslizar`, `zoom`, `vidro` (desfoca e revela) 🟡 Win/Linux/Roku: `esmaecer` |
+| `entradaCartoes` | `nenhuma`, `esmaecer`, `cascata` (um depois do outro), `subir` |
+| `curva` | `linear`, `suave`, `mola` (com quique leve) |
+
+---
+
+## 14. Sons
+
+```json
+"sons": {
+  "foco": "sons/foco.ogg",
+  "clique": "sons/clique.ogg",
+  "voltar": "sons/voltar.ogg",
+  "erro": "sons/erro.ogg",
+  "volume": 0.5
+}
+```
+
+- Chaves: `foco`, `clique`, `voltar`, `abrir`, `fechar`, `erro`, `sucesso`, `favorito`.
+- `volume`: 0–1 (relativo ao volume de interface do app).
+- Os sons **nunca tocam durante o vídeo**. Tema sem `sons` não faz barulho nenhum.
+- Formato e limites: seção 3.2 e 3.3.
+
+---
+
+## 15. Por tela: mudar só uma parte do app
+
+O bloco `telas` repete qualquer bloco (`cores`, `fundos`, `layout`, `materiais`,
+`efeitosFundo`, `foco`) só para uma tela:
+
+```json
+"telas": {
+  "kids": {
+    "cores": { "primaria": "#F472B6" },
+    "efeitosFundo": [{ "efeito": "bolhas", "quantidade": 25 }]
+  },
+  "player": {
+    "materiais": { "aplicar": { "controlesPlayer": "vidroLiquido" } }
+  },
+  "ajustes": {
+    "efeitosFundo": []
+  }
+}
+```
+
+Telas: `perfis`, `inicio`, `aoVivo`, `guia`, `filmes`, `series`, `radios`, `eventos`,
+`busca`, `detalhes`, `episodios`, `favoritos`, `kids`, `ajustes`, `temas`, `conta`,
+`player`, `abertura`, `connect`, `controleRemoto`.
+
+A ordem de prioridade: `aparelhos.X.telas.Y` > `telas.Y` > `aparelhos.X` > blocos gerais >
+`base`.
+
+---
+
+### 15.1 Saimo Connect
+
+O Saimo Connect liga o celular à TV (controle remoto, enviar vídeo, sincronizar). O tema
+muda as três partes dele:
+
+**1. Controle remoto no celular** (tela `controleRemoto`). Além de cores, fundo,
+material, efeitos de fundo e textos, tem um bloco próprio:
+
+```json
+"controleRemoto": {
+  "estilo": "redondo",
+  "tamanhoBotoes": "grande",
+  "direcional": "anel",
+  "material": "vidroLiquido",
+  "vibrar": true,
+  "mostrarTeclado": true
+}
+```
+
+| Campo | Valores |
+|---|---|
+| `estilo` | `redondo` (botões circulares), `quadrado` (cantos 12), `minimal` (só ícones, sem fundo) |
+| `tamanhoBotoes` | `pequeno`, `medio`, `grande` |
+| `direcional` | `anel` (setas num círculo com OK no meio), `cruz` (4 botões separados), `touchpad` (área de deslizar) |
+| `material` | nome de material (seção 10) para os botões do controle |
+| `vibrar` | `true`/`false` (vibração curta a cada toque) |
+| `mostrarTeclado` | `true`/`false` (atalho do teclado para buscar na TV) |
+
+Os botões do controle aceitam `efeitosBotao` com as chaves da seção 22.14 (ex.: fogo no
+`controle.ok`, neve ao apertar `controle.voltar`). Os ícones do controle são trocáveis
+(seção 23.4).
+
+**2. Tela de conexão no celular** (tela `connect`): lista de TVs encontradas, PIN,
+"Enviar para a TV". Cores, fundo, layout da lista, ícones e textos (menos os protegidos:
+PIN e aprovação).
+
+**3. Aviso na TV** quando um celular pede para conectar: usa as cores, o material
+`janelas` e a fonte do tema da TV. Os textos de aprovação ("quer se conectar a esta TV",
+Permitir, Recusar) são **protegidos** — ninguém pode disfarçar um pedido de conexão.
+
+**Levar o tema do celular para a TV:**
+
+- Ao aplicar um tema no celular com uma TV conectada, aparece **"Aplicar também na
+  TV?"**. Na tela do tema também há **Enviar para a TV**.
+- A TV mostra "O celular X quer trocar o tema para Y" com prévia, **Aceitar** e
+  **Recusar** (texto protegido). Aceitou: a TV baixa o tema do próprio celular, na rede
+  de casa (não passa pela internet), e aplica no perfil que está aberto na TV.
+- Funciona com tema da galeria **e** com tema importado por arquivo. O Roku recebe uma
+  versão preparada pelo celular (sem efeitos que ele não mostra).
+- O tema escolhido viaja na sincronia do Connect junto com o perfil (vale a troca mais
+  nova), como já acontece com favoritos e perfis.
+
+## 16. Por aparelho: ajustes só para TV, celular ou Roku
+
+```json
+"aparelhos": {
+  "tv":      { "tipografia": { "escala": 1.1 }, "layout": { "secoes": { "filmes": { "tamanho": "grande" } } } },
+  "celular": { "layout": { "menu": { "posicao": "inferior" } } },
+  "roku":    { "efeitosFundo": [{ "efeito": "estrelas", "quantidade": 10 }] },
+  "fraco":   { "efeitosFundo": [], "materiais": { "aplicar": { "tudo": "liso" } } }
+}
+```
+
+| Grupo | Quais apps |
+|---|---|
+| `tv` | TV Box, Fire OS, Vega, Roku, Samsung, LG |
+| `celular` | Celular Android, iPhone (iPad usa `tablet`) |
+| `tablet` | Tablets Android, iPad |
+| `computador` | Mac, Windows, Linux, Site no computador |
+| `android` | TV Box, celular, Fire OS |
+| `apple` | iPhone, iPad, Mac |
+| `web` | Site, Samsung, LG |
+| `roku`, `vega`, `tvbox`, `fireos`, `samsung`, `lg`, `iphone`, `mac`, `windows`, `linux`, `site` | Só aquele app |
+| `fraco` | Qualquer aparelho com menos de 2 GB de memória ou que o app classifique como lento (17.3) |
+
+Use `fraco` para garantir que o tema rode liso em TV Box barato.
+
+---
+
+## 17. Desempenho: limites que todo tema precisa respeitar
+
+O foco do Saimo é **TV Box e Android**, muitos com 1–2 GB de memória. Um tema bonito que
+trava não serve.
+
+### 17.1 Orçamento de memória
+
+O app carrega o tema descompactado em memória com estes tetos (o que passar, ele reduz
+a resolução ao instalar):
+
+| Aparelho | Imagens decodificadas | Fontes | Partículas simultâneas |
+|---|---|---|---|
+| TV Box / Fire OS ≤ 2 GB | 24 MB | 2 MB | 60 |
+| TV Box / Fire OS > 2 GB | 48 MB | 3 MB | 100 |
+| Celular Android | 48 MB | 3 MB | 120 |
+| iPhone / Mac / PC / Site | 64 MB | 3 MB | 120 |
+| Vega | 32 MB | 2 MB | 60 |
+| Samsung / LG | 32 MB (16 MB antes de 2020) | 2 MB | 60 (30 antes de 2020) |
+| Roku | 8 MB | 1 MB | 15 (8 nos de entrada) |
+
+### 17.2 O que o app faz ao instalar
+
+1. Confere tudo (seção 20.4). Erro grave: recusa com a mensagem da seção 25.
+2. Reduz imagens maiores que a tela do aparelho (ex.: fundo 1920×1080 vira 1280×720 numa
+   TV 720p).
+3. Gera versões que o aparelho precisa (fundo desfocado pronto, gradiente em imagem para
+   o Roku, cantos em máscara).
+4. Guarda o tema pronto na pasta do app. **Trocar de tema não baixa nada de novo** se o
+   tema já está instalado.
+
+### 17.3 Proteção automática
+
+Se a tela cair abaixo de **45 quadros por segundo** por 3 segundos seguidos (TV) ou
+50 (celular):
+
+1. corta as partículas pela metade;
+2. se continuar, troca vidro real por simulado;
+3. se continuar, desliga os efeitos de fundo naquela tela e avisa uma vez:
+   "Efeitos reduzidos para manter o app rápido".
+
+A escolha fica guardada para aquele aparelho e aquele tema.
+
+### 17.4 Regras que o validador confere
+
+- Total de partículas somando todos os `efeitosFundo` de uma tela ≤ 120.
+- Vídeo de fundo + mais de 40 partículas na mesma tela: aviso.
+- Mais de 6 imagens de fundo diferentes: aviso ("tema pesado").
+- Imagens maiores que o limite (3.3): recusado.
+
+---
+
+## 18. O que um tema nunca pode fazer
+
+| Proibido | Por quê |
+|---|---|
+| Incluir código (JavaScript, HTML, scripts, executáveis, SVG) | Segurança e regras das lojas (Apple, Google, Amazon, Roku). O formato é só dados |
+| Apontar para endereços da internet (imagens, fontes, sons por link) | Rastreamento de quem usa o tema e custo. Tudo vem **dentro** do `.saimo` |
+| Trocar textos protegidos (6.3) | Golpes, controle parental, exigências das lojas |
+| Esconder ou alterar o controle parental, o PIN de perfil ou o Kids | O controle parental é intocável |
+| Esconder Ajustes, a tela de Temas ou a saída de emergência | A pessoa sempre precisa conseguir voltar |
+| Trazer canais, listas, links de vídeo, addons | Tema é só aparência |
+| Imagens com nudez, violência explícita, ódio, marcas de terceiros sem permissão, rostos de pessoas reais sem permissão, ou conteúdo pirata (logos de serviços de streaming, capas de filmes) | Regras da galeria e das lojas. Temas de times de futebol ou personagens só com arte própria ou de uso livre |
+| Pedir dinheiro, mostrar QR de pagamento, PIX, links de doação | Golpes. A galeria remove |
+| Efeitos que piscam mais de 3 vezes por segundo | Risco de crise em pessoas com epilepsia fotossensível. O validador recusa |
+| Texto ilegível (contraste abaixo de 5.3) ou foco invisível (13.1) | O app ficaria inutilizável |
+
+---
+
+## 19. Acessibilidade
+
+- **Reduzir movimento** (Ajustes → Acessibilidade, ou do sistema): desliga efeitos de
+  fundo, `movimento` dos fundos, vídeo de fundo, troca efeitos de botão por `brilho` e
+  transições por `esmaecer`.
+- **Alto contraste:** se ligado, o app ignora `materiais` (tudo `liso`), aplica bordas de
+  2 pt e reforça o contraste das cores do tema.
+- **Tamanho do texto** do app/sistema multiplica por cima da `escala` do tema.
+- **Leitor de tela** (TalkBack, VoiceOver): lê os textos do tema. Ícones próprios recebem
+  o nome da chave como descrição (ex.: "Ao vivo"); com textos trocados, lê o texto novo.
+- Etiqueta `acessivel` na galeria: só para temas que passam em contraste 7:1 e não têm
+  efeitos de fundo.
+
+---
+
+## 20. Montar, testar e enviar para a galeria
+
+### 20.1 Passo a passo resumido
+
+1. Crie uma pasta `meu-tema/`.
+2. Coloque o `tema.json` e as pastas (`imagens/`, `icones/`…) dentro dela.
+3. Zipe o **conteúdo** da pasta (não a pasta).
+4. Renomeie para `meu-tema.saimo`.
+5. Teste no validador e num aparelho.
+6. Envie para a galeria (opcional).
+
+### 20.2 Como zipar em cada sistema
+
+- **Windows:** abra a pasta, selecione tudo (Ctrl+A), botão direito → *Enviar para* →
+  *Pasta compactada*. Renomeie o `.zip` para `.saimo` (ative "Extensões de nomes de
+  arquivos" no Explorador para ver o `.zip`).
+- **Mac:** abra a pasta, selecione tudo (⌘A), botão direito → *Comprimir*. Renomeie
+  `Arquivo.zip` para `meu-tema.saimo` e confirme "Usar .saimo".
+- **Linux / Terminal:** `cd meu-tema && zip -r ../meu-tema.saimo .`
+- **Android:** use o app *Arquivos* (Files by Google) → selecionar tudo → *Compactar*.
+- **Ou:** no site, `saimo-tv.com.br/temas/montar`: arraste a pasta e baixe o `.saimo`
+  pronto (o site zipa e valida no seu navegador, sem enviar nada).
+
+### 20.3 Testar
+
+1. **Validador online:** `saimo-tv.com.br/temas/validar` — confere tudo, mostra a prévia
+   em cada tipo de aparelho e a lista de avisos. Roda no seu navegador (o arquivo não é
+   enviado).
+2. **No celular Android ou TV Box:** Ajustes → Temas → Importar → abrir o arquivo.
+3. **Na TV / Roku:** abra o tema no celular e use **"Enviar para a TV"** (Saimo Connect).
+4. Confira: textos legíveis em todas as telas, foco visível, menus, player, Kids,
+   Ajustes.
+
+### 20.4 Lista de verificação (a IA deve conferir tudo)
+
+- [ ] `tema.json` na raiz, JSON válido, UTF-8
+- [ ] `formato`, `id`, `nome`, `autor`, `versao` preenchidos e no padrão (4.1)
+- [ ] Todos os arquivos citados existem, com o nome exato (maiúsculas contam)
+- [ ] Nenhum arquivo sobrando que não é citado (aviso) e nenhuma extensão proibida
+- [ ] Tamanhos e dimensões dentro dos limites (3.3)
+- [ ] Contrastes (5.3) e foco visível (13.1)
+- [ ] Marcadores `{...}` preservados nos textos (6.2)
+- [ ] Nenhuma chave de texto protegida (6.3)
+- [ ] Total de partículas por tela ≤ 120 (17.4)
+- [ ] Nada piscando mais de 3 vezes por segundo
+- [ ] `previa/capa.jpg` 1280×720 (para a galeria)
+- [ ] Avisos de compatibilidade listados para o usuário (2.2)
+
+### 20.5 Enviar para a galeria
+
+1. Entre na Conta Saimo em `saimo-tv.com.br/temas/enviar` (ou Ajustes → Temas →
+   Galeria → Enviar meu tema, no celular ou computador).
+2. Envie o `.saimo`. O servidor valida de novo.
+3. Marque: "Este tema é meu ou tenho direito de usar todas as imagens, fontes e sons".
+4. O tema entra em **revisão** (normalmente até 48 horas). Aprovado, aparece na Galeria.
+5. Para atualizar: envie com o mesmo `id` e `versao` maior. Quem já usa recebe a
+   atualização ao abrir a tela de Temas.
+
+Limites: 3 envios por dia por conta; até 20 temas publicados por conta.
+
+### 20.6 Estrelas e avaliações
+
+- Cada Conta Saimo dá de **1 a 5 estrelas** por tema (pode mudar depois). Precisa ter
+  instalado o tema.
+- A nota exibida é a média, com peso para poucos votos (um tema com uma única nota 5 não
+  passa na frente de um com 300 notas 4,8).
+- Botão **Denunciar** em cada tema (imagem imprópria, golpe, cópia). Temas denunciados
+  saem do ar até revisão.
+- Ordenar por: Mais bem avaliados · Mais instalados · Novos · Em alta (semana).
+
+---
+
+## 21. Exemplos completos
+
+### 21.1 Mínimo (só cores)
+
+```json
+{
+  "formato": 1,
+  "id": "verde-floresta",
+  "nome": "Verde Floresta",
+  "autor": "Saimo",
+  "versao": "1.0.0",
+  "cores": {
+    "primaria": "#22C55E",
+    "primariaTexto": "#052E16",
+    "fundo": "#06140C",
+    "superficie": "#0D2417"
+  }
+}
+```
+
+Arquivo: só o `tema.json` (e `previa/capa.jpg` para a galeria).
+
+### 21.2 Natal com neve, vidro e fogo no "Assistir"
+
+```json
+{
+  "formato": 1,
+  "id": "natal-azul",
+  "nome": "Natal Azul",
+  "autor": "Gabi",
+  "versao": "1.0.0",
+  "descricao": "Neve caindo, vidro azul e fogo no botão Assistir.",
+  "etiquetas": ["natal", "escuro", "neve", "vidro", "animado"],
+  "base": "escuro",
+  "cores": {
+    "primaria": "#38BDF8",
+    "primariaTexto": "#04121F",
+    "secundaria": "#F43F5E",
+    "fundo": "#050B18",
+    "superficie": "#0E1A33",
+    "texto": "#F1F5F9",
+    "textoSecundario": "#94A3B8"
+  },
+  "tipografia": {
+    "fontes": { "titulo": "fontes/natal.ttf", "texto": "embutida:nunito" },
+    "estilos": { "titulo": { "fonte": "titulo", "tamanho": 30, "peso": 700 } }
+  },
+  "textos": {
+    "menu.aoVivo": "Canais",
+    "inicio.continuarAssistindo": "Continue a maratona de Natal",
+    "botao.assistir": "Assistir 🎄"
+  },
+  "icones": {
+    "estilo": "arredondado",
+    "menu.inicio": { "arquivo": "icones/arvore.png", "colorido": true },
+    "menu.favoritos": "material:card_giftcard"
+  },
+  "fundos": {
+    "padrao": {
+      "imagem": "imagens/fundo.jpg",
+      "imagemEmPe": "imagens/fundo-celular.jpg",
+      "escurecer": 0.45,
+      "movimento": "paralaxe"
+    },
+    "player": { "cor": "#000000" }
+  },
+  "layout": {
+    "formaPadrao": { "cantos": 18, "sombra": "media" },
+    "secoes": {
+      "aoVivo": { "modo": "lista", "mostrarProgramaAtual": true },
+      "filmes": { "modo": "cartoes", "formato": "poster", "tamanho": "medio", "mostrarTitulo": "ao-focar" }
+    }
+  },
+  "materiais": {
+    "vidroLiquido": { "desfoque": 26, "tom": "#38BDF81F", "brilhoBorda": 0.6, "reflexo": "suave" },
+    "aplicar": { "menu": "vidroLiquido", "janelas": "vidroLiquido", "controlesPlayer": "vidroLiquido", "botoes": "vidroLiquido" }
+  },
+  "efeitosFundo": [
+    { "efeito": "neve", "telas": ["perfis", "inicio", "filmes", "series"], "quantidade": 60,
+      "velocidade": 0.5, "tamanho": [2, 6], "vento": 0.15, "brilho": 0.3,
+      "inicio": "12-01", "fim": "01-06" },
+    { "efeito": "personalizado", "imagem": "particulas/floco.png", "telas": ["inicio"],
+      "quantidade": 8, "tamanho": [16, 28], "direcao": "cair", "giro": 0.4 }
+  ],
+  "efeitosBotao": [
+    { "botoes": ["botao.assistir", "botao.continuar"], "gatilho": "clique", "efeito": "fogo",
+      "crescer": true, "duracao": 1.2, "intensidade": 0.8,
+      "cor": { "gradiente": ["#FDE047", "#F97316", "#DC2626"] } },
+    { "botoes": ["menu"], "gatilho": "clique", "efeito": "neve", "alcance": "tela",
+      "quantidade": 25, "duracao": 2.5 }
+  ],
+  "foco": {
+    "escala": 1.08,
+    "borda": { "largura": 3, "cor": "#FFFFFF" },
+    "brilho": { "cor": "@primaria", "raio": 20, "intensidade": 0.6 },
+    "animacao": "respirar"
+  },
+  "animacoes": { "transicaoTela": "vidro", "entradaCartoes": "cascata", "curva": "mola" },
+  "sons": { "clique": "sons/sino.ogg", "volume": 0.4 },
+  "marca": { "abertura": { "imagem": "imagens/abertura.png", "fundo": "#050B18", "duracao": 1.2 } },
+  "telas": {
+    "kids": { "efeitosBotao": [{ "botoes": ["todos"], "gatilho": "clique", "efeito": "estrelas" }] }
+  },
+  "aparelhos": {
+    "fraco": { "efeitosFundo": [{ "efeito": "neve", "quantidade": 25 }] },
+    "celular": { "layout": { "menu": { "posicao": "inferior" } } }
+  }
+}
+```
+
+Arquivos:
+
+```
+natal-azul.saimo
+├── tema.json
+├── previa/capa.jpg            1280×720
+├── imagens/fundo.jpg          1920×1080, ≤600 KB
+├── imagens/fundo-celular.jpg  1080×1920, ≤600 KB
+├── imagens/abertura.png       até 600×600, transparente
+├── icones/arvore.png          96×96, colorido
+├── particulas/floco.png       64×64
+├── fontes/natal.ttf           ≤1 MB, com acentos
+└── sons/sino.ogg              ≤1,5 s
+```
+
+Avisos de compatibilidade deste tema:
+- **Roku:** sem vidro (vidro fosco simulado), sem fogo/neve ao clicar (pulso de cor),
+  até 15 flocos, foco sem brilho animado.
+- **TV Box com Android 11 ou menos:** vidro fosco simulado.
+- **Windows/Linux:** transição `vidro` vira esmaecer.
+
+### 21.3 Espaço com meteoros, tudo em lista
+
+```json
+{
+  "formato": 1, "id": "espaco-profundo", "nome": "Espaço Profundo", "autor": "Saimo", "versao": "1.0.0",
+  "etiquetas": ["espaco", "escuro", "animado"],
+  "base": "amoled",
+  "cores": { "primaria": "#A78BFA", "primariaTexto": "#12052E", "fundo": "#000000", "superficie": "#0B0A1A" },
+  "layout": {
+    "secoes": {
+      "aoVivo": { "modo": "lista" }, "filmes": { "modo": "lista" }, "series": { "modo": "lista" },
+      "radios": { "modo": "lista" }, "busca": { "modo": "lista" }
+    }
+  },
+  "efeitosFundo": [
+    { "efeito": "estrelas", "telas": "todas", "quantidade": 70, "piscar": 0.6, "tamanho": [1, 3] },
+    { "efeito": "meteoros", "telas": ["inicio", "perfis"], "quantidade": 2, "intervalo": [3, 8], "angulo": 215, "rastro": 0.8 }
+  ],
+  "foco": { "escala": 1.05, "borda": { "largura": 2, "cor": "#A78BFA", "animada": "girar" } }
+}
+```
+
+---
+
+## 22. Referência: catálogo de textos
+
+Formato das chaves: `grupo.nome`. A coluna **máx.** é o número máximo de caracteres;
+**linhas** é quantas linhas o texto pode ter; **marcadores** são obrigatórios.
+🔒 = protegido (6.3).
+
+> Este catálogo cobre as telas principais. A lista completa e sempre atualizada (todas as
+> mensagens de erro, ajustes e verificação de conexão) fica em
+> `https://saimo-tv.com.br/temas/textos.json`, no mesmo formato:
+> `{ "chave": { "padrao": "...", "max": 20, "linhas": 1, "marcadores": [], "protegido": false } }`.
+
+### 22.1 Menu (`menu.*`)
+
+| Chave | Padrão | máx. |
+|---|---|---|
+| `menu.inicio` | Início | 14 |
+| `menu.aoVivo` | Ao vivo | 14 |
+| `menu.guia` | Guia | 14 |
+| `menu.filmes` | Filmes | 14 |
+| `menu.series` | Séries | 14 |
+| `menu.radios` | Rádios | 14 |
+| `menu.eventos` | Eventos | 14 |
+| `menu.busca` | Buscar | 14 |
+| `menu.favoritos` | Favoritos | 14 |
+| `menu.kids` | Kids | 14 |
+| `menu.colecoes` | Coleções | 14 |
+| `menu.ajustes` | Ajustes | 14 |
+| `menu.perfil` | Trocar perfil | 18 |
+
+### 22.2 Perfis (`perfis.*`)
+
+| Chave | Padrão | máx. | marcadores |
+|---|---|---|---|
+| `perfis.titulo` | Quem está assistindo? | 32 | |
+| `perfis.adicionar` | Adicionar perfil | 22 | |
+| `perfis.editar` | Editar perfis | 22 | |
+| `perfis.ola` | Olá, {nome} | 30 | `{nome}` |
+| `perfis.principal` | Principal | 20 | |
+
+### 22.3 Início (`inicio.*`)
+
+| Chave | Padrão | máx. | marcadores |
+|---|---|---|---|
+| `inicio.continuarAssistindo` | Continuar assistindo | 34 | |
+| `inicio.destaques` | Destaques | 30 | |
+| `inicio.novidades` | Novidades | 30 | |
+| `inicio.canaisFavoritos` | Seus canais | 30 | |
+| `inicio.recomendados` | Para você | 30 | |
+| `inicio.emAlta` | Em alta | 30 | |
+| `inicio.porqueAssistiu` | Porque você assistiu {titulo} | 50 | `{titulo}` |
+| `inicio.vazio.titulo` | Nenhuma lista ainda | 34 | |
+| `inicio.vazio.texto` | Adicione uma lista em Ajustes > Minhas listas para começar. | 120 (3 linhas) | |
+
+### 22.4 Ao vivo e guia (`aovivo.*`, `guia.*`)
+
+| Chave | Padrão | máx. | marcadores |
+|---|---|---|---|
+| `aovivo.titulo` | Ao vivo | 20 | |
+| `aovivo.categorias` | Categorias | 20 | |
+| `aovivo.todos` | Todos | 16 | |
+| `aovivo.favoritos` | Favoritos | 16 | |
+| `aovivo.agora` | Agora | 12 | |
+| `aovivo.aSeguir` | A seguir | 12 | |
+| `aovivo.semGuia` | Sem programação | 24 | |
+| `aovivo.fontes` | Fontes | 16 | |
+| `aovivo.trocarFonte` | Trocar fonte | 20 | |
+| `aovivo.canais` | plural: 1 canal / {n} canais | 20 | `{n}` |
+| `guia.titulo` | Guia de TV | 20 | |
+| `guia.lembrar` | Lembrar | 14 | |
+| `guia.lembrete` | {programa} começa em {tempo} | 60 | `{programa}`, `{tempo}` |
+| `player.aoVivo` | AO VIVO | 10 | |
+
+### 22.5 Filmes, séries e detalhes (`vod.*`, `detalhes.*`)
+
+| Chave | Padrão | máx. | marcadores |
+|---|---|---|---|
+| `vod.filmes` | Filmes | 20 | |
+| `vod.series` | Séries | 20 | |
+| `vod.generos` | Gêneros | 20 | |
+| `vod.ordenar` | Ordenar | 16 | |
+| `vod.ordem.recentes` | Mais recentes | 20 | |
+| `vod.ordem.az` | A–Z | 12 | |
+| `vod.ordem.nota` | Mais bem avaliados | 24 | |
+| `detalhes.temporada` | Temporada {n} | 20 | `{n}` |
+| `detalhes.episodio` | Episódio {n} | 20 | `{n}` |
+| `detalhes.elenco` | Elenco | 16 | |
+| `detalhes.sinopse` | Sinopse | 16 | |
+| `detalhes.parecidos` | Parecidos | 20 | |
+| `detalhes.duracao` | {tempo} | 16 | `{tempo}` |
+| `detalhes.restante` | Faltam {tempo} | 20 | `{tempo}` |
+
+### 22.6 Busca (`busca.*`)
+
+| Chave | Padrão | máx. | marcadores |
+|---|---|---|---|
+| `busca.dica` | Buscar canais, filmes e séries | 40 | |
+| `busca.resultados` | plural: 1 resultado / {n} resultados | 24 | `{n}` |
+| `busca.nada` | Nada encontrado para "{termo}" | 60 | `{termo}` |
+| `busca.recentes` | Buscas recentes | 24 | |
+| `busca.limpar` | Limpar buscas | 20 | |
+
+### 22.7 Player (`player.*`)
+
+| Chave | Padrão | máx. |
+|---|---|---|
+| `player.legendas` | Legendas | 16 |
+| `player.audio` | Áudio | 16 |
+| `player.velocidade` | Velocidade | 16 |
+| `player.qualidade` | Qualidade | 16 |
+| `player.proximo` | Próximo episódio | 22 |
+| `player.pularAbertura` | Pular abertura | 20 |
+| `player.janelinha` | Janelinha | 16 |
+| `player.carregando` | Carregando… | 20 |
+| `player.erro` | Não deu para abrir este vídeo | 40 |
+| `player.tentarOutra` | Tentar outra fonte | 24 |
+
+### 22.8 Rádios e eventos
+
+| Chave | Padrão | máx. |
+|---|---|---|
+| `radios.titulo` | Rádios | 20 |
+| `radios.tocando` | Tocando agora | 20 |
+| `eventos.titulo` | Eventos | 20 |
+| `eventos.hoje` | Hoje | 12 |
+| `eventos.amanha` | Amanhã | 12 |
+| `eventos.aoVivoAgora` | Ao vivo agora | 20 |
+
+### 22.9 Favoritos e Kids
+
+| Chave | Padrão | máx. |
+|---|---|---|
+| `favoritos.titulo` | Favoritos | 20 |
+| `favoritos.adicionar` | Adicionar aos favoritos | 28 |
+| `favoritos.remover` | Remover dos favoritos | 28 |
+| `favoritos.vazio` | Nada nos favoritos ainda | 34 |
+| `kids.titulo` | Kids | 16 |
+| `kids.sair` 🔒 | Sair do Kids | 20 |
+| `kids.pin.*` 🔒 | — | — |
+
+### 22.10 Ajustes (`ajustes.*`)
+
+| Chave | Padrão | máx. |
+|---|---|---|
+| `ajustes.titulo` | Ajustes | 20 |
+| `ajustes.minhasListas` | Minhas listas | 26 |
+| `ajustes.aparencia` | Aparência | 26 |
+| `ajustes.temas` | Temas | 26 |
+| `ajustes.reproducao` | Reprodução | 26 |
+| `ajustes.acessibilidade` | Acessibilidade | 26 |
+| `ajustes.verificarConexao` | Verificar conexão | 26 |
+| `ajustes.sobre` | Sobre | 26 |
+| `ajustes.estatisticas` | Estatísticas | 26 |
+| `ajustes.contaSaimo` 🔒 | Conta Saimo | 26 |
+| `ajustes.controleParental` 🔒 | Controle parental | 26 |
+
+### 22.11 Mensagens comuns (`geral.*`)
+
+| Chave | Padrão | máx. |
+|---|---|---|
+| `geral.ok` | OK | 12 |
+| `geral.cancelar` | Cancelar | 14 |
+| `geral.voltar` | Voltar | 14 |
+| `geral.salvar` | Salvar | 14 |
+| `geral.apagar` | Apagar | 14 |
+| `geral.tentarDeNovo` | Tentar de novo | 20 |
+| `geral.carregando` | Carregando… | 20 |
+| `geral.semInternet` | Sem internet | 24 |
+| `geral.sim` | Sim | 8 |
+| `geral.nao` | Não | 8 |
+
+### 22.12 Temas (`tema.*`)
+
+| Chave | Padrão | máx. |
+|---|---|---|
+| `tema.instalados` | Instalados | 16 |
+| `tema.galeria` | Galeria | 16 |
+| `tema.importar` | Importar | 16 |
+| `tema.aplicar` | Aplicar | 14 |
+| `tema.avaliar` | Avaliar | 14 |
+| `tema.previa.*` 🔒 | Manter tema? Volta sozinho em {n} s | — |
+| `tema.emergencia.*` 🔒 | — | — |
+
+### 22.13 Botões (chaves usadas em `efeitosBotao.botoes` e em `textos`)
+
+| Chave | Padrão | máx. |
+|---|---|---|
+| `botao.assistir` | Assistir | 16 |
+| `botao.continuar` | Continuar | 16 |
+| `botao.play` | (ícone) | — |
+| `botao.trailer` | Trailer | 16 |
+| `botao.favoritar` | Favoritar | 16 |
+| `botao.episodios` | Episódios | 16 |
+| `botao.doInicio` | Assistir do início | 22 |
+| `botao.lembrar` | Lembrar | 16 |
+| `botao.compartilhar` | Compartilhar | 16 |
+| `botao.enviarTv` | Enviar para a TV | 22 |
+| `botao.buscar` | (ícone) | — |
+
+---
+
+### 22.14 Saimo Connect (`connect.*`, `controle.*`)
+
+| Chave | Padrão | máx. | marcadores |
+|---|---|---|---|
+| `connect.titulo` | Saimo Connect | 24 | |
+| `connect.procurando` | Procurando TVs na sua rede… | 40 | |
+| `connect.nenhumaTv` | Nenhuma TV encontrada | 34 | |
+| `connect.conectar` | Conectar | 16 | |
+| `connect.conectado` | Conectado a {tv} | 40 | `{tv}` |
+| `connect.desconectar` | Desconectar | 18 | |
+| `connect.digitarIp` | Digitar IP da TV | 24 | |
+| `connect.enviarTema` | Enviar tema para a TV | 28 | |
+| `connect.aplicarNaTv` | Aplicar também na TV? | 30 | |
+| `connect.pin.*` 🔒 | (PIN de conexão) | — | |
+| `connect.aprovar.*` 🔒 | {celular} quer se conectar a esta TV… | — | |
+| `connect.tema.pedido` 🔒 | O celular {celular} quer trocar o tema para {tema} | — | |
+| `controle.titulo` | Controle | 16 | |
+| `controle.ok` | OK | 6 | |
+| `controle.voltar` | Voltar | 12 | |
+| `controle.inicio` | Início | 12 | |
+| `controle.menu` | Menu | 12 | |
+| `controle.volumeMais` | Volume + | 12 | |
+| `controle.volumeMenos` | Volume − | 12 | |
+| `controle.mudo` | Mudo | 12 | |
+| `controle.canalMais` | Canal + | 12 | |
+| `controle.canalMenos` | Canal − | 12 | |
+| `controle.buscar` | Buscar na TV | 18 | |
+| `controle.teclado` | Teclado | 12 | |
+| `controle.fontes` | Fontes | 12 | |
+| `controle.faixas` | Áudio e legendas | 20 | |
+| `controle.favorito` | Favorito | 12 | |
+
+As chaves `controle.*` também servem em `efeitosBotao.botoes`, mais o grupo `controle`
+(todos os botões do controle).
+
+## 23. Referência: catálogo de ícones
+
+Chave do ícone → ícone Material padrão (nome em fonts.google.com/icons).
+
+### 23.1 Navegação e seções
+
+| Chave | Padrão |
+|---|---|
+| `menu.inicio` | `home` |
+| `menu.aoVivo` | `live_tv` |
+| `menu.guia` | `event_note` |
+| `menu.filmes` | `movie` |
+| `menu.series` | `video_library` |
+| `menu.radios` | `radio` |
+| `menu.eventos` | `sports_soccer` |
+| `menu.busca` | `search` |
+| `menu.favoritos` | `favorite` |
+| `menu.kids` | `child_care` |
+| `menu.colecoes` | `collections_bookmark` |
+| `menu.ajustes` | `settings` |
+| `menu.perfil` | `account_circle` |
+
+### 23.2 Player e ações
+
+| Chave | Padrão |
+|---|---|
+| `player.play` | `play_arrow` |
+| `player.pausa` | `pause` |
+| `player.avancar` | `forward_10` |
+| `player.voltar` | `replay_10` |
+| `player.proximo` | `skip_next` |
+| `player.anterior` | `skip_previous` |
+| `player.legendas` | `closed_caption` |
+| `player.audio` | `audiotrack` |
+| `player.velocidade` | `speed` |
+| `player.janelinha` | `picture_in_picture_alt` |
+| `player.telaCheia` | `fullscreen` |
+| `player.volume` | `volume_up` |
+| `player.mudo` | `volume_off` |
+| `player.fontes` | `swap_horiz` |
+| `acao.favoritar` | `favorite_border` |
+| `acao.favoritado` | `favorite` |
+| `acao.compartilhar` | `share` |
+| `acao.enviarTv` | `cast` |
+| `acao.lembrar` | `notifications` |
+| `acao.apagar` | `delete` |
+| `acao.editar` | `edit` |
+| `acao.adicionar` | `add` |
+| `acao.fechar` | `close` |
+| `acao.voltar` | `arrow_back` |
+| `acao.mais` | `more_vert` |
+| `acao.filtro` | `filter_list` |
+| `acao.ordenar` | `sort` |
+
+### 23.3 Estados e telas grandes (`@2x` obrigatório quando próprio)
+
+| Chave | Padrão |
+|---|---|
+| `estado.vazio` | `inbox` |
+| `estado.erro` | `error_outline` |
+| `estado.semInternet` | `wifi_off` |
+| `estado.carregando` | (animação; só cor) |
+| `estado.ok` | `check_circle` |
+| `estado.aviso` | `warning` |
+| `estado.bloqueado` | `lock` |
+| `selo.aoVivo` | `fiber_manual_record` |
+| `selo.novo` | `fiber_new` |
+| `selo.estrela` | `star` |
+
+### 23.4 Saimo Connect
+
+| Chave | Padrão |
+|---|---|
+| `connect.tv` | `tv` |
+| `connect.conectado` | `cast_connected` |
+| `connect.procurar` | `wifi_find` |
+| `controle.cima` | `keyboard_arrow_up` |
+| `controle.baixo` | `keyboard_arrow_down` |
+| `controle.esquerda` | `keyboard_arrow_left` |
+| `controle.direita` | `keyboard_arrow_right` |
+| `controle.ok` | `radio_button_checked` |
+| `controle.voltar` | `arrow_back` |
+| `controle.inicio` | `home` |
+| `controle.menu` | `menu` |
+| `controle.volumeMais` | `volume_up` |
+| `controle.volumeMenos` | `volume_down` |
+| `controle.mudo` | `volume_off` |
+| `controle.canalMais` | `expand_less` |
+| `controle.canalMenos` | `expand_more` |
+| `controle.buscar` | `search` |
+| `controle.teclado` | `keyboard` |
+| `controle.fontes` | `swap_horiz` |
+| `controle.faixas` | `subtitles` |
+| `controle.favorito` | `favorite` |
+
+**Roku (nota 2 da seção 2.2):** o Roku traz dentro do app só os ícones desta seção 23 nos
+estilos `preenchido` e `contorno`. Outros nomes Material, ou os estilos `arredondado`,
+`agudo` e `duotom`, usam o ícone padrão no Roku. Para garantir o mesmo ícone em todos,
+use **imagem própria**.
+
+---
+
+## 24. Referência: esquema JSON (validação)
+
+Esquema JSON (draft 2020-12) do `tema.json`. A IA deve validar o tema com ele. Os limites
+de imagens, contraste e partículas por tela são conferidos pelo validador do Saimo
+(seção 20.3) além do esquema.
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://saimo-tv.com.br/temas/tema.schema.json",
+  "title": "Tema do Saimo TV (.saimo), formato 1",
+  "type": "object",
+  "required": ["formato", "id", "nome", "autor", "versao"],
+  "properties": {
+    "formato": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$" },
+    "nome": { "type": "string", "minLength": 1, "maxLength": 30 },
+    "autor": { "type": "string", "minLength": 1, "maxLength": 30 },
+    "versao": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "descricao": { "type": "string", "maxLength": 140 },
+    "idioma": { "enum": ["pt-BR", "en", "es"] },
+    "etiquetas": { "type": "array", "maxItems": 6, "uniqueItems": true, "items": { "enum": [
+      "natal","ano-novo","carnaval","pascoa","halloween","junino","inverno","neve","futebol","espaco","natureza",
+      "oceano","neon","minimalista","retro","anime","games","kids","escuro","claro","colorido",
+      "vidro","animado","acessivel"] } },
+    "appMinimo": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "base": { "enum": ["escuro", "claro", "amoled", "alto-contraste"] },
+    "licenca": { "type": "string", "maxLength": 40 },
+    "cores": { "$ref": "#/$defs/cores" },
+    "tipografia": { "$ref": "#/$defs/tipografia" },
+    "textos": { "type": "object", "additionalProperties": {
+      "anyOf": [ { "type": "string", "maxLength": 200 },
+                 { "type": "object", "properties": { "um": { "type": "string" }, "outros": { "type": "string" } } },
+                 { "type": "object", "additionalProperties": { "anyOf": [ { "type": "string" }, { "type": "object" } ] } } ] } },
+    "icones": { "type": "object", "properties": {
+        "estilo": { "enum": ["preenchido", "contorno", "arredondado", "agudo", "duotom"] } },
+      "additionalProperties": { "$ref": "#/$defs/icone" } },
+    "fundos": { "type": "object", "additionalProperties": { "$ref": "#/$defs/fundo" } },
+    "marca": { "type": "object", "properties": {
+      "abertura": { "type": "object", "properties": {
+        "imagem": { "$ref": "#/$defs/arquivo" }, "fundo": { "$ref": "#/$defs/corOuGradiente" },
+        "duracao": { "type": "number", "minimum": 0.5, "maximum": 2 } } } } },
+    "layout": { "$ref": "#/$defs/layout" },
+    "materiais": { "$ref": "#/$defs/materiais" },
+    "efeitosFundo": { "type": "array", "maxItems": 3, "items": { "$ref": "#/$defs/efeitoFundo" } },
+    "efeitosBotao": { "type": "array", "maxItems": 12, "items": { "$ref": "#/$defs/efeitoBotao" } },
+    "acumulo": { "type": "object", "properties": {
+      "efeito": { "enum": ["neve", "areia", "folhas", "petalas", "confete", "personalizado"] },
+      "em": { "type": "array", "items": { "enum": ["cartoes", "botoes", "menu", "linhas"] } },
+      "cor": { "$ref": "#/$defs/cor" },
+      "alturaMax": { "type": "number", "minimum": 2, "maximum": 24 },
+      "tempo": { "type": "number", "minimum": 5, "maximum": 600 },
+      "pousar": { "type": "number", "minimum": 0, "maximum": 1 },
+      "cairAo": { "type": "array", "items": { "enum": ["clique", "abrir", "foco"] } },
+      "brilho": { "type": "number", "minimum": 0, "maximum": 1 },
+      "imagem": { "$ref": "#/$defs/arquivo" },
+      "telas": { "anyOf": [ { "const": "todas" }, { "type": "array", "items": { "type": "string" } } ] } } },
+    "foco": { "$ref": "#/$defs/foco" },
+    "animacoes": { "$ref": "#/$defs/animacoes" },
+    "sons": { "type": "object", "properties": {
+        "volume": { "type": "number", "minimum": 0, "maximum": 1 } },
+      "additionalProperties": { "$ref": "#/$defs/arquivo" } },
+    "telas": { "type": "object", "additionalProperties": { "$ref": "#/$defs/parcial" } },
+    "controleRemoto": { "type": "object", "properties": {
+      "estilo": { "enum": ["redondo", "quadrado", "minimal"] },
+      "tamanhoBotoes": { "enum": ["pequeno", "medio", "grande"] },
+      "direcional": { "enum": ["anel", "cruz", "touchpad"] },
+      "material": { "type": "string" },
+      "vibrar": { "type": "boolean" },
+      "mostrarTeclado": { "type": "boolean" } } },
+    "aparelhos": { "type": "object", "additionalProperties": { "$ref": "#/$defs/parcial" } }
+  },
+  "$defs": {
+    "arquivo": { "type": "string", "pattern": "^(imagens|icones|particulas|fontes|sons|videos|previa)/[a-z0-9_-]{1,40}(@2x)?\\.(jpg|png|webp|ttf|otf|ogg|m4a|mp4)$" },
+    "cor": { "type": "string", "pattern": "^(#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?|@[a-zA-Z]+(/[0-9]{1,3})?)$" },
+    "gradiente": { "type": "object", "required": ["gradiente"], "properties": {
+      "gradiente": { "type": "array", "minItems": 2, "maxItems": 4, "items": { "$ref": "#/$defs/cor" } },
+      "angulo": { "type": "number", "minimum": 0, "maximum": 360 },
+      "tipo": { "enum": ["linear", "radial"] } } },
+    "corOuGradiente": { "anyOf": [ { "$ref": "#/$defs/cor" }, { "$ref": "#/$defs/gradiente" } ] },
+    "faixa": { "anyOf": [ { "type": "number" }, { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" } } ] },
+    "cores": { "type": "object", "additionalProperties": { "$ref": "#/$defs/corOuGradiente" } },
+    "estiloTexto": { "type": "object", "properties": {
+      "fonte": { "enum": ["titulo", "texto", "destaque"] },
+      "tamanho": { "type": "number", "minimum": 10, "maximum": 64 },
+      "peso": { "enum": [300, 400, 500, 600, 700, 800] },
+      "espacamento": { "type": "number", "minimum": -1, "maximum": 4 },
+      "maiusculas": { "type": "boolean" } } },
+    "tipografia": { "type": "object", "properties": {
+      "fontes": { "type": "object", "maxProperties": 3, "additionalProperties": {
+        "anyOf": [ { "$ref": "#/$defs/arquivo" },
+                   { "enum": ["embutida:inter","embutida:roboto","embutida:poppins","embutida:montserrat","embutida:bebas","embutida:nunito","embutida:mono"] } ] } },
+      "escala": { "type": "number", "minimum": 0.85, "maximum": 1.3 },
+      "estilos": { "type": "object", "additionalProperties": { "$ref": "#/$defs/estiloTexto" } } } },
+    "icone": { "anyOf": [
+      { "$ref": "#/$defs/arquivo" },
+      { "type": "string", "pattern": "^material:[a-z0-9_]+$" },
+      { "type": "object", "required": ["arquivo"], "properties": { "arquivo": { "$ref": "#/$defs/arquivo" }, "colorido": { "type": "boolean" } } },
+      { "type": "object", "required": ["material"], "properties": { "material": { "type": "string" }, "cor": { "$ref": "#/$defs/cor" } } } ] },
+    "fundo": { "type": "object", "properties": {
+      "imagem": { "$ref": "#/$defs/arquivo" }, "imagemEmPe": { "$ref": "#/$defs/arquivo" },
+      "video": { "$ref": "#/$defs/arquivo" }, "cor": { "$ref": "#/$defs/corOuGradiente" },
+      "ajuste": { "enum": ["cobrir", "conter", "repetir"] },
+      "posicao": { "enum": ["centro", "topo", "base", "esquerda", "direita"] },
+      "desfoque": { "type": "number", "minimum": 0, "maximum": 30 },
+      "escurecer": { "type": "number", "minimum": 0, "maximum": 0.9 },
+      "movimento": { "enum": ["nenhum", "paralaxe", "zoomLento"] } } },
+    "secao": { "type": "object", "properties": {
+      "modo": { "enum": ["cartoes", "lista", "fileiras", "compacto"] },
+      "formato": { "enum": ["poster", "paisagem", "quadrado", "circulo"] },
+      "tamanho": { "enum": ["pequeno", "medio", "grande"] },
+      "colunas": { "type": "integer", "minimum": 2, "maximum": 10 },
+      "mostrarTitulo": { "enum": ["embaixo", "sobre", "ao-focar", "nunca"] },
+      "cantos": { "type": "number", "minimum": 0, "maximum": 32 },
+      "altura": { "enum": ["baixa", "media", "alta"] },
+      "separador": { "enum": ["linha", "espaco", "nenhum"] } } },
+    "layout": { "type": "object", "properties": {
+      "formaPadrao": { "type": "object", "properties": {
+        "cantos": { "type": "number", "minimum": 0, "maximum": 32 },
+        "sombra": { "enum": ["nenhuma", "leve", "media", "forte"] },
+        "espacamento": { "type": "number", "minimum": 4, "maximum": 32 } } },
+      "secoes": { "type": "object", "additionalProperties": { "$ref": "#/$defs/secao" } },
+      "menu": { "type": "object", "properties": {
+        "posicao": { "enum": ["lateral", "topo", "inferior"] },
+        "estilo": { "enum": ["icones", "texto", "icones-e-texto"] },
+        "recolhido": { "type": "boolean" },
+        "ordem": { "type": "array", "items": { "type": "string" } },
+        "ocultar": { "type": "array", "items": { "not": { "enum": ["ajustes", "temas"] } } } } },
+      "densidade": { "enum": ["compacta", "confortavel", "espacosa"] } } },
+    "materiais": { "type": "object", "properties": {
+      "aplicar": { "type": "object", "additionalProperties": { "type": "string" } } },
+      "additionalProperties": { "type": "object", "properties": {
+        "tipo": { "enum": ["liso", "vidroLiquido", "fosco", "metal", "transparente"] },
+        "desfoque": { "type": "number", "minimum": 0, "maximum": 40 },
+        "tom": { "$ref": "#/$defs/cor" },
+        "saturacao": { "type": "number", "minimum": 1, "maximum": 2 },
+        "refracao": { "type": "number", "minimum": 0, "maximum": 1 },
+        "brilhoBorda": { "type": "number", "minimum": 0, "maximum": 1 },
+        "reflexo": { "enum": ["nenhum", "suave", "forte"] },
+        "granulado": { "type": "number", "minimum": 0, "maximum": 0.1 } } } },
+    "efeitoFundo": { "type": "object", "required": ["efeito"], "properties": {
+      "efeito": { "enum": ["neve","chuva","meteoros","estrelas","bolhas","folhas","petalas","confete","vagalumes",
+                           "coracoes","fogosArtificio","brasas","poeira","aurora","nevoa","gradienteVivo","ondas","matrix","personalizado","passante"] },
+      "telas": { "anyOf": [ { "const": "todas" }, { "type": "array", "items": { "type": "string" } } ] },
+      "quantidade": { "type": "integer", "minimum": 1, "maximum": 120 },
+      "velocidade": { "type": "number", "minimum": 0.1, "maximum": 3 },
+      "tamanho": { "$ref": "#/$defs/faixa" }, "opacidade": { "$ref": "#/$defs/faixa" },
+      "cor": { "$ref": "#/$defs/corOuGradiente" },
+      "cores": { "type": "array", "maxItems": 6, "items": { "$ref": "#/$defs/cor" } },
+      "camada": { "enum": ["atras", "frente"] },
+      "brilho": { "type": "number", "minimum": 0, "maximum": 1 },
+      "imagem": { "$ref": "#/$defs/arquivo" },
+      "texto": { "type": "string", "maxLength": 20 },
+      "inicio": { "type": "string", "pattern": "^\\d{2}-\\d{2}$" },
+      "fim": { "type": "string", "pattern": "^\\d{2}-\\d{2}$" } } },
+    "efeitoBotao": { "type": "object", "required": ["efeito"], "properties": {
+      "botoes": { "type": "array", "items": { "type": "string" } },
+      "gatilho": { "enum": ["clique", "foco", "segurar"] },
+      "efeito": { "enum": ["fogo","neve","confete","faiscas","coracoes","estrelas","bolhas","onda","brilho",
+                           "pulso","tremer","raio","fumaca","personalizado"] },
+      "intensidade": { "type": "number", "minimum": 0.1, "maximum": 1 },
+      "quantidade": { "type": "integer", "minimum": 5, "maximum": 60 },
+      "duracao": { "type": "number", "minimum": 0.3, "maximum": 3 },
+      "alcance": { "enum": ["botao", "tela"] },
+      "crescer": { "type": "boolean" },
+      "cor": { "$ref": "#/$defs/corOuGradiente" },
+      "imagem": { "$ref": "#/$defs/arquivo" } } },
+    "foco": { "type": "object", "properties": {
+      "escala": { "type": "number", "minimum": 1, "maximum": 1.2 },
+      "animacao": { "enum": ["nenhuma", "pulsar", "respirar", "brilhoCorrendo"] },
+      "elevar": { "type": "boolean" } } },
+    "animacoes": { "type": "object", "properties": {
+      "velocidade": { "type": "number", "minimum": 0, "maximum": 2 },
+      "transicaoTela": { "enum": ["nenhuma", "esmaecer", "deslizar", "zoom", "vidro"] },
+      "entradaCartoes": { "enum": ["nenhuma", "esmaecer", "cascata", "subir"] },
+      "curva": { "enum": ["linear", "suave", "mola"] } } },
+    "parcial": { "type": "object" }
+  }
+}
+```
+
+---
+
+## 25. Erros comuns e mensagens do validador
+
+| Mensagem | Causa | Como resolver |
+|---|---|---|
+| "Não achei o tema.json" | Zipou a pasta em vez do conteúdo | Zipar o conteúdo (20.2) |
+| "tema.json com erro na linha X" | Vírgula sobrando/faltando, aspas | Validar o JSON; sem vírgula depois do último item |
+| "Arquivo citado não existe: imagens/Fundo.jpg" | Nome diferente (maiúsculas) | Nomes só em minúsculas (3.1) |
+| "Arquivo proibido: x.svg" | Extensão não aceita | Converter para PNG |
+| "Imagem grande demais" | Passou de 3.3 | Reduzir/comprimir (ex.: squoosh.app) |
+| "Texto pouco legível em Filmes" | Contraste < 4,5:1 | Clarear `texto` ou escurecer `superficie`/aumentar `escurecer` |
+| "Foco invisível" | 13.1 | Borda ≥ 2, escala ≥ 1,05 ou brilho ≥ 0,4 |
+| "Marcador {n} faltando em busca.resultados" | 6.2 | Manter os marcadores |
+| "Texto protegido ignorado: conta.senha" | 6.3 | Remover a linha |
+| "Fonte sem acentos" | 5.4 | Usar outra fonte |
+| "Partículas demais em inicio (150)" | 17.4 | Somar até 120 |
+| "Pisca rápido demais" | 18 | Diminuir `piscar`/`velocidade` |
+| "Tema pede o Saimo 3.10.0" | `appMinimo` maior que o app | Atualizar o app ou baixar o `appMinimo` |
+| "id já existe na galeria (de outra conta)" | `id` repetido | Escolher outro `id` |
+
+---
+
+## 26. Perguntas frequentes
+
+**Preciso saber programar?** Não. Com este documento, uma IA faz o `tema.json` e diz o
+que você precisa mandar (fotos, ícones).
+
+**O tema funciona offline?** Sim. Depois de instalado, tudo está no aparelho.
+
+**O tema deixa o app mais lento?** Só se for pesado. Respeitando a seção 17 e usando
+`aparelhos.fraco`, fica liso até em TV Box de 1 GB. O app também se protege sozinho
+(17.3).
+
+**Posso usar foto de um filme ou logo de um time?** Só se você tiver o direito de usar.
+Na galeria, temas com marca ou arte de terceiros sem permissão são removidos.
+
+**Por que meu fogo não aparece no Roku?** O Roku não aceita efeitos em botões (2.2,
+nota 12). Lá o botão pisca na cor principal.
+
+**Cada perfil pode ter um tema?** Sim (1).
+
+**Como volto ao normal?** Ajustes → Temas → Padrão do Saimo, ou a saída de emergência
+(1.1).
+
+**Meu tema some se eu reinstalar o app?** Com Conta Saimo, o app lembra qual tema era e
+baixa de novo da galeria. Tema importado por arquivo (fora da galeria) precisa ser
+importado de novo.
+
+---
+
+*Documento do formato 1 dos temas do Saimo TV. Versões novas do formato continuam
+abrindo temas antigos.*

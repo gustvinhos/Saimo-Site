@@ -36,6 +36,8 @@ import { CanaisRegionaisAjuste } from '../components/CanaisRegionaisAjuste';
 import { GuiasPessoais } from '../components/GuiasPessoais';
 import { PedirCodigo } from '../perfis/PedirCodigo';
 import { pedeCodigo } from '../perfis/perfis';
+import { abrirTemas } from '../temas/tela';
+import { abrirArquivoDeTema } from '../temas/arquivo';
 import { AcessibilidadeAjustes, AparenciaAjustes, EstatisticasPessoais, LegendasAjustes, NotificacoesAjustes } from './AjustesExtras';
 import { brilho as brilhoGuardado, definirBrilho, aoMudarBrilho } from '../plataforma/brilho';
 
@@ -381,6 +383,12 @@ function AjustesConteudo() {
           </>)}
           {g.id === 'legendas' && <LegendasAjustes />}
           {g.id === 'aparencia' && (<>
+                <section className="ajustes-bloco" id="temas">
+                    <h2>Temas</h2>
+                    <p>Mude cores, fundo, textos e efeitos. <a href="/temas">Como criar e enviar o seu</a></p>
+                    <button className="ajustes-botao" onClick={() => void abrirTemas(abrirArquivoDeTema)}>Escolher tema</button>
+                </section>
+
             <AcessibilidadeAjustes />
             <AparenciaAjustes />
                 <section className="ajustes-bloco">

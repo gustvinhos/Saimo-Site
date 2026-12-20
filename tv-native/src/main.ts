@@ -46,6 +46,7 @@ import { AddonsScreen } from './screens/AddonsScreen';
 import { DoacaoScreen } from './screens/DoacaoScreen';
 import { NovelinhaScreen } from './screens/NovelinhaScreen';
 import { iniciarTema } from '../../src/plataforma/tema';
+import { iniciarTemaSaimo } from '../../src/temas/tela';
 import { iniciarConnectTv } from './core/ConnectTv';
 import { PerfisScreen } from './screens/PerfisScreen';
 import { iniciarConta } from '../../src/conta/conta';

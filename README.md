@@ -34,6 +34,9 @@ release de [`SaimoTV/saimo-downloads`](https://github.com/SaimoTV/saimo-download
 lidos na hora; o [`versao.json`](https://github.com/SaimoTV/saimo-downloads/releases/latest/download/versao.json) só informa a versão. Desde a 2.8.0 o endereço de fábrica de quem nunca escolheu fica gravado (`localStorage` no site, `Storage.guardarLinksDeFabrica` na TV).
 
 ---
+## Temas
+
+`/temas` (galeria e envio) e `/temas/admin` (revisão), em `src/temas/`.
 
 ## Ao vivo: filtro de lista
 

@@ -15,6 +15,7 @@ import { iniciarConta } from './conta/conta'
 import { adaptadorDoSite } from './conta/site'
 import { mostrarFalha, ProtecaoDeFalha } from './plataforma/falha'
 import { iniciarTema } from './plataforma/tema'
+import { iniciarTemaSaimo } from './temas/tela'
 import { iniciarNovosEpisodios } from './services/novosEpisodios'
 import { aplicarEstiloDeLegenda } from './plataforma/legendaEstilo'
 
@@ -26,6 +27,7 @@ try {
   iniciarTv()
   iniciarBrilho()
   iniciarTema()
+  iniciarTemaSaimo('site')
   aplicarEstiloDeLegenda()
   iniciarTelemetria()
   // Conta Saimo (opcional): sem login, não faz nada.

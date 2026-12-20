@@ -53,6 +53,7 @@ export function Cabecalho({ ancoras = false }: { ancoras?: boolean }) {
               <Link to="/suporte">Suporte</Link>
             </>
           )}
+          <Link to="/temas" onClick={fechar}>Temas</Link>
           <Link to="/app" onClick={fechar}>Baixar</Link>
           {/* No celular o botão "Abrir no navegador" do cabeçalho some: o caminho
               para o app (a tela inicial) fica no menu. */}
@@ -83,6 +84,7 @@ export function Rodape() {
           <Link to="/app">Baixar</Link>
           <Link to="/suporte">Suporte</Link>
           <Link to="/formato">Formato de lista</Link>
+          <Link to="/temas">Temas</Link>
         </div>
         <div>
           <h4>Legal</h4>

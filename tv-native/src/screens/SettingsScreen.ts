@@ -28,6 +28,7 @@ import { brilho, definirBrilho } from '../../../src/plataforma/brilho';
 import { ehKids } from '../../../src/perfis/kids';
 import { caixaDaConta, resumoDaConta } from './ContaTela';
 import { caixaDeAcessibilidade } from './AcessibilidadeTela';
+import { abrirTemas, temaEmUso } from '../../../src/temas/tela';
 import { Platform as PlataformaTv } from '../core/Platform';
 import { estadoConta } from '../../../src/conta/conta';
 import { DESTAQUES, FUNDOS, TAMANHOS, definirTema, temaAtual } from '../../../src/plataforma/tema';
@@ -395,6 +396,7 @@ export class SettingsScreen {
     }
 
     if (g === 'aparencia') {
+      addOption('temas', 'Temas', temaEmUso() ? 'Tema em uso' : 'Mudar o visual do Saimo', () => { void abrirTemas(); });
       addOption('acessibilidade', 'Acessibilidade', (() => {
         const t = temaAtual();
         const partes = [TAMANHOS.find((x) => x.id === t.tamanho)!.nome];
