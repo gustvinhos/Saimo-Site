@@ -300,4 +300,4 @@ A lista `radios.txt` agora vem como `nome|endereço|logo|estilo|uf`. A tela de r
 - A senha do controle parental viaja na Conta Saimo e vale em todos os aparelhos (vale a troca mais nova).
 - TVs LG: as listas de fontes, legendas e episódios rolam com o ponteiro e a rodinha do controle.
 - "Verificar conexão" diz o que travou, por quê e como resolver (3.8.1).
-- Site: o aviso de que o Saimo é gratuito vai para o topo do início do app no navegador.
+- Site: o aviso de que o Saimo é gratuito aparece só na página "/" (no topo, quando ela abre o app no navegador).

@@ -1,7 +1,9 @@
-/** Aviso fixo nas páginas de entrada: o Saimo não cobra nada de ninguém. */
+/** Aviso de que o Saimo não cobra nada: aparece só na raiz do site ("/"). */
+import { useLocation } from 'react-router-dom';
 import './AvisoGolpe.css';
 
 export function AvisoGolpe() {
+  if (useLocation().pathname !== '/') return null;
   return (
     <aside className="aviso-golpe" role="note" aria-label="Aviso de golpe">
       <strong>⚠️ O Saimo TV é 100% gratuito: não tem mensalidade nem cobrança.</strong>
