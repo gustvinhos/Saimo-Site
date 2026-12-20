@@ -294,3 +294,9 @@ A lista `radios.txt` agora vem como `nome|endereço|logo|estilo|uf`. A tela de r
 ## 3.8.0, correção (19/12/2026)
 
 - TVs Samsung/LG: filmes e séries que começam com número ou símbolo voltam a abrir (`filmes-%23.txt`).
+
+## 3.8.1
+
+- A senha do controle parental viaja na Conta Saimo e vale em todos os aparelhos (vale a troca mais nova).
+- TVs LG: as listas de fontes, legendas e episódios rolam com o ponteiro e a rodinha do controle.
+- "Verificar conexão" diz o que travou, por quê e como resolver (3.8.1).

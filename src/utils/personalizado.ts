@@ -3,6 +3,7 @@
  * guias de programação (EPG) próprios, listas editadas no site e o ajuste dos canais regionais.
  * Usado pelo site e pelas TVs Samsung/LG; o servidor junta (SaimoConta/src/juntar.ts).
  */
+import { aplicarParentalDaConta, parentalParaConta } from '../perfis/parental';
 import {
   definirEscolhidosRegionais, modoRegional, escolhidosRegionais, regionaisEm, aplicarRegionaisDaConta,
 } from './canaisRegionais';
@@ -75,6 +76,8 @@ export function pacotePersonalizado(): Record<string, unknown> {
   if (l.length) s.editadas = l;
   const lr = ler<Remocao>(K_EDIT_REM);
   if (lr.length) s.editadasRemovidas = lr;
+  const parental = parentalParaConta();
+  if (parental) s.parental = parental;
   return s;
 }
 
@@ -110,6 +113,7 @@ function juntarRemocoesLocais(k: string, chegou: unknown, campo: 'url' | 'id'): 
 /** Junta o que veio da conta; devolve true se algo mudou (a tela recarrega os canais e o guia). */
 export function aplicarPersonalizado(p: Record<string, unknown>): boolean {
   let mudou = false;
+  aplicarParentalDaConta(p.parental);
   if (aplicarRegionaisDaConta(p.regionais)) mudou = true;
   const remE = juntarRemocoesLocais(K_EPGS_REM, p.epgsRemovidos, 'url');
   const e = juntarLista<EpgPessoal>(epgsPessoais(), p.epgs, remE, (x) => x.url);

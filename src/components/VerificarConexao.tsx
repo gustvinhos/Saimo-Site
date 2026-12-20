@@ -26,7 +26,7 @@ export function VerificarConexao() {
         <div role="status">
           <p><strong>{relatorio.veredito}</strong></p>
           {relatorio.linhas.map((l) => (
-            <p key={l.texto} className="ajustes-dica">{l.ok === null ? '– ' : l.ok ? '✓ ' : '✗ '}{l.texto}</p>
+            <p key={l.texto} className="ajustes-dica" style={{ whiteSpace: 'pre-line' }}>{l.ok === null ? '– ' : l.ok ? '✓ ' : '✗ '}{l.texto}</p>
           ))}
         </div>
       )}

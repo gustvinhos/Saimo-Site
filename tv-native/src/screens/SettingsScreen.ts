@@ -110,10 +110,10 @@ export class SettingsScreen {
   /** Verificar conexão: testa tudo e mostra o relatório numa caixa. */
   private async verificarConexao() {
     const caixa = document.createElement('div');
-    caixa.className = 'tv-conta logada';
+    caixa.className = 'tv-conexao';
     caixa.innerHTML = `
       <div class="tv-perfis-titulo">Verificando a conexão</div>
-      <div class="tv-conexao-linhas"></div>
+      <div class="tv-conexao-linhas tv-escolha-lista"></div>
       <div class="tv-perfis-acoes"><div class="tv-btn nav-focusable" data-nav="true">Fechar</div></div>`;
     const titulo = caixa.querySelector<HTMLElement>('.tv-perfis-titulo')!;
     const linhas = caixa.querySelector<HTMLElement>('.tv-conexao-linhas')!;
@@ -130,9 +130,16 @@ export class SettingsScreen {
     titulo.textContent = r.veredito;
     linhas.textContent = '';
     for (const l of r.linhas) {
+      // Cada linha recebe foco: as setas percorrem o relatório inteiro.
       const linha = document.createElement('div');
-      linha.className = 'tv-perfis-sub';
+      linha.className = 'tv-conexao-linha nav-focusable';
+      linha.setAttribute('data-nav', 'true');
       linha.textContent = `${l.ok === null ? '–' : l.ok ? '✓' : '✗'} ${l.texto}`;
+      linha.addEventListener('nav-focus', () => {
+        const topo = linha.offsetTop - linhas.offsetTop;
+        if (topo < linhas.scrollTop) linhas.scrollTop = topo;
+        else if (topo + linha.offsetHeight > linhas.scrollTop + linhas.clientHeight) linhas.scrollTop = topo + linha.offsetHeight - linhas.clientHeight;
+      });
       linhas.appendChild(linha);
     }
   }

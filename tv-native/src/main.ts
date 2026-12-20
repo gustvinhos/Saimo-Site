@@ -3,6 +3,7 @@
  * Orquestra o ciclo de vida, roteador de telas, controle remoto e aceleração de vídeo.
  */
 
+import { iniciarPonteiro } from './core/Ponteiro';
 import type { Json } from './core/json';
 import { verificarNovosEpisodios } from './core/NovosEpisodios';
 import { vigiarVersaoNova } from './core/VersaoNova';
@@ -68,6 +69,7 @@ class SaimoTVApp {
     setTimeout(() => ajustarEscalaTv(window), 800);
     setTimeout(() => ajustarEscalaTv(window), 3000);
     SpatialNav.init();
+    iniciarPonteiro();
     iniciarBrilho();
     // Conta Saimo (opcional): sem login, não faz nada.
     iniciarConta(adaptadorDaTv);

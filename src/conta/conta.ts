@@ -13,6 +13,7 @@
  */
 import { aplicarUso, iniciarContadorDeUso, pacoteDeUso } from '../services/uso';
 import { aoMudarPersonalizado, aplicarPersonalizado, pacotePersonalizado } from '../utils/personalizado';
+import { aoTrocarSenha } from '../perfis/parental';
 import { aoMudarRegionais } from '../utils/canaisRegionais';
 import type { Json } from '../types/json';
 import { MAX_PERFIS, idadeMaxDe, mesclarPerfis, PRINCIPAL, perfis, removidos, type Perfil } from '../perfis/perfis';
@@ -349,6 +350,7 @@ export function iniciarConta(a: Adaptador): void {
   iniciada = true;
   a.aoMudarLocal?.(() => agendar());
   aoMudarPersonalizado(() => agendar());
+  aoTrocarSenha(() => agendar());
   aoMudarRegionais(() => agendar());
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && Date.now() - estado.sincronizadaEm > 60_000) void sincronizar();
