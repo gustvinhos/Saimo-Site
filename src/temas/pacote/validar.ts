@@ -127,7 +127,7 @@ export function validarArquivos(arquivos: Map<string, Uint8Array>, op: OpcoesVal
     const [pasta, arq] = partes;
     if (!PASTAS[pasta].includes(ext)) { erro("ARQUIVO_PROIBIDO", `Arquivo proibido: ${nome} (em ${pasta}/ só ${PASTAS[pasta].join(", ")})`, nome); continue; }
     if (!/^[a-z0-9_-]{1,40}(@2x)?\.[a-z0-9]+$/.test(arq)) erro("ARQUIVO_NOME", `Nome inválido: ${nome} (só minúsculas sem acento, números, - e _)`, nome);
-    if (!citados.has(nome) && pasta !== "previa" && !(arq.includes("@2x") && citados.has(nome.replace("@2x", "")))) {
+    if (!citados.has(nome) && pasta !== "previa" && !(arq.includes("@2x") && citados.has(nome.replace("@2x", ""))) && !(ext === "m4a" && citados.has(nome.replace(/\.m4a$/, ".ogg")))) {
       aviso("ARQUIVO_SOBRANDO", `Arquivo não usado no tema.json: ${nome}`, nome);
     }
     const real = tipoReal(dados);

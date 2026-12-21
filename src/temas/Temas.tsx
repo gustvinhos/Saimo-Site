@@ -211,7 +211,7 @@ export function TemasAdmin() {
           <article key={t.chave} style={cartao}>
             <Capa chave={t.chave!} />
             <b>{t.nome} {t.versao}</b>
-            <span>por {t.autor} · {t.de} · {Math.round(t.bytes / 1024)} KB</span>
+            <span>por {t.autor}{t.de ? ` · ${t.de}` : ''} · {Math.round(t.bytes / 1024)} KB</span>
             <span>{t.descricao}</span>
             {t.avisos?.map((a) => <small key={a}>⚠ {a}</small>)}
             <button className="ajustes-botao" onClick={() => baixar(t.chave!)}>Baixar para testar</button>
