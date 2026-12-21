@@ -65,10 +65,24 @@ export function aplicar(t: TemaPronto, guardar = true): void {
   observador.observe(document.body, { childList: true, subtree: true });
 }
 
+/** Textos, ícones e ordem do menu que o tema anterior mexeu na página: volta tudo ao original. */
+const textosOriginais = new Map<Node, string>();
+function desfazerNaTela(): void {
+  textosOriginais.forEach((v, n) => { if (n.isConnected) n.nodeValue = v; });
+  textosOriginais.clear();
+  document.querySelectorAll('img[data-tema]').forEach((img) => {
+    const svg = img.parentElement?.querySelector('svg');
+    if (svg) (svg as unknown as HTMLElement).style.display = '';
+    img.remove();
+  });
+  document.querySelectorAll<HTMLElement>(MENU).forEach((aba) => { aba.style.order = ''; aba.style.display = ''; });
+}
+
 function tirar(esquecer = true): void {
   atual = null;
   if (esquecer) try { localStorage.removeItem(CHAVE); } catch { /* ignora */ }
   observador?.disconnect(); observador = null;
+  desfazerNaTela();
   cancelAnimationFrame(quadro);
   desligarToques();
   for (const e of [estilo, tela, fundoEl]) e?.parentNode?.removeChild(e);
@@ -293,7 +307,7 @@ function trocarTextos(raiz: Node): void {
     let n: Node | null = raiz.nodeType === 3 ? raiz : w.nextNode();
     while (n) {
       const v = (n.nodeValue || '').trim();
-      if (v && mapa[v]) n.nodeValue = mapa[v];
+      if (v && mapa[v]) { if (!textosOriginais.has(n)) textosOriginais.set(n, n.nodeValue || ''); n.nodeValue = mapa[v]; }
       n = w.nextNode();
     }
   }
