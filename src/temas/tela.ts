@@ -4,12 +4,14 @@
 // Contrato: SaimoPlayer/docs/temas.md.
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { montarBarras } from './barras';
+import { cssDasGrades, cssDoMenu, limparDisposicao } from './disposicao';
 export type AppDoTema = 'site' | 'samsung' | 'lg';
 export interface TemaPronto { id: string; tema: any; padroes: Record<string, string>; urls: Record<string, string> }
 
 const CHAVE = 'saimo_tema';
 const API = 'https://conta.saimo-tv.com.br';
-const CARTOES = '.channel-card,.tv-card,.tv-canal,.movies-card,.cartao-capa,.cartao-largo,.cartao-radio,.event-card,.ev-cartao,.nov-cartao,.tv-card-wide-inner,.card-info';
+const CARTOES = '.channel-card,.tv-card,.tv-canal,.movies-card,.cartao-capa,.cartao-largo,.cartao-radio,.vod-card-poster,.event-card,.ev-cartao,.nov-cartao,.tv-card-wide-inner,.card-info';
 const BOTOES = '.ajustes-botao,.tv-btn,.tv-settings-item';
 const MENU = '.tv-menu-tab,.navegacao-mobile-item,.barra-abas button';
 /** Nome da aba: o texto, ou o rótulo do botão só com ícone ("Início (Alt+2)"). */
@@ -21,6 +23,7 @@ let estilo: HTMLStyleElement | null = null;
 let tela: HTMLCanvasElement | null = null;
 let fundoEl: HTMLDivElement | null = null;
 let observador: MutationObserver | null = null;
+let desfazerBarras: () => void = () => {};
 let quadro = 0;
 const imagens: Record<string, HTMLImageElement> = {};
 
@@ -56,13 +59,26 @@ export function aplicar(t: TemaPronto, guardar = true): void {
   pintar();
   montarFundo();
   montarEfeitos();
+  desfazerBarras = montarBarras(t.tema, t.urls, app !== 'site');
+  marcarRota();
   trocarTextos(document.body);
   arrumarMenu();
   observador = new MutationObserver((ms) => {
     for (const m of ms) for (let i = 0; i < m.addedNodes.length; i++) trocarTextos(m.addedNodes[i]);
+    marcarRota();
     arrumarMenu();
   });
   observador.observe(document.body, { childList: true, subtree: true });
+  remedir();
+}
+
+/** O menu mudou de tamanho: quem mede a tela (a cápsula da aba aberta) mede de novo. */
+const remedir = () => { setTimeout(() => window.dispatchEvent(new Event('resize')), 60); };
+
+/** A tela aberta, para o tema mudar só a grade dela. */
+function marcarRota(): void {
+  const rota = location.pathname.split('/')[1] || 'home';
+  if (document.documentElement.getAttribute('data-tema-rota') !== rota) document.documentElement.setAttribute('data-tema-rota', rota);
 }
 
 /** Textos, ícones e ordem do menu que o tema anterior mexeu na página: volta tudo ao original. */
@@ -83,6 +99,9 @@ function tirar(esquecer = true): void {
   if (esquecer) try { localStorage.removeItem(CHAVE); } catch { /* ignora */ }
   observador?.disconnect(); observador = null;
   desfazerNaTela();
+  desfazerBarras(); desfazerBarras = () => {};
+  limparDisposicao();
+  if (esquecer) remedir();
   cancelAnimationFrame(quadro);
   desligarToques();
   for (const e of [estilo, tela, fundoEl]) e?.parentNode?.removeChild(e);
@@ -240,28 +259,11 @@ function aparencia(saida: string[]): void {
   if (partes.length) saida.push(`${SELETOR}{${partes.join(';')}}`, '@keyframes tema-pulso{50%{filter:brightness(1.35)}}');
 
   const menu = t.layout?.menu || {};
-  if (menu.estilo === 'texto') saida.push(`${MENU.split(',').map((s) => `${s} svg,${s} img[data-tema]`).join(',')}{display:none!important}`);
+  if (menu.estilo === 'texto') saida.push(`${MENU.split(',').map((s) => `${s}:not(#menu-tab-ajustes) svg,${s}:not(#menu-tab-ajustes) img[data-tema]`).join(',')}{display:none!important}`);
   if (menu.estilo === 'icones') saida.push('.tv-menu-tab span,.navegacao-mobile-item span{display:none!important}');
 
-  // Cartões ou lista, formato e tamanho das capas.
-  const filmes = secoes.filmes || {};
-  const GRADES = '.movies-grid,.tv-grid,.vod-grid,.cartoes-grade';
-  const CAPAS = '.movies-card,.tv-card,.cartao-capa,.nov-cartao';
-  if (filmes.modo === 'lista' || filmes.modo === 'compacto') {
-    saida.push(`${GRADES}{display:flex!important;flex-direction:column!important}`, `${CAPAS}{display:flex!important;flex-direction:row!important;align-items:center;gap:12px;width:100%!important;height:auto!important}`,
-      `${CAPAS.split(',').map((s) => `${s} img`).join(',')}{width:${filmes.modo === 'compacto' ? 0 : 64}px!important;height:auto!important;flex:0 0 auto}`);
-  } else {
-    const colunas = typeof filmes.colunas === 'number' ? `repeat(${filmes.colunas},1fr)` : filmes.tamanho === 'grande' ? 'repeat(auto-fill,minmax(220px,1fr))' : filmes.tamanho === 'pequeno' ? 'repeat(auto-fill,minmax(110px,1fr))' : '';
-    if (colunas) saida.push(`${GRADES}{grid-template-columns:${colunas}!important}`);
-    const razao: Record<string, string> = { paisagem: '16/9', quadrado: '1/1', circulo: '1/1' };
-    if (razao[filmes.formato]) saida.push(`${CAPAS.split(',').map((s) => `${s} img`).join(',')}{aspect-ratio:${razao[filmes.formato]};height:auto!important;object-fit:cover}`);
-    if (filmes.formato === 'circulo') saida.push(`${CAPAS.split(',').map((s) => `${s} img`).join(',')}{border-radius:50%!important}`);
-  }
-  if (typeof filmes.cantos === 'number') saida.push(`${CAPAS}{border-radius:${filmes.cantos}px!important;overflow:hidden}`);
-  if (filmes.mostrarTitulo === 'nunca') saida.push('.tv-card-title,.movies-card h3,.cartao-capa span{display:none!important}');
-  const vivo = secoes.aoVivo?.modo;
-  if (vivo === 'cartoes') saida.push('.channel-list,.tv-canais{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))!important;gap:10px}', '.channel-card,.tv-canal{display:flex!important;flex-direction:column!important;height:auto!important;text-align:center}');
-  if (vivo === 'lista') saida.push('.channel-list,.tv-canais{display:flex!important;flex-direction:column!important}', '.channel-card,.tv-canal{flex-direction:row!important;width:100%!important}');
+  // Lugar do menu e medidas das grades.
+  saida.push(...cssDoMenu(menu.disposicao, app !== 'site'), ...cssDasGrades(secoes, app !== 'site'));
 
   const an = t.animacoes || {};
   const vel = an.velocidade === 0 ? 0 : 1 / (an.velocidade || 1);

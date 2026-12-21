@@ -4,6 +4,7 @@
  * um elemento por canal travava a TV.
  */
 
+import { beiradaDoMenu } from '../../../src/temas/disposicao';
 import { Channel, Api } from '../core/Api';
 import { SpatialNav } from '../core/SpatialNav';
 import { Storage } from '../core/Storage';
@@ -184,7 +185,9 @@ export class ChannelDrawer {
     if (!this.isOpen() || !SpatialNav.pausado) return;
     const k = e.keyCode;
     if (SpatialNav.noMenu()) {
-      if (k !== 40) return;
+      // Volta do menu para a lista: a seta para longe da beirada dele.
+      const volta: Record<string, number> = { topo: 40, baixo: 38, esquerda: 39, direita: 37 };
+      if (k !== volta[beiradaDoMenu()]) return;
       SpatialNav.limpar();
       this.area = 'lista';
       e.preventDefault();

@@ -46,7 +46,7 @@ export const PADRAO = {
   layout: {
     formaPadrao: { cantos: 12, borda: { largura: 0, cor: "@borda" }, sombra: "leve", espacamento: 12 },
     secoes: {
-      aoVivo: { modo: "lista" }, filmes: { modo: "cartoes", formato: "poster", tamanho: "medio" },
+      aoVivo: { modo: "lista", formato: "paisagem" }, filmes: { modo: "cartoes", formato: "poster", tamanho: "medio" },
       series: { modo: "cartoes", formato: "poster", tamanho: "medio" }, radios: { modo: "cartoes", formato: "quadrado", tamanho: "pequeno" },
       eventos: { modo: "cartoes", formato: "paisagem", tamanho: "medio" }, busca: { modo: "cartoes", formato: "poster", tamanho: "pequeno" },
       favoritos: { modo: "cartoes", formato: "poster", tamanho: "medio" },
@@ -55,6 +55,15 @@ export const PADRAO = {
     densidade: "confortavel",
   },
   foco: { escala: 1.06, borda: { largura: 2, cor: "@foco" }, brilho: { cor: "@primaria", raio: 0, intensidade: 0 }, animacao: "nenhuma", elevar: true },
+  barras: {
+    padrao: {
+      altura: 6, cantos: "redondo", trilho: "@progressoFundo", carregado: "#FFFFFF33", preenchimento: "@progresso",
+      animacao: "nenhuma",
+      marcador: { formato: "circulo", tamanho: 14, cor: "#FFFFFF" },
+      tempo: { posicao: "abaixo", cor: "@textoSecundario", tamanho: 12, formato: "relogio", fonte: "texto" },
+    },
+    aoVivo: { selo: { forma: "pilula", cor: "#E53935", pulsar: false } },
+  },
   animacoes: { velocidade: 1, transicaoTela: "esmaecer", entradaCartoes: "nenhuma", curva: "suave" },
   sons: { volume: 0.5 },
   controleRemoto: { estilo: "redondo", tamanhoBotoes: "medio", direcional: "anel", material: "liso", vibrar: true, mostrarTeclado: true },
@@ -125,6 +134,8 @@ export interface Capacidades {
   sombra: boolean;
   gradienteAoVivo: boolean;
   movimentoParticula: "completo" | "reto";
+  /** Barra de progresso com brilho, animação, efeito na ponta e figuras; false = barra simples. */
+  barraRica: boolean;
 }
 
 export function capacidades(ctx: Contexto): Capacidades {
@@ -159,5 +170,6 @@ export function capacidades(ctx: Contexto): Capacidades {
     sombra: a !== "roku",
     gradienteAoVivo: a !== "roku",
     movimentoParticula: a === "roku" ? "reto" : "completo",
+    barraRica: a !== "roku",
   };
 }

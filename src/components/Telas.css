@@ -64,7 +64,7 @@
 .fileira-ver:hover { background: rgba(79, 243, 224, 0.12); }
 .fileira-corpo { position: relative; }
 .fileira-trilho {
-  display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x proximity;
+  display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 clamp(1rem, 3vw, 3rem);
   padding: 6px clamp(1rem, 3vw, 3rem) 10px; scrollbar-width: none;
 }
 .fileira-trilho::-webkit-scrollbar { display: none; }

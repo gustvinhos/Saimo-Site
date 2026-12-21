@@ -335,6 +335,7 @@ body:has(.barra-topo.oculta) .vod-sub-barra {
   overflow-x: auto;
   scroll-behavior: smooth;
   scroll-snap-type: x proximity;
+  scroll-padding: 0 clamp(1.2rem, 3.5vw, 3.5rem);
   padding: 8px clamp(1.2rem, 3.5vw, 3.5rem) 16px;
   scrollbar-width: none;
 }

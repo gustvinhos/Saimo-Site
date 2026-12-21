@@ -5,6 +5,7 @@
  * Seletor de Fontes acessível por Direita, Play/Pause, Tools ou pelas Teclas Coloridas.
  */
 
+import { areaNoQuadro } from '../../../src/temas/disposicao';
 import { noAr } from '../../../src/services/uso';
 import { State } from '../core/State';
 import { ehCanalDeAddon, resolverCanalDeAddon } from '../../../src/utils/addonCanais';
@@ -216,9 +217,11 @@ export class LiveScreen {
   private abrirPainel() {
     if (this.drawer.isOpen()) return;
     this.zapHud.hide();
-    this.player.setRect?.(896, 130, 988, 556);
+    // Com o menu em outro lugar (tema), a janela do vídeo acompanha o painel.
+    const [x, y, w, h] = areaNoQuadro(896, 130, 988, 556);
+    this.player.setRect?.(x, y, w, h);
     const v = document.getElementById('tv-video') as HTMLElement;
-    Object.assign(v.style, { left: '896px', top: '130px', width: '988px', height: '556px' });
+    Object.assign(v.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
     SpatialNav.limpar();
     this.drawer.open(State.channels, State.currentChannel);
     State.emit('tela-cheia', false);

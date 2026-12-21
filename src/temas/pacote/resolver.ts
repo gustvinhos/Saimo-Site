@@ -1,3 +1,4 @@
+// COPIA de SaimoPlayer/saimo-tema/src (scripts/temas/copiar_pacote.sh). Não editar aqui.
 // Transforma o tema.json no "tema resolvido" de um aparelho e de uma tela:
 // heranças aplicadas, cores resolvidas, valores cortados nos limites e o que o
 // aparelho não aceita trocado pela alternativa da seção 2.2 do guia.
@@ -8,6 +9,7 @@
 import { type Cor, resolverCor } from "./cor.ts";
 import { type Base, type Contexto, type ModoVidro, PADRAO, PALETAS, capacidades, grupos } from "./padrao.ts";
 import { PROTEGIDOS, TEXTOS } from "./contrato.gerado.ts";
+import { resolverDisposicao, resolverMedida } from "./layout.ts";
 
 type Obj = Record<string, unknown>;
 const ehObj = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.isArray(v);
@@ -72,6 +74,28 @@ export interface MaterialResolvido {
   reflexo: string; granulado: number;
 }
 
+export interface BarraResolvida {
+  /** O tema mexeu nesta barra? false = o app mantém a barra de sempre. */
+  personalizada: boolean;
+  altura: number; alturaFoco: number; cantos: number;
+  trilho: Cor; trilhoImagem?: string; carregado: Cor; preenchimento: Cor; preenchimentoImagem?: string;
+  imagemModo: "esticar" | "repetir";
+  borda: { largura: number; cor: string };
+  brilho: { cor: string; raio: number; intensidade: number };
+  animacao: "nenhuma" | "listras" | "brilhoCorrendo" | "pulso";
+  marcador: {
+    formato: "nenhum" | "circulo" | "quadrado" | "losango" | "estrela" | "coracao" | "imagem"; imagem?: string; tamanho: number;
+    cor: string; borda: { largura: number; cor: string }; brilho: { cor: string; raio: number; intensidade: number };
+    girar: number; soAoFocar: boolean;
+  };
+  tempo: { posicao: "abaixo" | "acima" | "lados" | "escondido"; cor: string; tamanho: number; formato: "relogio" | "restante" | "porcentagem"; fonte: string };
+  espaco: { margemLateral: number; margemInferior: number; distanciaTempo: number };
+  painel: { cor: Cor | null; imagem?: string; material: string | null; cantos: number; preenchimento: number };
+  ponta: { efeito: "nenhum" | "faiscas" | "neve" | "estrelas" | "coracoes" | "imagem"; cor: string; cores: string[]; quantidade: number; imagem?: string };
+  acompanhantes: { imagem: string; tamanho: number; ancora: "marcador" | "inicio" | "fim" | "centro"; deslocamentoX: number; deslocamentoY: number; girar: number; balancar: boolean }[];
+  selo: { forma: "pilula" | "ponto" | "nenhum"; cor: string; pulsar: boolean };
+}
+
 export interface TemaResolvido {
   id: string; nome: string; versao: string; base: Base; app: string; tela: string;
   cores: Record<string, Cor>;
@@ -87,6 +111,8 @@ export interface TemaResolvido {
   /** Neve (etc.) acumulada em cima dos itens (seção 12.6); null = sem acúmulo nesta tela. */
   acumulo: Acumulo | null;
   foco: Obj;
+  /** Barras de progresso do player: TV ao vivo e filmes/séries (seção 13.3 do guia). */
+  barras: { aoVivo: BarraResolvida; filmes: BarraResolvida };
   animacoes: Obj;
   sons: Obj;
   controleRemoto: Obj;
@@ -119,6 +145,115 @@ function resolverMaterial(nome: string, defs: Obj, modoVidro: ModoVidro, paleta:
     brilhoBorda: corta(def.brilhoBorda, 0, 1, tipo === "vidroLiquido" ? 0.5 : 0.2),
     reflexo: ["nenhum", "suave", "forte"].includes(def.reflexo as string) ? (def.reflexo as string) : "suave",
     granulado: corta(def.granulado, 0, 0.1, modo === "simulado" ? 0.03 : 0),
+  };
+}
+
+
+const FORMATOS_MARCADOR = ["nenhum", "circulo", "quadrado", "losango", "estrela", "coracao", "imagem"];
+const EFEITOS_PONTA = ["nenhum", "faiscas", "neve", "estrelas", "coracoes", "imagem"];
+
+/** Cor que precisa ser lisa (texto, borda, halo): gradiente vira a primeira parada. */
+function lisa(v: Cor, padrao: string): string {
+  if (typeof v === "string") return v;
+  return v.gradiente[0] ?? padrao;
+}
+
+function resolverBarra(
+  def: Obj, cap: { barraRica: boolean }, ctx: Contexto, cor: (v: unknown, padrao: string) => Cor,
+  materiais: Record<string, MaterialResolvido>, ehAoVivo: boolean, compat: Set<string>, personalizada: boolean,
+): BarraResolvida {
+  const altura = corta(def.altura, 2, 40, 6);
+  const rica = cap.barraRica;
+  const movimento = rica && !ctx.reduzirMovimento;
+  const c = def.cantos;
+  // "redondo" = 99: quem desenha corta na metade da altura (pílula), também com a barra em foco.
+  const cantos = c === "reto" ? 0 : typeof c === "number" ? corta(c, 0, 24, 0) : 99;
+  const brilho = ehObj(def.brilho) ? def.brilho : {};
+  const borda = ehObj(def.borda) ? def.borda : {};
+  const mar = ehObj(def.marcador) ? def.marcador : {};
+  const marBorda = ehObj(mar.borda) ? mar.borda : {};
+  const marBrilho = ehObj(mar.brilho) ? mar.brilho : {};
+  const tem = ehObj(def.tempo) ? def.tempo : {};
+  const esp = ehObj(def.espaco) ? def.espaco : {};
+  const pai = ehObj(def.painel) ? def.painel : {};
+  const pon = ehObj(def.ponta) ? def.ponta : {};
+  const sel = ehObj(def.selo) ? def.selo : {};
+  const formato = FORMATOS_MARCADOR.includes(mar.formato as string) ? mar.formato as BarraResolvida["marcador"]["formato"] : "circulo";
+  const imagemMarcador = typeof mar.imagem === "string" ? mar.imagem : undefined;
+  const efeitoPonta = EFEITOS_PONTA.includes(pon.efeito as string) ? pon.efeito as BarraResolvida["ponta"]["efeito"] : "nenhum";
+  const material = typeof pai.material === "string" && materiais[pai.material] ? pai.material : null;
+  const acomp = (Array.isArray(def.acompanhantes) ? def.acompanhantes : []).filter(ehObj)
+    .filter((a) => typeof a.imagem === "string").slice(0, rica ? 4 : 1).map((a) => ({
+      imagem: a.imagem as string,
+      tamanho: corta(a.tamanho, 8, 96, 32),
+      ancora: ["marcador", "inicio", "fim", "centro"].includes(a.ancora as string) ? a.ancora as "marcador" : "marcador",
+      deslocamentoX: corta(a.deslocamentoX, -60, 60, 0),
+      deslocamentoY: corta(a.deslocamentoY, -60, 60, 0),
+      girar: corta(a.girar, -360, 360, 0),
+      balancar: movimento && a.balancar === true,
+    }));
+  if (!rica && ((ehObj(def.brilho) && corta(brilho.intensidade, 0, 1, 0) > 0) || (def.animacao && def.animacao !== "nenhuma")
+    || efeitoPonta !== "nenhum" || (Array.isArray(def.acompanhantes) && def.acompanhantes.length > 1))) compat.add("barra-simples");
+  return {
+    personalizada,
+    altura,
+    alturaFoco: corta(def.alturaFoco, 2, 48, Math.min(48, Math.round(altura * 1.5))),
+    cantos,
+    trilho: cor(def.trilho, "@progressoFundo"),
+    ...(typeof def.trilhoImagem === "string" ? { trilhoImagem: def.trilhoImagem } : {}),
+    carregado: cor(def.carregado, "#FFFFFF33"),
+    preenchimento: cor(def.preenchimento, "@progresso"),
+    ...(typeof def.preenchimentoImagem === "string" ? { preenchimentoImagem: def.preenchimentoImagem } : {}),
+    imagemModo: def.imagemModo === "repetir" ? "repetir" : "esticar",
+    borda: { largura: corta(borda.largura, 0, 4, 0), cor: lisa(cor(borda.cor, "#FFFFFF55"), "#FFFFFF55") },
+    brilho: rica
+      ? { cor: lisa(cor(brilho.cor, "@primaria"), "#FFFFFF"), raio: corta(brilho.raio, 0, 30, 0), intensidade: corta(brilho.intensidade, 0, 1, 0) }
+      : { cor: "#FFFFFFFF", raio: 0, intensidade: 0 },
+    animacao: movimento && ["listras", "brilhoCorrendo", "pulso"].includes(def.animacao as string) ? def.animacao as "listras" : "nenhuma",
+    marcador: {
+      formato: formato === "imagem" && !imagemMarcador ? "circulo" : formato,
+      ...(imagemMarcador ? { imagem: imagemMarcador } : {}),
+      tamanho: corta(mar.tamanho, 0, 64, 14),
+      cor: lisa(cor(mar.cor, "#FFFFFF"), "#FFFFFF"),
+      borda: { largura: corta(marBorda.largura, 0, 4, 0), cor: lisa(cor(marBorda.cor, "#FFFFFF"), "#FFFFFF") },
+      brilho: rica
+        ? { cor: lisa(cor(marBrilho.cor, "@primaria"), "#FFFFFF"), raio: corta(marBrilho.raio, 0, 30, 0), intensidade: corta(marBrilho.intensidade, 0, 1, 0) }
+        : { cor: "#FFFFFFFF", raio: 0, intensidade: 0 },
+      girar: movimento ? corta(mar.girar, 0, 360, 0) : 0,
+      soAoFocar: mar.soAoFocar === true,
+    },
+    tempo: {
+      posicao: ["abaixo", "acima", "lados", "escondido"].includes(tem.posicao as string) ? tem.posicao as "abaixo" : "abaixo",
+      cor: lisa(cor(tem.cor, "@textoSecundario"), "#FFFFFF"),
+      tamanho: corta(tem.tamanho, 9, 28, 12),
+      formato: ["relogio", "restante", "porcentagem"].includes(tem.formato as string) ? tem.formato as "relogio" : "relogio",
+      fonte: ["titulo", "texto", "destaque"].includes(tem.fonte as string) ? tem.fonte as string : "texto",
+    },
+    espaco: {
+      margemLateral: corta(esp.margemLateral, 0, 120, 0),
+      margemInferior: corta(esp.margemInferior, 0, 120, 0),
+      distanciaTempo: corta(esp.distanciaTempo, 0, 24, 4),
+    },
+    painel: {
+      cor: pai.cor !== undefined ? cor(pai.cor, "#00000000") : null,
+      ...(typeof pai.imagem === "string" ? { imagem: pai.imagem } : {}),
+      material,
+      cantos: corta(pai.cantos, 0, 40, 0),
+      preenchimento: corta(pai.preenchimento, 0, 40, 0),
+    },
+    ponta: {
+      efeito: rica ? efeitoPonta : "nenhum",
+      cor: lisa(cor(pon.cor, "@primaria"), "#FFFFFF"),
+      cores: Array.isArray(pon.cores) ? pon.cores.slice(0, 4).map((x) => lisa(cor(x, "#FFFFFF"), "#FFFFFF")) : [],
+      quantidade: corta(pon.quantidade, 0, 24, 8),
+      ...(typeof pon.imagem === "string" ? { imagem: pon.imagem } : {}),
+    },
+    acompanhantes: acomp,
+    selo: {
+      forma: ehAoVivo && ["pilula", "ponto", "nenhum"].includes(sel.forma as string) ? sel.forma as "pilula" : "pilula",
+      cor: lisa(cor(sel.cor, "#E53935"), "#E53935"),
+      pulsar: movimento && sel.pulsar === true,
+    },
   };
 }
 
@@ -245,18 +380,23 @@ export function resolver(temaBruto: unknown, ctx: Contexto): TemaResolvido {
     espacamento: corta(forma.espacamento, 4, 32, 12),
   };
   const secoes: Record<string, Obj> = {};
+  const escritas = ehObj(m.layout) && ehObj(m.layout.secoes) ? m.layout.secoes : {};
   for (const [k, v] of Object.entries(lay.secoes as Obj)) {
     if (!ehObj(v)) continue;
     const s: Obj = { ...v };
     s.modo = ["cartoes", "lista", "fileiras", "compacto"].includes(s.modo as string) ? s.modo : "cartoes";
     if (s.formato !== undefined && !["poster", "paisagem", "quadrado", "circulo"].includes(s.formato as string)) delete s.formato;
-    if (s.colunas !== undefined) s.colunas = Math.round(corta(s.colunas, 2, ctx.app === "celular" || ctx.app === "iphone" ? 4 : 10, 4));
+    const maxColunas = ctx.app === "celular" || ctx.app === "iphone" ? 4 : 10;
+    s.medida = resolverMedida(s, escritas[k], cor, { maxColunas, sombra: cap.sombra, gradiente: cap.gradienteAoVivo });
+    if (s.colunas !== undefined) s.colunas = Math.round(corta(s.colunas, 1, maxColunas, 4));
     if (s.cantos !== undefined) s.cantos = corta(s.cantos, 0, 32, formaPadrao.cantos);
     secoes[k] = s;
   }
   const menu = { ...(lay.menu as Obj) };
   const tv = gs.includes("tv");
+  // `posicao` é do formato antigo e não muda nada na tela; quem manda é `lugar`.
   if (menu.posicao === "inferior" && (tv || gs.includes("computador"))) menu.posicao = "lateral";
+  menu.disposicao = resolverDisposicao(menu, cor, { tv, gradiente: cap.gradienteAoVivo });
   menu.ocultar = Array.isArray(menu.ocultar) ? menu.ocultar.filter((s) => s !== "ajustes" && s !== "temas") : [];
   const layout: Obj = { formaPadrao, secoes, menu, densidade: ["compacta", "confortavel", "espacosa"].includes(lay.densidade as string) ? lay.densidade : "confortavel" };
 
@@ -379,6 +519,14 @@ export function resolver(temaBruto: unknown, ctx: Contexto): TemaResolvido {
   };
   if (!cap.focoAnimado && ehObj(m.foco) && (m.foco.animacao || ehObj(m.foco.brilho))) compat.add("foco-simples");
 
+  // Barras de progresso (ao vivo x filmes e séries)
+  const bruto = ehObj(m.barras) ? m.barras : {};
+  const basePadrao = misturar(PADRAO.barras.padrao, bruto.padrao) as Obj;
+  const variante = (nome: "aoVivo" | "filmes"): BarraResolvida => resolverBarra(
+    misturar(misturar(basePadrao, (PADRAO.barras as Obj)[nome]), bruto[nome]) as Obj, cap, ctx, cor, materiais, nome === "aoVivo", compat,
+    ehObj(bruto.padrao) || ehObj(bruto[nome]));
+  const barras = { aoVivo: variante("aoVivo"), filmes: variante("filmes") };
+
   // Animações
   const an = misturar(PADRAO.animacoes, m.animacoes) as Obj;
   let transicao = ["nenhuma", "esmaecer", "deslizar", "zoom", "vidro"].includes(an.transicaoTela as string) ? an.transicaoTela as string : "esmaecer";
@@ -424,7 +572,7 @@ export function resolver(temaBruto: unknown, ctx: Contexto): TemaResolvido {
     tipografia: { fontes, escala: corta(tip.escala, 0.85, 1.3, 1), estilos },
     textos,
     icones: { estilo: estiloIcone, mapa: ic },
-    fundo, marca, layout, materiais, efeitosFundo, efeitosBotao, acumulo, foco, animacoes, sons, controleRemoto,
+    fundo, marca, layout, materiais, efeitosFundo, efeitosBotao, acumulo, foco, barras, animacoes, sons, controleRemoto,
     compat: [...compat].sort(),
   };
 }

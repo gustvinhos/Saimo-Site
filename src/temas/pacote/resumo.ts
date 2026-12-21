@@ -4,6 +4,7 @@
 // os casos de docs/temas/casos/. Ordem das chaves fixa.
 
 import type { TemaResolvido } from "./resolver.ts";
+import type { Disposicao, Medida } from "./layout.ts";
 import type { Contexto } from "./padrao.ts";
 
 /** Os cenários dos testes de paridade (nome → contexto). */
@@ -19,8 +20,24 @@ export const CENARIOS: Record<string, Contexto> = {
 
 export function resumo(r: TemaResolvido): Record<string, unknown> {
   const secoes: Record<string, string> = {};
+  const medidas: Record<string, string> = {};
+  const c1 = (v: unknown) => (v == null ? "-" : typeof v === "string" ? v : (v as { gradiente: string[] }).gradiente.join(">"));
   for (const k of Object.keys(r.layout.secoes as Record<string, unknown>).sort()) {
     secoes[k] = String(((r.layout.secoes as Record<string, Record<string, unknown>>)[k]).modo);
+    const md = (r.layout.secoes as Record<string, { medida: Medida }>)[k].medida;
+    medidas[k] = [md.personalizada, md.razao, md.fator, md.colunas, md.espacoH ?? "-", md.espacoV ?? "-", md.cantos ?? "-", md.circulo, md.titulo,
+      md.alinharTitulo, c1(md.cartao.fundo), md.cartao.borda.largura, md.cartao.borda.cor, md.cartao.preenchimento, md.cartao.sombra ?? "-"].join("/");
+  }
+  const d = (r.layout.menu as { disposicao: Disposicao | null }).disposicao;
+  const barras: Record<string, string> = {};
+  for (const k of ["aoVivo", "filmes"] as const) {
+    const b = r.barras[k];
+    barras[k] = [b.personalizada, b.altura, b.alturaFoco, b.cantos, c1(b.trilho), c1(b.carregado), c1(b.preenchimento), b.imagemModo,
+      b.borda.largura, b.brilho.raio, b.brilho.intensidade, b.animacao, b.marcador.formato, b.marcador.tamanho, b.marcador.cor, b.marcador.girar,
+      b.tempo.posicao, b.tempo.cor, b.tempo.tamanho, b.tempo.formato, b.espaco.margemLateral, b.espaco.margemInferior, b.espaco.distanciaTempo,
+      c1(b.painel.cor), b.painel.cantos, b.painel.preenchimento, b.ponta.efeito, b.ponta.quantidade,
+      b.acompanhantes.map((a) => `${a.imagem}:${a.tamanho}:${a.ancora}:${a.deslocamentoX}:${a.deslocamentoY}:${a.balancar}`).join("+"),
+      b.selo.forma, b.selo.cor, b.selo.pulsar].join("/");
   }
   const materiais: Record<string, string> = {};
   for (const k of Object.keys(r.materiais).sort()) materiais[k] = `${r.materiais[k].tipo}/${r.materiais[k].modo}`;
@@ -36,6 +53,10 @@ export function resumo(r: TemaResolvido): Record<string, unknown> {
     fundo: { imagem: r.fundo.imagem ?? null, video: r.fundo.video ?? null, escurecer: r.fundo.escurecer, movimento: r.fundo.movimento },
     secoes,
     menu: (r.layout.menu as Record<string, unknown>).posicao,
+    medidas,
+    disposicao: d ? [d.lugar, d.beirada, d.eixo, d.flutuante, d.alinhamento, d.margem, d.espacamento, d.cantos, d.escala, d.estilo, c1(d.fundo),
+      d.borda.largura, d.borda.cor].join("/") : null,
+    barras,
     materiais,
     efeitosFundo: r.efeitosFundo.map((e) => `${e.efeito}:${e.quantidade}`),
     efeitosBotao: r.efeitosBotao.map((e) => `${e.efeito}:${e.gatilho}:${e.botoes.join("+")}`),

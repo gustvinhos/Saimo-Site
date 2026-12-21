@@ -6,6 +6,7 @@
  *
  * Vinte cliques no ícone abrem o PIN do modo adulto, como no site de sempre.
  */
+import { beiradaDoMenu } from '../temas/disposicao';
 import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAdultMode } from '../contexts/adultoContexto';
@@ -102,7 +103,10 @@ export const BarraTopo = memo(function BarraTopo({ visible: visibleProp, autoHid
 
     const onMouseMove = (e: MouseEvent) => {
       // Perto do topo: mouse nos primeiros 68px da tela ou sobre a barra
-      const perto = (e.clientY >= 0 && e.clientY <= 68) || hoverRef.current;
+      // Com tema, o menu pode estar em outra beirada da janela.
+      const beirada = beiradaDoMenu();
+      const distancia = beirada === 'baixo' ? window.innerHeight - e.clientY : beirada === 'esquerda' ? e.clientX : beirada === 'direita' ? window.innerWidth - e.clientX : e.clientY;
+      const perto = (distancia >= 0 && distancia <= 68) || hoverRef.current;
       if (perto) {
         limparTimer();
         setMouseNoTopo(true);
