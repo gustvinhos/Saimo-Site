@@ -1572,6 +1572,35 @@ Avisos de compatibilidade deste tema:
 
 ---
 
+### 21.4 Aurora Neon: um tema oficial que usa quase tudo
+
+O arquivo pronto está em [`docs/temas/exemplos/aurora-neon.saimo`](temas/exemplos/aurora-neon.saimo)
+e em `https://saimo-tv.com.br/temas/aurora-neon.saimo` (abra no app por **Testar um tema
+baixado**). Ele serve de modelo para a IA: cada bloco do formato aparece nele.
+
+| Bloco | O que o Aurora Neon faz |
+|---|---|
+| `cores` | Paleta neon (ciano e violeta) com gradiente no fundo e na barra de progresso |
+| `tipografia` | Três fontes embutidas (Montserrat, Inter, Bebas) e sete estilos de texto |
+| `textos` | Renomeia menu, fileiras, saudações e botões ("Canais", "Cinema", "Retome sua viagem") |
+| `icones` | Estilo arredondado, três ícones próprios coloridos, vários Material |
+| `fundos` | Imagem 16:9 e em pé, **vídeo** de aurora no Início, desfoque e `escurecer` por tela |
+| `layout` | Lista no Ao vivo, pôster em Filmes, paisagem com título sobre a imagem em Séries, círculos nas Rádios, ordem do menu |
+| `materiais` | Vidro líquido ciano, vidro violeta, fosco e metal, aplicados por região |
+| `efeitosFundo` | Estrelas e meteoros por padrão; por tela: cometa `passante`, partículas próprias, aurora, névoa, ondas, fogos (com datas), corações, matrix, poeira, gradiente vivo, neve só de 20 a 26 de dezembro |
+| `efeitosBotao` | Fogo em Assistir, onda e pulso no menu, estrelas nos cartões, corações, raio, confete, fumaça e faíscas em botões específicos |
+| `foco` | Borda que gira, brilho, faixa de luz correndo, escala 1,08 |
+| `animacoes` | Transição `vidro`, entrada em cascata, curva com mola |
+| `sons` | Oito sons sintetizados (`.ogg` e `.m4a`) |
+| `marca` | Imagem de abertura com a palavra Aurora |
+| `controleRemoto` | Controle redondo, anel direcional, vibração |
+| `telas` / `aparelhos` | Kids com cores próprias; menu embaixo no celular e em cima no computador; versão leve para aparelhos fracos |
+
+Não usa `acumulo` (neve juntando nos itens): num tema de aurora não faz sentido, e é um
+bom lembrete de que **usar tudo não é obrigação**: cada tema usa o que combina com ele.
+
+---
+
 ## 22. Referência: catálogo de textos
 
 Formato das chaves: `grupo.nome`. A coluna **máx.** é o número máximo de caracteres;

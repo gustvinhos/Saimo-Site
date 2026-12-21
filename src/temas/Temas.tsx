@@ -70,6 +70,7 @@ function TestarArquivo() {
           if (f) abrirArquivoDeTema(f).then(() => setAviso('Tema aplicado.')).catch((x) => setAviso((x as Error).message));
         }} />
       </label>
+      <p style={{ opacity: 0.85 }}>Sem um tema à mão? Baixe o <b>Aurora Neon</b>, o tema oficial que usa quase tudo o que o formato permite (vídeo de aurora, cometa, vidro líquido, sons): <a href="/temas/aurora-neon.saimo" download="aurora-neon.saimo" style={{ color: '#4FE3D0', fontWeight: 700 }}>aurora-neon.saimo</a></p>
       {aviso && <p role="status">{aviso}</p>}
     </section>
   );

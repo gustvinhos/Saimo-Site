@@ -36,7 +36,7 @@ lidos na hora; o [`versao.json`](https://github.com/SaimoTV/saimo-downloads/rele
 ---
 ## Temas
 
-`/temas` (galeria e envio) e `/temas/admin` (revisão), em `src/temas/`.
+`/temas` (galeria e envio) e `/temas/admin` (revisão), em `src/temas/`. `tela.ts` desfaz, ao trocar de tema, os textos, ícones e a ordem do menu mexidos pelo anterior. O tema de exemplo `public/temas/aurora-neon.saimo` é oferecido para download na própria página.
 
 ## Ao vivo: filtro de lista
 
