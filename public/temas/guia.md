@@ -46,6 +46,7 @@ versão. Nada é desenhado por cima de vídeo.
 ## Sumário
 
 - [Parte A — Roteiro para a IA](#parte-a--roteiro-para-a-ia)
+- [Parte B — Receitas para a IA que tem terminal](#parte-b--receitas-para-a-ia-que-tem-terminal-temas-no-nível-do-aurora-neon)
 1. [O que é um tema](#1-o-que-é-um-tema)
 2. [Os 12 apps e o que cada um aceita](#2-os-12-apps-e-o-que-cada-um-aceita)
 3. [Estrutura do arquivo `.saimo`](#3-estrutura-do-arquivo-saimo)
@@ -149,6 +150,157 @@ Para ícones:
 3. Liste os **avisos de compatibilidade** (ex.: "No Roku: sem vidro, sem efeito de clique").
 4. Explique como montar (seção 20.2) e testar (seção 20.3).
 5. Se o usuário quiser publicar na galeria, explique a seção 20.5.
+
+---
+
+## Parte B — Receitas para a IA que tem terminal (temas no nível do Aurora Neon)
+
+Esta parte é para a IA que consegue rodar comandos (Claude Code, Codex, Cursor…) e quer
+**fabricar tudo sozinha**: imagens, vídeo, sons e o `tema.json`, sem pedir arquivo ao
+usuário. O modelo é o [Aurora Neon](temas/exemplos/aurora-neon.saimo), feito assim.
+
+### B.1 Frase para o usuário colar na IA
+
+> Leia o guia de temas do Saimo (`saimo-tv.com.br/temas/guia.md`). Crie um tema `.saimo`
+> chamado **NOME**, no estilo **ESTILO** (ex.: aurora neon, floresta, anime, time de
+> futebol). Use o máximo que o formato permite (fundo em vídeo, efeitos por tela, vidro,
+> ícones próprios, sons, foco animado, textos renomeados), mas só o que combina com o
+> estilo. Gere as imagens, o vídeo e os sons você mesma(o), valide com o validador do
+> Saimo e me entregue o `.saimo` pronto. Mostre capturas antes de fechar.
+
+Para **editar** um tema que já existe (o do Aurora Neon, por exemplo): baixe o `.saimo`,
+descompacte (`unzip aurora-neon.saimo -d meu-tema`), edite o `tema.json` e os arquivos, e
+zipe de novo (B.6). Nada é criptografado nem compilado: `.saimo` é um ZIP.
+
+### B.2 Ferramentas
+
+Já vêm no Mac/Linux ou instalam em um comando: `ffmpeg` (vídeo e som), `magick`
+(ImageMagick: imagens), `zip`, Python 3 e Node. Não precisa de biblioteca extra; Pillow
+pode não existir, use `magick` ou `sips` (Mac).
+
+### B.3 Fluxo de trabalho (siga nesta ordem)
+
+1. **Estilo e paleta** antes de tudo: 2 a 4 cores, 1 cor de destaque, claro ou escuro.
+2. **Gere o `tema.json` por script** (Python ou Node escrevendo um dicionário) em vez de
+   digitar JSON na mão: fica fácil mudar uma cor e regerar. Guarde o script.
+3. **Arte**: fundo 1920×1080 e 1080×1920, ícones 96×96, partículas ≤ 64×64, capa 1280×720.
+4. **Vídeo e sons** (B.4).
+5. **Valide** (B.5). Corrija até `erros: []`.
+6. **Veja no app** (o validador não vê estética): `Testar um tema baixado` (Ajustes →
+   Temas) ou o validador online. Confira Início, Ao vivo, Filmes, Busca, Detalhes, Ajustes.
+7. **Zipe** (B.6) e publique (20.5).
+
+### B.4 Receitas que funcionam
+
+**Fundo em imagem** (aurora, nebulosa: `plasma` + desfoque + degradê de cor):
+
+```bash
+magick -seed 11 -size 1920x1080 plasma:fractal -blur 0x35 -colorspace gray -auto-level \
+  -sigmoidal-contrast 14,58% -motion-blur 0x135+90 -auto-level \
+  \( -size 1x256 gradient:"#000000-#6D28D9" \( -size 1x256 gradient:"#6D28D9-#22D3EE" \) -append \) \
+  -clut fundo.png && magick fundo.png -quality 82 imagens/fundo.jpg
+```
+
+Repita com outra `-seed` e cores e componha com `-compose screen` para várias camadas.
+Para o celular em pé troque por `1080x1920`. Mantenha < 600 KB (`-quality 78` ou menos).
+
+**Vídeo de fundo** (≤ 15 s, ≤ 1280×720, ≤ 4 MB, sem áudio). Gere pouco e faça **ida e
+volta** para o loop não dar salto (ver a parte `reverse`/`concat`):
+
+```bash
+ffmpeg -f lavfi -i "color=c=black:s=640x360:r=24:d=7" \
+  -vf "format=gbrp,geq=r='255*...':g='255*...':b='255*...',gblur=sigma=1.6,scale=1280:720" \
+  -c:v libx264 -crf 28 -pix_fmt yuv420p -an a.mp4
+ffmpeg -i a.mp4 -filter_complex "[0:v]split[a][b];[b]reverse[r];[a][r]concat=n=2:v=1" \
+  -c:v libx264 -crf 28 -pix_fmt yuv420p -an -movflags +faststart videos/fundo.mp4
+```
+
+`geq` aceita uma fórmula por pixel com `X`, `Y`, `W`, `H` e `T` (tempo): é assim que se faz
+aurora, ondas e plasma sem baixar nada. Sempre confira com `ffprobe` (duração e tamanho).
+
+**Sons** (≤ 60 KB e ≤ 1,5 s cada; ofereça `.ogg` e `.m4a`, o iPhone/Mac preferem `.m4a`):
+
+```bash
+ffmpeg -f lavfi -i "aevalsrc='0.28*sin(2*PI*660*t)*exp(-t*22)':d=0.22:s=44100" \
+  -af "lowpass=f=9000,afade=t=out:st=0.19:d=0.03" -c:a libvorbis -q:a 3 sons/clique.ogg
+ffmpeg -i sons/clique.ogg -c:a aac -b:a 64k sons/clique.m4a
+```
+
+Notas: `foco` curto e agudo (0,12 s), `clique` com duas notas, `erro` grave, `sucesso` com
+quatro notas subindo. Sons `.m4a` não citados no `tema.json` geram aviso, mas não quebram.
+
+**Ícones coloridos**: PNG 96×96 com transparência, e no `tema.json`
+`"icones": { "menu.inicio": { "arquivo": "icones/inicio.png", "colorido": true } }`
+(a chave é a do catálogo da seção 23; o valor também aceita `"material:movie_filter"` ou
+`{ "material": "graphic_eq", "cor": "@secundaria" }`).
+Sem `colorido`, o app pinta o ícone na cor do tema.
+
+**Cometa/estrela passante**: um PNG com o cometa em `imagens/cometa.png` e, em
+`efeitosFundo`, `{ "efeito": "passante", "imagem": "imagens/cometa.png", "direcao": "direita",
+"intervalo": [28, 52], "altura": [0.08, 0.28], "tamanho": 14, "rastro": 0.7 }`.
+**Não ponha `texto`** no passante: o texto aparece escrito no céu.
+
+### B.5 Validar
+
+- Online: `saimo-tv.com.br/temas/validar` (arraste o `.saimo`).
+- Por script (Node): carregue `saimo-tema.js` e chame `SaimoTema.validar(arquivosEmBase64)`;
+  devolve `{ ok, erros, avisos }`. Exemplo pronto no repositório: `ios/Recursos/Tema/`.
+- Meta: `ok: true`, `erros: []`. Avisos só os que você entende (ex.: "arquivo não usado").
+
+### B.6 Zipar
+
+```bash
+cd meu-tema && zip -q -X -r ../meu-tema.saimo tema.json previa imagens icones particulas fontes sons videos
+```
+
+Zipe o **conteúdo**, não a pasta. Dê só o nome das pastas que existem.
+
+### B.7 Limites que o validador impõe (e quase ninguém lê)
+
+| Onde | Limite | Se passar |
+|---|---|---|
+| `etiquetas` | até 6, só as da lista da seção 4.1 | erro |
+| `efeitosFundo` (raiz) | **até 3** efeitos | erro. Para mais, ponha em `telas.<tela>.efeitosFundo` (até 3 cada) |
+| `efeitosBotao` | **até 12** | erro. Junte botões no mesmo efeito (`botoes: [...]`) |
+| Partículas somadas por tela | ≤ 120; com vídeo de fundo, ≤ 40 | erro / aviso "pode pesar em TV Box" |
+| Texto trocado | no máximo o `max` da chave no catálogo (seção 22). Ex.: `escolha.bomDia` 12, `escolha.boaTarde` e `escolha.boaNoite` 15 | texto é cortado/recusado |
+| `tema.json` | 256 KB | erro |
+| `.saimo` | 8 MB (use ≤ 3 MB se puder) | erro |
+| Imagem de fundo | 600 KB; ≤ 1920×1080 | erro |
+| Ícone | 96×96, ≤ 24 KB | erro |
+| Partícula | ≤ 64×64, ≤ 16 KB | erro |
+| Som | ≤ 60 KB, ≤ 1,5 s | erro |
+| Vídeo | ≤ 4 MB, ≤ 15 s, ≤ 1280×720 | erro |
+| Piscar | ≤ 3 vezes por segundo | erro |
+
+### B.8 Armadilhas (já aconteceram)
+
+1. **Idioma do tema** só aceita `pt-BR`, `en`, `es`.
+2. **Não adicione o ícone/logo do Saimo** nem tente trocá-lo: não pode.
+3. **Neve acumulada (`acumulo`) fica em cima dos menus** quando `em` inclui `menu`. Use só
+   em tema de neve; em tema espacial, deixe de fora.
+4. **No Windows/Linux o anel de foco é do app**; o bloco `foco` vale em TV Box, Mac,
+   iPhone, site e TVs. Não prometa borda girando no computador.
+5. **Mac e Windows não usam todas as chaves de texto** (ex.: saudações no Windows). O
+   tema continua válido; só não aparece nesses apps.
+6. **Vídeo de fundo não roda em todo lugar** (tabela 2.2): Vega, Windows, Linux e Roku
+   usam a imagem `fundo`; Fire OS, Samsung e LG só rodam o vídeo no Início e com 2 GB de
+   memória. **Sempre ponha também uma imagem `fundo`.** O Roku ainda só pulsa nos botões.
+7. **Ao trocar de tema, nada do anterior pode ficar**: se o tema só muda cor, não
+   precisa listar o resto. O app descarta tudo ao trocar.
+8. **Nome pessoal**: antes de publicar, procure o seu nome real nos arquivos
+   (`grep -ri seunome meu-tema/`). Fontes e imagens às vezes trazem autor nos metadados.
+9. **Direitos**: só use imagens, fontes e sons que você criou ou tem licença (20.5).
+10. **Teste em tela pequena e em TV**: textos longos estouram em celular; vídeo e vidro
+    pesam em TV Box de 2 GB (o aparelho fraco ganha `aparelhos.fraco`, seção 16).
+
+### B.9 O que o Aurora Neon prova
+
+Um só `tema.json` usou: paleta e gradiente, 3 fontes, textos renomeados, ícones
+arredondados com 3 próprios coloridos, fundo em imagem e **vídeo**, layout por seção,
+4 materiais de vidro, efeitos de fundo por tela, 12 efeitos de botão, foco animado,
+transições, 8 sons, abertura, controle remoto e versão leve para aparelho fraco. Se você
+precisa de mais, o limite é a lista da seção 2.2, não a vontade da IA.
 
 ---
 
