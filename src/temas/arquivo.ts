@@ -27,5 +27,5 @@ export async function abrirArquivoDeTema(f: File): Promise<void> {
   const chaves = (catalogo as unknown as { chaves: Record<string, { padrao?: string }> }).chaves;
   const padroes: Record<string, string> = {};
   for (const k of Object.keys(tema.textos)) if (chaves[k]?.padrao) padroes[k] = chaves[k].padrao!;
-  aplicar({ id: 'arquivo:' + tema.id, tema, padroes, urls });
+  aplicar({ id: 'arquivo:' + tema.id, versao: String((v.tema as { versao?: string } | undefined)?.versao ?? ''), tema, padroes, urls });
 }

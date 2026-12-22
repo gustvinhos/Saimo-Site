@@ -1948,8 +1948,11 @@ A escolha fica guardada para aquele aparelho e aquele tema.
 2. Envie o `.saimo`. O servidor valida de novo.
 3. Marque: "Este tema é meu ou tenho direito de usar todas as imagens, fontes e sons".
 4. O tema entra em **revisão** (normalmente até 48 horas). Aprovado, aparece na Galeria.
-5. Para atualizar: envie com o mesmo `id` e `versao` maior. Quem já usa recebe a
-   atualização ao abrir a tela de Temas.
+5. Para atualizar: envie com o mesmo `id` e `versao` **maior** (`1.2.0` → `1.2.1`).
+   Aprovada, a versão nova chega sozinha a quem já baixou o tema, sem a pessoa fazer nada:
+   o app confere ao abrir e a cada 15 minutos em uso, baixa e aplica na hora. Quem está
+   vendo um vídeo não é interrompido. Com a mesma `versao`, os apps do Mac, iPhone e
+   Android não trocam: aumente sempre o número. (A partir do Saimo 3.11.1.)
 
 Limites: 3 envios por dia por conta; até 20 temas publicados por conta.
 

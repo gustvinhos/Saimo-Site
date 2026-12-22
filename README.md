@@ -36,6 +36,9 @@ lidos na hora; o [`versao.json`](https://github.com/SaimoTV/saimo-downloads/rele
 ---
 ## Temas
 
+**Atualização sozinha** (`conferirTema` em `tela.ts`): ao abrir, ao voltar para a página e a cada 15 min
+compara a `marca` do tema em uso com a da galeria e pinta a nova por cima, sem parar o vídeo.
+
 `/temas` (galeria e envio) e `/temas/admin` (revisão), em `src/temas/`. `tela.ts` desfaz, ao trocar de tema, os textos, ícones e a ordem do menu mexidos pelo anterior. O tema de exemplo `public/temas/aurora-neon.saimo` é oferecido para download na própria página.
 
 **Interface pelo tema**: `src/temas/disposicao.ts` (lugar do menu, grades e cartões) e

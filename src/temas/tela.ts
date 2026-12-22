@@ -7,7 +7,7 @@
 import { montarBarras } from './barras';
 import { cssDasGrades, cssDoMenu, limparDisposicao } from './disposicao';
 export type AppDoTema = 'site' | 'samsung' | 'lg';
-export interface TemaPronto { id: string; tema: any; padroes: Record<string, string>; urls: Record<string, string> }
+export interface TemaPronto { id: string; marca?: string; versao?: string; tema: any; padroes: Record<string, string>; urls: Record<string, string> }
 
 const CHAVE = 'saimo_tema';
 const API = 'https://conta.saimo-tv.com.br';
@@ -35,20 +35,21 @@ async function json(url: string) {
   return r.json();
 }
 
-export async function galeria(): Promise<{ id: string; nome: string; autor: string }[]> {
+export async function galeria(): Promise<{ id: string; nome: string; autor: string; versao?: string; sha256?: string; marca?: string }[]> {
   return (await json(`${base()}/v1/temas`)).temas;
 }
 
 export function temaEmUso(): string { return atual?.id ?? ''; }
 
 /** Baixa o tema publicado [id] já resolvido para este aparelho e o aplica. */
-export async function usarTema(id: string): Promise<void> {
+export async function usarTema(id: string, aindaVale: () => boolean = () => true): Promise<void> {
   if (!id) { tirar(); return; }
   const memoria = ((navigator as any).deviceMemory || 4) * 1024;
   const j = await json(`${base()}/v1/temas/${id}/aparelho?app=${app}&memoria=${memoria}`);
   const urls: Record<string, string> = {};
   for (const p of j.arquivos as string[]) urls[p] = `${base()}/v1/temas/${id}/f?v=${String(j.sha).slice(0, 10)}&p=${encodeURIComponent(p)}`;
-  aplicar({ id, tema: j.tema, padroes: j.padroes || {}, urls });
+  if (!aindaVale()) return;
+  aplicar({ id, marca: j.marca || j.sha, tema: j.tema, padroes: j.padroes || {}, urls });
 }
 
 /** Aplica um tema pronto (o site também usa com um `.saimo` aberto do aparelho). */
@@ -612,14 +613,42 @@ function montarEfeitos(): void {
   quadro = requestAnimationFrame(desenhar);
 }
 
-/** Na abertura: aplica o tema guardado e busca a versão nova em segundo plano. */
+let conferidoEm = 0;
+
+/** "1.10.0" é mais nova que "1.9.3". */
+function maisNova(a: string, b: string): boolean {
+  const x = a.split('.').map(Number), y = b.split('.').map(Number);
+  for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+  return false;
+}
+
+/** Mudou na galeria: baixa e pinta por cima, sem recarregar a página nem parar o vídeo. */
+function conferirTema(): void {
+  const meu = atual;
+  if (!meu || document.hidden || Date.now() - conferidoEm < 5 * 60 * 1000) return;
+  conferidoEm = Date.now();
+  const id = meu.id.replace('arquivo:', '');
+  galeria().then((lista) => {
+    const t = lista.filter((x) => x.id === id)[0];
+    if (!t || atual !== meu) return;
+    // Aberto de um arquivo: só a versão maior da galeria entra no lugar.
+    const novo = meu.id === id ? (t.marca || t.sha256) !== meu.marca : !!meu.versao && !!t.versao && maisNova(t.versao, meu.versao);
+    if (novo) return usarTema(id, () => atual === meu);
+  }).catch(() => { conferidoEm = 0; });
+}
+
+/** Na abertura: aplica o tema guardado; a versão nova vem em segundo plano. */
 export function iniciarTemaSaimo(qual: AppDoTema): void {
   app = qual;
+  // O tema em uso se atualiza sozinho: ao abrir, ao voltar para a página e a cada 15 minutos.
+  setTimeout(conferirTema, 1500);
+  setInterval(conferirTema, 15 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) conferirTema(); });
   try {
     const t = JSON.parse(localStorage.getItem(CHAVE) || 'null') as TemaPronto | null;
     if (!t) return;
     // Espera as folhas de estilo da primeira tela para pintar tudo.
-    setTimeout(() => { aplicar(t, false); if (!t.id.startsWith('arquivo:')) usarTema(t.id).catch(() => {}); }, 400);
+    setTimeout(() => aplicar(t, false), 400);
   } catch { /* guardado estragado: segue sem tema */ }
 }
 
