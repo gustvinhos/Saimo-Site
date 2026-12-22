@@ -99,6 +99,8 @@ export function lerRelease(dados: unknown): Versao | null {
   for (const a of d.assets) {
     const plataforma = typeof a?.name === 'string' ? PLATAFORMA_DO_ARQUIVO[a.name] : undefined;
     if (!plataforma || !linkPermitido(a.browser_download_url)) continue;
+    // O Windows tem dois anexos: o instalador ganha do zip, venha em que ordem vier.
+    if (arquivos[plataforma]?.nome.endsWith('-Instalador.exe')) continue;
     arquivos[plataforma] = { nome: a.name as string, url: a.browser_download_url, bytes: Number(a.size) || 0 };
   }
   return Object.keys(arquivos).length

@@ -37,6 +37,8 @@ interface App {
   botao: string;
   requisitos: string[];
   passos: { titulo: string; texto: string }[];
+  /** Passos quando o arquivo achado é um .zip (release do Windows sem o instalador). */
+  passosZip?: { titulo: string; texto: string }[];
   /** Ainda não foi lançado: a aba mostra o aviso "em breve" em vez do download. */
   emBreve?: boolean;
   /** Loja oficial onde o app já está: aparece como segunda opção, ao lado do download direto. */
@@ -140,11 +142,17 @@ const APPS: App[] = [
     aba: 'Windows',
     titulo: 'Saimo TV para Windows',
     subtitulo: 'PC e notebook com Windows 10 ou 11 (64 bits)',
-    arquivo: 'SaimoTV-Windows.zip',
+    arquivo: 'SaimoTV-Windows-Instalador.exe',
     atalho: '/windows',
     botao: 'Baixar para Windows',
     requisitos: ['Windows 10 ou 11, 64 bits', 'Cerca de 200 MB livres', 'Conexão com a internet'],
     passos: [
+      { titulo: 'Baixe o instalador', texto: 'Clique no botão acima. Se o navegador avisar que o arquivo é pouco baixado, mande manter.' },
+      { titulo: 'Abra o arquivo baixado', texto: 'Dê um duplo clique em “SaimoTV-Windows-Instalador.exe”. Se o Windows mostrar “O Windows protegeu o computador”, clique em “Mais informações” e “Executar assim mesmo”.' },
+      { titulo: 'Instale', texto: 'Clique em Avançar até Instalar. Leva menos de um minuto e não pede senha de administrador. O atalho fica no menu Iniciar e, se você quiser, na Área de Trabalho.' },
+      { titulo: 'Atualização', texto: 'Quando sair versão nova, o app avisa e se atualiza. Favoritos, listas e perfis continuam. Já usava o Saimo TV pelo zip? Instale normalmente: seus dados são os mesmos, e a pasta antiga pode ser apagada.' },
+    ],
+    passosZip: [
       { titulo: 'Baixe o arquivo', texto: 'Clique no botão acima. É um .zip, sem instalador. Se o navegador avisar que o arquivo é pouco baixado, mande manter.' },
       { titulo: 'Extraia', texto: 'Botão direito no “SaimoTV-Windows.zip” > Extrair tudo, numa pasta sua (por exemplo Documentos). Não abra o app de dentro do zip.' },
       { titulo: 'Abra o Saimo TV', texto: 'Dê um duplo clique em “Saimo TV.exe” na pasta extraída. Se o Windows mostrar “O Windows protegeu o computador”, clique em “Mais informações” e “Executar assim mesmo”.' },
@@ -374,6 +382,7 @@ export function AppDownload() {
   const linkCurto = `${window.location.host}${app.atalho}`;
   const plataforma = app.id === 'linux' && linuxArm() ? 'linux-arm64' : PLATAFORMA[app.id];
   const arquivo = plataforma ? lancamento?.arquivos[plataforma] : undefined;
+  const passos = (arquivo?.nome.endsWith('.zip') && app.passosZip) || app.passos;
   const calverAtual =
     ultima && (!lancamento || ultima.versao === lancamento.versao) ? ultima.calver : '';
   const detalhes = [
@@ -577,10 +586,10 @@ export function AppDownload() {
           )}
 
           <div className="download-columns">
-            {app.passos.length > 0 && <div>
+            {passos.length > 0 && <div>
               <h3>Como instalar</h3>
               <ol className="install-steps">
-                {app.passos.map((p, i) => (
+                {passos.map((p, i) => (
                   <li key={p.titulo}>
                     <span className="step-number">{i + 1}</span>
                     <div>

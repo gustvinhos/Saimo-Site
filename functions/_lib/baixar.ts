@@ -9,11 +9,12 @@ const RELEASE = `https://api.github.com/repos/${REPO}/releases/latest`;
 const VERSAO = `https://github.com/${REPO}/releases/latest/download/versao.json`;
 
 /** Nome do anexo de cada plataforma dentro do release. */
-const ARQUIVO: Record<string, string> = {
+const ARQUIVO: Record<string, string | string[]> = {
   tvbox: 'SaimoTV.apk',
   celular: 'SaimoCell.apk',
   mac: 'SaimoTV.dmg',
-  windows: 'SaimoTV-Windows.zip',
+  // O primeiro que o release tiver: o instalador e, sem ele, o zip.
+  windows: ['SaimoTV-Windows-Instalador.exe', 'SaimoTV-Windows.zip'],
   tizen: 'SaimoTV-Samsung.wgt',
   webos: 'SaimoTV-LG.ipk',
   roku: 'SaimoTV-Roku.zip',
@@ -42,9 +43,11 @@ async function doRelease(plataforma: string): Promise<string | null> {
     } as RequestInit);
     if (!r.ok) return null;
     const dados = await r.json() as { assets?: { name?: string; browser_download_url?: string }[] };
-    const nome = ARQUIVO[plataforma];
-    const anexo = dados.assets?.find(a => a.name === nome);
-    return linkDoGitHub(anexo?.browser_download_url);
+    for (const nome of [ARQUIVO[plataforma]].flat()) {
+      const link = linkDoGitHub(dados.assets?.find(a => a.name === nome)?.browser_download_url);
+      if (link) return link;
+    }
+    return null;
   } catch {
     return null;
   }

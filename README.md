@@ -31,7 +31,7 @@ oferece o IPA (instalação pelo computador). A aba Linux oferece o AppImage (x8
 navegador se anuncia ARM) e, embaixo, o `.deb` e os pacotes de ARM. A aba Fire TV (Vega OS) oferece o `.vpkg` (`SaimoTV-Vega.vpkg`, atalho `/vega`) com os passos pelo Vega SDK. As abas TV Box, Celular e Roku trazem também o botão da loja oficial (`loja` em `AppDownload.tsx`: Google Play já no ar; Roku só depois de 16/12/2026 17:00 PT, campo `desde`). Os links de download e os
 atalhos `/tvbox`, `/celular`, `/mac`, `/windows`, `/linux`, `/linux-arm`, `/samsung` e `/lg` saem dos anexos da última
 release de [`SaimoTV/saimo-downloads`](https://github.com/SaimoTV/saimo-downloads/releases/latest),
-lidos na hora; o [`versao.json`](https://github.com/SaimoTV/saimo-downloads/releases/latest/download/versao.json) só informa a versão. Desde a 2.8.0 o endereço de fábrica de quem nunca escolheu fica gravado (`localStorage` no site, `Storage.guardarLinksDeFabrica` na TV).
+lidos na hora. No Windows vale o instalador (`SaimoTV-Windows-Instalador.exe`); release sem ele volta ao zip, com os passos do zip. O [`versao.json`](https://github.com/SaimoTV/saimo-downloads/releases/latest/download/versao.json) só informa a versão. Desde a 2.8.0 o endereço de fábrica de quem nunca escolheu fica gravado (`localStorage` no site, `Storage.guardarLinksDeFabrica` na TV).
 
 ---
 ## Temas

@@ -1053,7 +1053,7 @@ const APPS: AppDetalhe[] = [
       'A mesma tela no Windows e no Linux',
       'Torrent dos addons sem Debrid',
     ],
-    instalar: 'Windows em zip, sem instalador: extraia e abra o Saimo TV.exe. No Linux, AppImage para qualquer distribuição recente ou .deb.',
+    instalar: 'No Windows, baixe o instalador, abra e clique em Avançar; não pede senha de administrador. No Linux, AppImage para qualquer distribuição recente ou .deb.',
   },
   {
     id: 'web', nome: 'Navegador', icone: 'globo',
