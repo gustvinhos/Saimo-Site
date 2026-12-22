@@ -25,8 +25,9 @@ export function areaNoQuadro(x: number, y: number, w: number, h: number): [numbe
 
 export const beiradaDoMenu = (): string => document.documentElement.getAttribute('data-menu') || 'topo';
 
+// Mesma conta das barras e dos apps: 0 = esquerda para a direita, 90 = de cima para baixo.
 const cssCor = (c: any): string => (typeof c === 'string' ? c
-  : c?.gradiente ? (c.tipo === 'radial' ? `radial-gradient(${c.gradiente.join(',')})` : `linear-gradient(${c.angulo ?? 90}deg,${c.gradiente.join(',')})`) : '');
+  : c?.gradiente ? (c.tipo === 'radial' ? `radial-gradient(${c.gradiente.join(',')})` : `linear-gradient(${(c.angulo ?? 0) + 90}deg,${c.gradiente.join(',')})`) : '');
 
 export function limparDisposicao(): void {
   quadro = { s: 1, dx: 0, dy: 0 };

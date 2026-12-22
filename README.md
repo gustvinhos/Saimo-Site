@@ -42,6 +42,8 @@ lidos na hora; o [`versao.json`](https://github.com/SaimoTV/saimo-downloads/rele
 `src/temas/barras.ts` (barras de progresso) valem no site e nas TVs Samsung/LG. A cópia do guia em
 `public/temas/guia.md` vem de `SaimoPlayer/docs/temas.md`.
 
+- **Ângulo dos gradientes do tema:** menu, cartões e barras usam 0 = esquerda para a direita e 90 = de cima para baixo, igual aos apps.
+
 ## Ao vivo: filtro de lista
 
 - **Filtro de lista no Ao vivo:** escolha todas as listas ou só uma que você colocou (lista principal, "Minhas listas" ou addon de canais). No site e nas TVs LG/Samsung é a primeira pílula da lista de canais.

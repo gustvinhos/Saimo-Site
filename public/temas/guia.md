@@ -40,11 +40,14 @@ marcado abaixo; o resto é aceito no arquivo e ignorado até a atualização do 
 | Fontes e foco próprios | sim | não | sim | não | não |
 | Abrir um arquivo `.saimo` (fora da galeria) | sim | sim | sim no site | não | não |
 
-Conferido em tela em 20/12/2026: TV Box (claro e efeitos de fundo), iPhone e Mac (claro e efeitos),
+Menu em outro lugar, cartões próprios e barras chegaram na **versão 3.10.0** (21/12/2026) e foram
+vistos em tela no site, Samsung/LG (no navegador), TV Box, celular Android, Windows, Roku
+(simulador), Mac e iPhone; no Vega, no Linux e no iPad ainda não.
+
+O restante foi conferido em tela em 20/12/2026: TV Box (claro e efeitos de fundo), iPhone e Mac (claro e efeitos),
 Windows/Linux, site (e Samsung/LG, que usam o mesmo código do site), Vega (claro, Natal,
 fogos e brasas) e Roku (Natal no aparelho). O Mac foi conferido (claro e efeitos de fundo). Os efeitos ao clicar existem em todos os
-apps, mas só foram vistos em tela no TV Box e no site. Mac, Windows, Linux, Samsung, LG, Vega e Roku ganham isso na próxima
-versão. Nada é desenhado por cima de vídeo.
+apps, mas só foram vistos em tela no TV Box e no site. Nada é desenhado por cima de vídeo.
 **Para a IA:** avise o usuário quando ele pedir algo que ainda não funciona.
 
 ## Sumário
@@ -79,6 +82,42 @@ versão. Nada é desenhado por cima de vídeo.
 26. [Perguntas frequentes](#26-perguntas-frequentes)
 
 ---
+
+## Quero mudar isto: onde fica
+
+| Quero… | Campo | Seção |
+|---|---|---|
+| Trocar as cores | `cores` | 5.2 |
+| Trocar a letra | `tipografia` | 5.4 |
+| Mudar um texto do app | `textos` | 6 e 22 |
+| Trocar um ícone | `icones` | 7 e 23 |
+| Pôr imagem, gradiente ou vídeo no fundo | `fundos` | 8 |
+| Mudar a abertura | `marca` | 8.5 |
+| Pôr o menu embaixo, de lado ou num canto | `layout.menu.lugar` | 9.5 |
+| Soltar o menu da borda (flutuante) | `layout.menu.flutuante` | 9.5 |
+| Mudar a ordem das abas ou esconder uma | `layout.menu.ordem`, `ocultar` | 9.5 |
+| Mudar tamanho e formato das capas | `layout.secoes.filmes`: `formato`, `proporcao`, `largura` | 9.3 |
+| Escolher quantas colunas e o espaço entre elas | `colunas`, `espacamento`, `espacamentoLinhas` | 9.3 |
+| Pôr o nome sobre a capa, ou esconder | `mostrarTitulo` | 9.3 |
+| Moldura, fundo e sombra nos cartões | `cartao` | 9.8 |
+| Mudar os cartões de canal | `layout.secoes.aoVivo` | 9.3 e 9.7 |
+| Vidro, fosco, metal | `materiais` | 10 |
+| Neve, chuva, meteoros no fundo | `efeitosFundo` | 11 |
+| Efeito ao clicar num botão | `efeitosBotao` | 12 |
+| Neve juntando nos cartões | `acumulo` | 12.6 |
+| Destaque do item selecionado na TV | `foco` | 13.1 |
+| Transição entre telas | `animacoes` | 13.2 |
+| Barra de progresso dos filmes e do ao vivo | `barras` | 13.3 |
+| Sons | `sons` | 14 |
+| Mudar só uma tela | `telas` | 15 |
+| Ser diferente na TV e no celular | `aparelhos` | 16 |
+
+**Aceito, mas ainda sem efeito em nenhum app.** O validador deixa passar e nada muda. A IA não
+deve prometer estes campos: `layout.menu.posicao` (use `lugar`), `layout.menu.recolhido`,
+`layout.densidade`, `layout.formaPadrao.espacamento`, `secoes.X.altura`, `separador`,
+`mostrarLogo`, `mostrarProgramaAtual`, `mostrarNumero` e `zebra`, `tipografia` › `peso` e
+`maiusculas`, `materiais` › `refracao` e `granulado`, `foco.elevar`, `animacoes.curva` e, em
+`controleRemoto`, `tamanhoBotoes`, `direcional`, `vibrar` e `mostrarTeclado`.
 
 ## Parte A — Roteiro para a IA
 
@@ -619,6 +658,9 @@ Depois da identidade, o `tema.json` tem estes blocos (todos opcionais):
 
 Nomes de cor ("azul") **não** são aceitos no arquivo. A IA converte para hexadecimal.
 
+**Atenção ao ângulo.** No menu (`layout.menu.fundo`), nos cartões (`cartao.fundo`) e nas barras
+(`barras`) a conta é outra: `0` = da esquerda para a direita, **`90` = de cima para baixo**.
+
 ### 5.2 Paleta (`cores`)
 
 ```json
@@ -749,6 +791,7 @@ arquivo se conseguir abrir links).
    marcadores**. Ex.: `"busca.resultados": "{n} resultados"` pode virar
    `"{n} achados"`, mas não `"vários achados"`. Faltou marcador: o validador recusa.
 3. **Plural:** chaves com plural têm a forma `{ "um": "1 canal", "outros": "{n} canais" }`.
+   Só as chaves que a seção 22 mostra com duas formas aceitam isso.
 4. **Texto simples:** sem HTML, sem Markdown, sem links. Quebra de linha com `\n` só onde
    a chave permite (coluna "linhas").
 5. **Emoji:** permitido em textos (o aparelho desenha com a fonte dele). No **Roku** e em
@@ -909,7 +952,7 @@ controla `escurecer`, `desfoque` e a cor de transição.
     "espacamento": 12
   },
   "secoes": {
-    "aoVivo":  { "modo": "lista",   "mostrarLogo": true, "mostrarProgramaAtual": true },
+    "aoVivo":  { "modo": "lista" },
     "filmes":  { "modo": "cartoes", "formato": "poster", "tamanho": "medio", "mostrarTitulo": "embaixo" },
     "series":  { "modo": "cartoes", "formato": "paisagem", "tamanho": "grande" },
     "radios":  { "modo": "cartoes", "formato": "quadrado", "tamanho": "pequeno" },
@@ -954,7 +997,16 @@ Seções que aceitam `modo`: `aoVivo`, `filmes`, `series`, `radios`, `eventos`, 
 celular (que não tem foco) o nome não aparece. `sobre`: o nome fica por cima da imagem, sempre em
 branco com um véu escuro atrás, para dar para ler em qualquer capa.
 
+Grade com medidas próprias e mais espaço entre as linhas do que entre as colunas:
+
+```json
+"filmes": { "proporcao": 0.75, "largura": 160, "colunas": 6, "espacamento": 16, "espacamentoLinhas": 32 }
+```
+
 ### 9.4 Listas
+
+Para trocar cartões por lista, use `modo`. Os ajustes da tabela são aceitos, mas **ainda não mudam
+nada** em nenhum app.
 
 | Campo | Valores |
 |---|---|
@@ -1437,7 +1489,7 @@ animação, efeito na ponta e figuras que acompanham o progresso (um trenó que 
     "marcador": { "formato": "estrela", "tamanho": 22, "cor": "#FFE600", "brilho": { "cor": "#FFE600", "raio": 14, "intensidade": 0.8 }, "girar": 40 },
     "tempo": { "posicao": "abaixo", "cor": "@textoSecundario", "tamanho": 13, "formato": "relogio" },
     "espaco": { "margemLateral": 24, "margemInferior": 20, "distanciaTempo": 6 },
-    "painel": { "cor": "#0008", "cantos": 18, "preenchimento": 14 },
+    "painel": { "cor": "#00000088", "cantos": 18, "preenchimento": 14 },
     "ponta": { "efeito": "faiscas", "cor": "#FFD36B", "quantidade": 8 },
     "acompanhantes": [ { "imagem": "imagens/treno.png", "tamanho": 48, "ancora": "marcador", "deslocamentoY": -22 } ]
   },
@@ -1466,6 +1518,29 @@ for diferente. O que não for escrito fica como o app já era.
 | `ponta` | efeito saindo da ponta da parte assistida: `efeito` (`nenhum`, `faiscas`, `neve`, `estrelas`, `coracoes`, `imagem`), `cor`, `cores`, `quantidade` 0–24, `imagem` 🟡 Roku: `nenhum` |
 | `acompanhantes` | até 4 figuras que andam com a barra: `imagem` (obrigatória), `tamanho` 8–96, `ancora` (`marcador`, `inicio`, `fim`, `centro`), `deslocamentoX`/`deslocamentoY` −60 a 60, `girar` (graus), `balancar` (true/false) 🟡 Roku: só a primeira, parada |
 | `selo` | só em `aoVivo`: o "AO VIVO" — `forma` (`pilula`, `ponto`, `nenhum`), `cor`, `pulsar` (true/false) |
+
+**Barra pintada com imagens**, marcador só no foco e duas figuras (os arquivos ficam em `imagens/`):
+
+```json
+"barras": {
+  "filmes": {
+    "altura": 16, "cantos": 8,
+    "trilhoImagem": "imagens/trilho.png", "preenchimentoImagem": "imagens/bengala.png", "imagemModo": "repetir",
+    "marcador": { "formato": "coracao", "tamanho": 24, "cor": "#FF4D6D", "soAoFocar": true },
+    "tempo": { "posicao": "lados", "formato": "restante", "tamanho": 14 },
+    "acompanhantes": [
+      { "imagem": "imagens/treno.png", "tamanho": 44, "ancora": "marcador", "deslocamentoX": -10, "deslocamentoY": -24, "balancar": true },
+      { "imagem": "imagens/casa.png", "tamanho": 40, "ancora": "fim", "deslocamentoY": -22 }
+    ]
+  }
+}
+```
+
+**Barra discreta**, fina e sem marcador, igual no ao vivo e nos filmes:
+
+```json
+"barras": { "padrao": { "altura": 3, "alturaFoco": 6, "cantos": "reto", "marcador": { "formato": "nenhum" }, "tempo": { "posicao": "lados" } } }
+```
 
 Regras fixas: o tempo precisa continuar legível (contraste mínimo 3:1 com o painel ou com o fundo do
 player, conferido pelo validador); a barra nunca sai da tela (as margens são cortadas); nenhum campo

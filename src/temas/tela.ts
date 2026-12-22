@@ -172,7 +172,7 @@ function pintar(): void {
   // Telas de fundo liso ficam transparentes para o fundo do tema aparecer.
   const letra = rgbDoTema('texto');
   if (letra) saida.push(`body{color:rgb(${letra[0]})!important}`);
-  saida.push('html,body{background:transparent!important}#root,#app,.tv-screen,.app{background-color:transparent!important;position:relative}.tela{background:transparent!important}');
+  saida.push('html,body{background:transparent!important}#root,#app,.tv-screen,.app{background-color:transparent!important;position:relative}.tela,.movies-page:not(.playing){background:transparent!important}');
   aparencia(saida);
   estilo = document.createElement('style');
   estilo.textContent = saida.join('\n');
