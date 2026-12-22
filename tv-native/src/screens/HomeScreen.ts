@@ -219,7 +219,7 @@ export class HomeScreen {
       },
     }));
 
-    this.continueRail.setCards(cards);
+    this.continueRail.setCards(cards, true);
   }
 
   private renderLiveRailSync() {
@@ -259,7 +259,7 @@ export class HomeScreen {
       };
     });
 
-    this.liveRail.setCards(cards);
+    this.liveRail.setCards(cards, true);
   }
 
   private loadDestaquesSync() {

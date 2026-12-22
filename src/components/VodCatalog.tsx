@@ -2860,11 +2860,13 @@ export function VodCatalog({
                         {ficha.elenco.map((pessoa) => (
                           <li key={pessoa.id}>
                             <button onClick={() => setAtor(pessoa)} title={`Ver o que ${pessoa.nome} tem no acervo`}>
-                              {pessoa.foto ? (
-                                <img src={pessoa.foto} alt="" loading="lazy" />
-                              ) : (
-                                <span className="vod-ficha-sem-foto">{pessoa.nome.charAt(0)}</span>
-                              )}
+                              <span className="vod-ficha-foto">
+                                {pessoa.foto ? (
+                                  <img src={pessoa.foto} alt="" loading="lazy" />
+                                ) : (
+                                  <span className="vod-ficha-sem-foto">{pessoa.nome.charAt(0)}</span>
+                                )}
+                              </span>
                               <strong>{pessoa.nome}</strong>
                               <small>{pessoa.papel}</small>
                             </button>

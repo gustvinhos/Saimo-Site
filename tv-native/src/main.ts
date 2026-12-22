@@ -156,6 +156,8 @@ class SaimoTVApp {
     window.addEventListener('keydown', (e) => this.handleGlobalKeyDown(e), true);
 
     iniciarTema();
+    // Tema .saimo escolhido: volta ao abrir o app, resolvido para esta TV.
+    iniciarTemaSaimo(Platform.isWebOS ? 'lg' : 'samsung');
     // Saimo Connect: o celular manda abrir o Saimo na TV e a TV se liga a ele.
     iniciarConnectTv();
     // Liberar ou bloquear o adulto muda a lista de canais: o cache foi montado

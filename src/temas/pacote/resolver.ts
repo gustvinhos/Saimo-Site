@@ -74,6 +74,16 @@ export interface MaterialResolvido {
   reflexo: string; granulado: number;
 }
 
+/** Botões do player (seção 13.4 do guia). null nos campos = o app mantém o que já usa. */
+export interface BotoesResolvidos {
+  cor: Cor | null; imagem?: string; icone: string | null; cantos: number | null; tamanho: number; espaco: number | null;
+  borda: { largura: number; cor: string }; brilho: { cor: string; raio: number; intensidade: number };
+  rotulo: "padrao" | "nunca"; alinhar: "padrao" | "inicio" | "centro" | "fim";
+  foco: { cor: Cor; icone: string; borda: { largura: number; cor: string } };
+  /** Tocar/pausar: herda o resto dos botões. */
+  principal: { cor: Cor | null; imagem?: string; icone: string | null; tamanho: number; borda: { largura: number; cor: string } };
+}
+
 export interface BarraResolvida {
   /** O tema mexeu nesta barra? false = o app mantém a barra de sempre. */
   personalizada: boolean;
@@ -94,6 +104,14 @@ export interface BarraResolvida {
   ponta: { efeito: "nenhum" | "faiscas" | "neve" | "estrelas" | "coracoes" | "imagem"; cor: string; cores: string[]; quantidade: number; imagem?: string };
   acompanhantes: { imagem: string; tamanho: number; ancora: "marcador" | "inicio" | "fim" | "centro"; deslocamentoX: number; deslocamentoY: number; girar: number; balancar: boolean }[];
   selo: { forma: "pilula" | "ponto" | "nenhum"; cor: string; pulsar: boolean };
+  /** Botões do player; null = o tema não mexeu neles. */
+  botoes: BotoesResolvidos | null;
+}
+
+/** Enfeite preso na moldura das fotos redondas do elenco (seção 12.7). Medidas em fração do lado da foto. */
+export interface EnfeiteResolvido {
+  imagem?: string; tamanho: number; deslocamentoX: number; deslocamentoY: number; girar: number;
+  borda: { largura: number; cor: string };
 }
 
 export interface TemaResolvido {
@@ -110,6 +128,7 @@ export interface TemaResolvido {
   efeitosBotao: EfeitoBotao[];
   /** Neve (etc.) acumulada em cima dos itens (seção 12.6); null = sem acúmulo nesta tela. */
   acumulo: Acumulo | null;
+  enfeites: { elenco: EnfeiteResolvido | null };
   foco: Obj;
   /** Barras de progresso do player: TV ao vivo e filmes/séries (seção 13.3 do guia). */
   barras: { aoVivo: BarraResolvida; filmes: BarraResolvida };
@@ -156,6 +175,42 @@ const EFEITOS_PONTA = ["nenhum", "faiscas", "neve", "estrelas", "coracoes", "ima
 function lisa(v: Cor, padrao: string): string {
   if (typeof v === "string") return v;
   return v.gradiente[0] ?? padrao;
+}
+
+function resolverBotoes(def: Obj, rica: boolean, cor: (v: unknown, padrao: string) => Cor): BotoesResolvidos {
+  const obj = (v: unknown): Obj => (ehObj(v) ? v : {});
+  const contorno = (v: unknown, largura = 0, padrao = "#FFFFFF55") => {
+    const b = obj(v);
+    return { largura: corta(b.largura, 0, 4, largura), cor: lisa(cor(b.cor, padrao), "#FFFFFF") };
+  };
+  const solida = (v: unknown): string | null => (v === undefined ? null : lisa(cor(v, "#FFFFFF"), "#FFFFFF"));
+  const br = obj(def.brilho), fo = obj(def.foco), pr = obj(def.principal);
+  const imagem = typeof def.imagem === "string" ? def.imagem : undefined;
+  // Com cor própria no principal, a imagem dos outros botões não passa por cima dela.
+  const imagemPrincipal = typeof pr.imagem === "string" ? pr.imagem : pr.cor === undefined ? imagem : undefined;
+  const c = def.cantos;
+  return {
+    cor: def.cor !== undefined ? cor(def.cor, "#FFFFFF26") : null,
+    ...(imagem ? { imagem } : {}),
+    icone: solida(def.icone),
+    cantos: c === undefined ? null : c === "reto" ? 0 : typeof c === "number" ? corta(c, 0, 40, 0) : 99,
+    tamanho: corta(def.tamanho, 0.7, 1.6, 1),
+    espaco: def.espaco === undefined ? null : corta(def.espaco, 0, 40, 12),
+    borda: contorno(def.borda),
+    brilho: rica
+      ? { cor: lisa(cor(br.cor, "@primaria"), "#FFFFFF"), raio: corta(br.raio, 0, 30, 0), intensidade: corta(br.intensidade, 0, 1, 0) }
+      : { cor: "#FFFFFFFF", raio: 0, intensidade: 0 },
+    rotulo: def.rotulo === "nunca" ? "nunca" : "padrao",
+    alinhar: ["inicio", "centro", "fim"].includes(def.alinhar as string) ? def.alinhar as "inicio" : "padrao",
+    foco: { cor: cor(fo.cor, "@primaria"), icone: lisa(cor(fo.icone, "@primariaTexto"), "#000000"), borda: contorno(fo.borda, 0, "#FFFFFF") },
+    principal: {
+      cor: pr.cor !== undefined ? cor(pr.cor, "@primaria") : def.cor !== undefined ? cor(def.cor, "#FFFFFF26") : null,
+      ...(imagemPrincipal ? { imagem: imagemPrincipal } : {}),
+      icone: solida(pr.icone) ?? solida(def.icone),
+      tamanho: corta(pr.tamanho, 0.7, 2, corta(def.tamanho, 0.7, 1.6, 1)),
+      borda: pr.borda !== undefined ? contorno(pr.borda) : contorno(def.borda),
+    },
+  };
 }
 
 function resolverBarra(
@@ -254,6 +309,7 @@ function resolverBarra(
       cor: lisa(cor(sel.cor, "#E53935"), "#E53935"),
       pulsar: movimento && sel.pulsar === true,
     },
+    botoes: ehObj(def.botoes) ? resolverBotoes(def.botoes, rica, cor) : null,
   };
 }
 
@@ -519,6 +575,18 @@ export function resolver(temaBruto: unknown, ctx: Contexto): TemaResolvido {
   };
   if (!cap.focoAnimado && ehObj(m.foco) && (m.foco.animacao || ehObj(m.foco.brilho))) compat.add("foco-simples");
 
+  // Enfeites: o que o tema prende nas fotos do elenco.
+  const en = ehObj(m.enfeites) && ehObj(m.enfeites.elenco) ? m.enfeites.elenco : null;
+  const enBorda = en && ehObj(en.borda) ? en.borda : {};
+  const enfeites = {
+    elenco: en ? {
+      ...(typeof en.imagem === "string" ? { imagem: en.imagem } : {}),
+      tamanho: corta(en.tamanho, 0.2, 1.5, 0.7), deslocamentoX: corta(en.deslocamentoX, -1, 1, 0), deslocamentoY: corta(en.deslocamentoY, -1, 1, 0),
+      girar: corta(en.girar, -180, 180, 0),
+      borda: { largura: corta(enBorda.largura, 0, 6, 0), cor: lisa(cor(enBorda.cor, "@primaria"), "#FFFFFF") },
+    } : null,
+  };
+
   // Barras de progresso (ao vivo x filmes e séries)
   const bruto = ehObj(m.barras) ? m.barras : {};
   const basePadrao = misturar(PADRAO.barras.padrao, bruto.padrao) as Obj;
@@ -572,7 +640,7 @@ export function resolver(temaBruto: unknown, ctx: Contexto): TemaResolvido {
     tipografia: { fontes, escala: corta(tip.escala, 0.85, 1.3, 1), estilos },
     textos,
     icones: { estilo: estiloIcone, mapa: ic },
-    fundo, marca, layout, materiais, efeitosFundo, efeitosBotao, acumulo, foco, barras, animacoes, sons, controleRemoto,
+    fundo, marca, layout, materiais, efeitosFundo, efeitosBotao, acumulo, enfeites, foco, barras, animacoes, sons, controleRemoto,
     compat: [...compat].sort(),
   };
 }

@@ -64,9 +64,132 @@ function regras(a: Alvo, urls: Record<string, string>): string {
 function painel(b: any, urls: Record<string, string>, materiais: any, seletor: string): string {
   const p = b.painel, e = b.espaco;
   const mat = p.material ? materiais?.[p.material] : null;
-  const fundo = p.imagem && urls[p.imagem] ? `url("${urls[p.imagem]}") center/cover` : p.cor ? css(p.cor) : mat ? mat.tom : '';
-  return `${seletor}{${fundo ? `background:${fundo} !important;` : ''}border-radius:${p.cantos}px;padding:${p.preenchimento}px ${p.preenchimento + 20}px ${p.preenchimento + 16}px;` +
+  const fundo = fundoDoPainel(b, urls, materiais);
+  return `${seletor}{${fundo ? `background:${fundo} !important;` : ''}border-radius:${p.cantos}px;padding:${p.preenchimento}px ${p.preenchimento + 20}px ${p.preenchimento + 4}px !important;` +
     `margin:0 ${e.margemLateral}px ${e.margemInferior}px;${mat && mat.desfoque ? `backdrop-filter:blur(${mat.desfoque}px) saturate(${mat.saturacao});-webkit-backdrop-filter:blur(${mat.desfoque}px) saturate(${mat.saturacao});` : ''}}`;
+}
+
+const fundoDoPainel = (b: any, urls: Record<string, string>, materiais: any): string => {
+  const p = b.painel, mat = p.material ? materiais?.[p.material] : null;
+  return p.imagem && urls[p.imagem] ? `url("${urls[p.imagem]}") center/cover` : p.cor ? css(p.cor) : mat ? mat.tom : '';
+};
+
+// Ícone do guia -> botão de cada player, no site e nas TVs.
+const BOTOES_DO_SITE: Record<string, string> = {
+  'player.play': '[title^="Reproduzir"]', 'player.pausa': '[title^="Pausar"]', 'player.voltar': '[title^="Voltar "]:not(.back-btn)',
+  'player.avancar': '[title^="Avançar "]', 'player.anterior': '[title^="Episódio anterior"]', 'player.proximo': '[title^="Próximo episódio"]',
+  'player.volume': '[title^="Mudo"]', 'player.mudo': '[title^="Ativar som"]', 'player.janelinha': '[title^="Picture"]', 'player.telaCheia': '[title^="Tela cheia"]',
+  'player.episodios': '.episodes-menu-btn', 'player.lista': '.pill-channels-btn', 'player.canalAnterior': '[title^="Canal anterior"]',
+  'player.canalProximo': '[title^="Próximo canal"]', 'player.legendas': '[title^="Qualidade, áudio"]', 'player.multiTela': '[title*="ulti tela"]',
+  'menu.guia': '[title^="Programação completa"]', 'acao.enviarTv': '.cast-btn', 'acao.voltar': '.back-btn',
+};
+const BOTOES_DA_TV: Record<string, string> = {
+  'player.play': 'play', 'player.pausa': 'pause', 'player.voltar': 'rew', 'player.avancar': 'ff', 'player.proximo': 'next',
+  'player.episodios': 'episodes', 'player.legendas': 'subs', 'player.audio': 'audio', 'player.recomecar': 'inicio', 'menu.ajustes': 'settings',
+};
+
+/** Botões do player (seção 13.4) e os ícones `player.*` do tema. */
+function botoes(b: any, vivo: boolean, icones: any, urls: Record<string, string>, tv: boolean): string[] {
+  const o: string[] = [];
+  const raiz = tv ? '.tv-osd-btn' : vivo ? '.video-glass-controlbar' : '.player-controls';
+  const todos = tv ? ['.tv-osd-btn .tv-osd-bola'] : [`${raiz} .control-btn`, `${raiz} .control-btn-icon`];
+  const cada = (fim: string) => todos.map((x) => x + fim).join(',');
+  for (const chave of Object.keys(tv ? BOTOES_DA_TV : BOTOES_DO_SITE)) {
+    const v = icones?.[chave];
+    const url = urls[typeof v === 'string' ? v : v?.arquivo];
+    if (!url) continue;
+    const quais = tv ? [`.tv-osd-bola[data-icone="${BOTOES_DA_TV[chave]}"]`] : [`${raiz} .control-btn${BOTOES_DO_SITE[chave]}`, `${raiz} .control-btn-icon${BOTOES_DO_SITE[chave]}`];
+    const lado = tv ? '58%' : '62%';
+    o.push(`${quais.map((q) => `${q} svg`).join(',')}{display:none !important}`);
+    o.push(`${quais.map((q) => `${q}::before`).join(',')}{content:"" !important;position:static !important;display:block !important;opacity:1 !important;width:${lado} !important;height:${lado} !important;` +
+      (typeof v === 'object' && v.colorido ? `background:url("${url}") center/contain no-repeat !important}`
+        : `background:currentColor !important;-webkit-mask:url("${url}") center/contain no-repeat;mask:url("${url}") center/contain no-repeat}`));
+  }
+  const t = b.botoes;
+  if (!t) return o;
+  const px = tv ? 2 : 1;
+  const halo = t.brilho.intensidade > 0 && t.brilho.raio > 0
+    ? `0 0 ${t.brilho.raio * px}px ${Math.round((t.brilho.raio * px) / 4)}px ${t.brilho.cor.slice(0, 7)}${Math.round(t.brilho.intensidade * 255).toString(16).padStart(2, '0')}` : 'none';
+  const corpo = (x: any): string => (x.imagem && urls[x.imagem] ? `background:url("${urls[x.imagem]}") center/cover !important;` : x.cor ? `background:${css(x.cor)} !important;` : '');
+  const borda = (x: any): string => (x.largura > 0 ? `border:${x.largura * px}px solid ${x.cor} !important;` : '');
+  const raio = t.cantos === null ? '' : `border-radius:${t.cantos >= 99 ? '999px' : `${t.cantos * px}px`} !important;`;
+  const tamanho = (base: number, fator: number, icone: number) => [
+    `min-width:${Math.round(base * fator)}px !important;height:${Math.round(base * fator)}px !important;box-sizing:border-box !important;`, `${Math.round(icone * fator)}px`];
+  const lado = (sel: string, base: number, fator: number, icone: number, largura = true) => {
+    if (fator === 1) return;
+    const [caixa, ic] = tamanho(base, fator, icone);
+    o.push(`${sel}{${caixa}${largura ? `width:${Math.round(base * fator)}px !important;` : ''}}`, `${sel} svg{width:${ic} !important;height:${ic} !important}`);
+  };
+  o.push(`${cada('')}{${corpo(t)}${t.icone ? `color:${t.icone} !important;` : ''}${raio}${borda(t.borda)}box-shadow:${halo} !important}`);
+  if (tv) lado('.tv-osd-btn:not(.menor):not(.principal) .tv-osd-bola', 68, t.tamanho, 36);
+  else { lado(`${raiz} .control-btn:not(.pill-channels-btn):not(.zero-delay-btn)`, vivo ? 38 : 40, t.tamanho, vivo ? 20 : 24); lado(`${raiz} .control-btn-icon`, 32, t.tamanho, 18); }
+  if (t.espaco !== null) {
+    o.push(tv ? `.tv-osd-btn{margin:0 ${t.espaco}px !important}` : vivo ? `${raiz}{gap:${t.espaco}px !important}` : `${raiz} .controls-left,${raiz} .controls-right{gap:${t.espaco}px !important}`);
+  }
+  if (t.alinhar !== 'padrao' && !vivo) {
+    // Os grupos da esquerda e da direita se juntam no lado pedido.
+    const onde = { inicio: 'flex-start', centro: 'center', fim: 'flex-end' }[t.alinhar as 'inicio' | 'centro' | 'fim'];
+    o.push(tv ? `.tv-osd-buttons{justify-content:${onde}}.tv-osd-grupo.esq,.tv-osd-grupo.dir{flex:0 0 auto !important}`
+      : `.player-controls .controls-row{justify-content:${onde} !important;gap:${(t.espaco ?? 12) * 2}px}`);
+  }
+  if (t.rotulo === 'nunca') o.push(tv ? '.tv-osd-btn .tv-osd-rotulo{display:none !important}' : `${raiz} .control-btn span:not(.pulse-indicator){display:none !important}`);
+  // Tocar/pausar em destaque.
+  const p = t.principal;
+  const principais = tv ? ['.tv-osd-btn.principal .tv-osd-bola'] : ['[title^="Reproduzir"]', '[title^="Pausar"]'].map((x) => `${raiz} .control-btn${x}`);
+  if (tv || !vivo) {
+    o.push(`${principais.join(',')}{${corpo(p)}${p.icone ? `color:${p.icone} !important;` : ''}${borda(p.borda)}}`);
+    for (const x of principais) lado(x, tv ? 92 : 40, p.tamanho, tv ? 52 : 24);
+  }
+  const f = t.foco;
+  const emFoco = tv ? ['.tv-osd-btn.nav-focused .tv-osd-bola'] : [...todos.map((x) => `${x}:hover`), ...todos.map((x) => `${x}:focus-visible`), ...todos.map((x) => `${x}.dpad-focused`)];
+  o.push(`${emFoco.map((x) => (tv ? `.tv-osd-buttons ${x}` : x)).join(',')}{background:${css(f.cor)} !important;color:${f.icone} !important;${borda(f.borda)}}`);
+  if (!tv) o.push(...principais.map((x) => `${x}:hover,${x}:focus-visible{background:${css(f.cor)} !important;color:${f.icone} !important;${borda(f.borda)}}`));
+  return o;
+}
+
+/** Ao vivo: o cartão do canal inteiro com o painel do tema, a cor dos horários e o selo "AO VIVO". */
+function cartaoAoVivo(b: any, urls: Record<string, string>, materiais: any, tv: boolean): string[] {
+  const fundo = fundoDoPainel(b, urls, materiais), o: string[] = [], raio = `${b.painel.cantos}px`;
+  if (tv) {
+    if (fundo) o.push('.tv-zap-hud{background:none !important}', '.tv-zap-hud>*{position:relative}',
+      `.tv-zap-hud::before{content:"";position:absolute;top:140px;left:44px;right:44px;bottom:24px;border-radius:${raio};background:${fundo}}`);
+    o.push(`#zap-timing{color:${b.tempo.cor}}`, '#zap-num{color:var(--primaria,inherit)}');
+    if (b.selo.forma !== 'nenhum') {
+      o.push(`.tv-zap-channel-line::after{content:"${b.selo.forma === 'ponto' ? '' : 'AO VIVO'}";background:${b.selo.cor};color:#fff;font-size:22px;font-weight:700;border-radius:99px;` +
+        `${b.selo.forma === 'ponto' ? 'width:20px;height:20px' : 'padding:5px 18px'};${b.selo.pulsar ? 'animation:saimo-bar-pulsa-selo 1.2s ease-in-out infinite' : ''}}`);
+    }
+  } else {
+    if (fundo) o.push(`.video-glass-controlbar{background:${fundo} !important;border-radius:${raio} !important}`,
+      `.program-info,.program-info.expanded{background:${fundo} !important;border-radius:0 0 ${raio} ${raio};contain:none}`);
+    // Folga de cima para as figuras da barra, que fica no alto do cartão.
+    const sobe = Math.max(18, ...b.acompanhantes.map((f: any) => f.tamanho / 2 - f.deslocamentoY - b.altura / 2 + 4));
+    o.push('.live-badge-mac{color:#fff !important}', `.painel-canal-progresso-barra{background:${css(b.preenchimento)} !important}`);
+    o.push(`.program-info{padding-top:${Math.round(sobe)}px}`, '.program-progress-bar{margin:0 24px}', `.program-time,.program-duration{color:${b.tempo.cor}}`);
+  }
+  return o;
+}
+
+/** Enfeite e aro nas fotos do elenco (seção 12.7). Nas TVs a foto, que é um cartão em pé, vira um círculo dentro dele. */
+function elenco(e: any, urls: Record<string, string>, tv: boolean): string {
+  if (!e) return '';
+  const o: string[] = [];
+  const caixa = tv ? '#screen-ficha .tv-rail-items.tv-rail-items [id^="card-cast_"].tv-card .tv-card-poster-wrap.tv-card-poster-wrap' : '.vod-ficha-foto';
+  if (e.borda.largura > 0) o.push(`${tv ? caixa : `${caixa}>:first-child`}{box-shadow:0 0 0 ${e.borda.largura * (tv ? 2 : 1)}px ${e.borda.cor} !important}`);
+  const url = e.imagem && urls[e.imagem];
+  const folga = url ? Math.max(0, e.tamanho / 2 - e.deslocamentoY) : 0;
+  // Altura pelo padding (em % da largura): TVs antigas não têm aspect-ratio.
+  if (tv) o.push(`${caixa}{position:relative;width:80% !important;height:0 !important;padding:80% 0 0 !important;margin:${Math.round(folga * 80 + 4)}% 10% 14px !important;border:0 !important;border-radius:50% !important;background-image:none !important}`,
+    `${caixa}>*{position:absolute !important;left:0;top:0;width:100% !important;height:100% !important;border-radius:50% !important}${caixa}>.tv-card-img{object-fit:cover;object-position:50% 20%}`,
+    `${caixa}::before{display:none !important}[id^="card-cast_"] .tv-card-title,[id^="card-cast_"] .tv-card-subtitle{text-align:center}`);
+  if (url) {
+    const t = e.tamanho * 100;
+    // Quadrado de lado `tamanho` da largura da foto, com o centro no meio da borda de cima. Em % da largura (padding), porque a foto da TV não é quadrada.
+    o.push(`${caixa}{position:relative;overflow:visible !important}`,
+      `${caixa}::after{content:"";position:absolute;z-index:3;pointer-events:none;left:${50 + e.deslocamentoX * 100 - t / 2}%;top:0;width:${t}%;padding-top:${t}%;margin-top:${e.deslocamentoY * 100 - t / 2}%;` +
+      `background:url("${url}") center/contain no-repeat;-webkit-transform:rotate(${e.girar}deg);transform:rotate(${e.girar}deg)}`,
+      tv ? '' : `.vod-ficha-elenco ul{padding-top:${Math.round(folga * 76)}px}`);
+  }
+  return o.join('');
 }
 
 const mmss = (s: number): string => {
@@ -106,8 +229,11 @@ function dobrar(b: any): any {
 
 /** Aplica as barras do tema; devolve quem desfaz. [tv] = app das TVs Samsung/LG. */
 export function montarBarras(tema: any, urls: Record<string, string>, tv = false): () => void {
-  const bs = tema?.barras;
-  if (!bs || (!bs.filmes?.personalizada && !bs.aoVivo?.personalizada)) return () => {};
+  const bs = tema?.barras ?? {};
+  const icones = tema?.icones?.mapa;
+  const temIcone = icones && Object.keys(icones).some((k) => k.indexOf('player.') === 0 || k.indexOf('acao.') === 0);
+  const enfeite = elenco(tema?.enfeites?.elenco, urls, tv);
+  if (!enfeite && !bs.filmes?.personalizada && !bs.aoVivo?.personalizada && !temIcone) return () => {};
   const estilo = document.createElement('style');
   estilo.setAttribute('data-tema-barras', '');
   const out: string[] = [
@@ -153,6 +279,10 @@ export function montarBarras(tema: any, urls: Record<string, string>, tv = false
     }
     decoradas.push({ alvo: a, barra: vivo });
   }
+  if (vivo?.personalizada) out.push(...cartaoAoVivo(vivo, urls, tema.materiais, tv));
+  if (bs.filmes) out.push(...botoes(bs.filmes, false, icones, urls, tv));
+  if (bs.aoVivo && !tv) out.push(...botoes(bs.aoVivo, true, icones, urls, false));
+  if (enfeite) out.push(enfeite);
   estilo.textContent = out.join('\n');
   document.head.appendChild(estilo);
 
@@ -240,7 +370,7 @@ export function montarBarras(tema: any, urls: Record<string, string>, tv = false
     }
     quadro = requestAnimationFrame(laco);
   };
-  quadro = requestAnimationFrame(laco);
+  if (decoradas.length) quadro = requestAnimationFrame(laco);
 
   return () => {
     cancelAnimationFrame(quadro);

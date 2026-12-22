@@ -3,7 +3,7 @@
 // (TS, Kotlin, Swift, Rust, BrightScript) precisam chegar ao mesmo resumo para
 // os casos de docs/temas/casos/. Ordem das chaves fixa.
 
-import type { TemaResolvido } from "./resolver.ts";
+import type { BotoesResolvidos, TemaResolvido } from "./resolver.ts";
 import type { Disposicao, Medida } from "./layout.ts";
 import type { Contexto } from "./padrao.ts";
 
@@ -18,10 +18,18 @@ export const CENARIOS: Record<string, Contexto> = {
   "iphone-kids-julho": { app: "iphone", tela: "kids", sistema: 26, hoje: "07-01" },
 };
 
+const c1 = (v: unknown) => (v == null ? "-" : typeof v === "string" ? v : (v as { gradiente: string[] }).gradiente.join(">"));
+
+function resumoBotoes(b: BotoesResolvidos | null): string {
+  if (!b) return "-";
+  const p = b.principal, f = b.foco;
+  return [c1(b.cor), b.imagem ?? "-", b.icone ?? "-", b.cantos ?? "-", b.tamanho, b.espaco ?? "-", b.borda.largura, b.borda.cor, b.brilho.raio, b.rotulo, b.alinhar,
+    c1(f.cor), f.icone, f.borda.largura, c1(p.cor), p.imagem ?? "-", p.icone ?? "-", p.tamanho, p.borda.largura, p.borda.cor].join("|");
+}
+
 export function resumo(r: TemaResolvido): Record<string, unknown> {
   const secoes: Record<string, string> = {};
   const medidas: Record<string, string> = {};
-  const c1 = (v: unknown) => (v == null ? "-" : typeof v === "string" ? v : (v as { gradiente: string[] }).gradiente.join(">"));
   for (const k of Object.keys(r.layout.secoes as Record<string, unknown>).sort()) {
     secoes[k] = String(((r.layout.secoes as Record<string, Record<string, unknown>>)[k]).modo);
     const md = (r.layout.secoes as Record<string, { medida: Medida }>)[k].medida;
@@ -37,7 +45,7 @@ export function resumo(r: TemaResolvido): Record<string, unknown> {
       b.tempo.posicao, b.tempo.cor, b.tempo.tamanho, b.tempo.formato, b.espaco.margemLateral, b.espaco.margemInferior, b.espaco.distanciaTempo,
       c1(b.painel.cor), b.painel.cantos, b.painel.preenchimento, b.ponta.efeito, b.ponta.quantidade,
       b.acompanhantes.map((a) => `${a.imagem}:${a.tamanho}:${a.ancora}:${a.deslocamentoX}:${a.deslocamentoY}:${a.balancar}`).join("+"),
-      b.selo.forma, b.selo.cor, b.selo.pulsar].join("/");
+      b.selo.forma, b.selo.cor, b.selo.pulsar, resumoBotoes(b.botoes)].join("/");
   }
   const materiais: Record<string, string> = {};
   for (const k of Object.keys(r.materiais).sort()) materiais[k] = `${r.materiais[k].tipo}/${r.materiais[k].modo}`;
@@ -61,6 +69,8 @@ export function resumo(r: TemaResolvido): Record<string, unknown> {
     efeitosFundo: r.efeitosFundo.map((e) => `${e.efeito}:${e.quantidade}`),
     efeitosBotao: r.efeitosBotao.map((e) => `${e.efeito}:${e.gatilho}:${e.botoes.join("+")}`),
     acumulo: r.acumulo ? `${r.acumulo.efeito}/${r.acumulo.em.join("+")}/${r.acumulo.alturaMax}/${r.acumulo.pousar}/${r.acumulo.cairAo.join("+")}` : null,
+    elenco: r.enfeites.elenco ? [r.enfeites.elenco.imagem ?? "-", r.enfeites.elenco.tamanho, r.enfeites.elenco.deslocamentoX, r.enfeites.elenco.deslocamentoY,
+      r.enfeites.elenco.girar, r.enfeites.elenco.borda.largura, r.enfeites.elenco.borda.cor].join("/") : null,
     foco: `${f.escala}/${f.borda.largura}/${f.animacao}`,
     transicao: r.animacoes.transicaoTela,
     controleRemoto: `${cr.estilo}/${cr.direcional}/${cr.tamanhoBotoes}/${cr.vibrar}`,

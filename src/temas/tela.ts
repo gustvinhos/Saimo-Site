@@ -245,7 +245,8 @@ function aparencia(saida: string[]): void {
   vidro('botoes', BOTOES);
   vidro('menu', '.tv-menu-global,.navegacao-mobile,.barra-topo');
   vidro('janelas', '[role="dialog"],.modal,.modal-content');
-  vidro('controlesPlayer', '.tv-osd,.player-controls');
+  // Só as peças: a camada dos controles cobre o vídeo inteiro.
+  vidro('controlesPlayer', '.tv-osd-progress-line,.controls-bottom,.video-glass-controlbar');
 
   const foco = t.foco || {};
   const SELETOR = '.nav-focusable.focused,.nav-focusable:focus,[data-nav].focused,button:focus-visible';

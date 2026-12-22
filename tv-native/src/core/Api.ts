@@ -17,6 +17,7 @@ import { Addons, TvAddonStreamOption } from './Addons';
 import { resolveImdbToTmdb } from '../../../src/utils/addonClient';
 import { normalise } from '../../../src/utils/nomes';
 import { fetchDasListas } from './cofre';
+import { emFatias, semAcento, semAno } from './fatias';
 
 // Todo `fetch` deste arquivo passa pelo cofre: os endereços de listas podem ser cifrados.
 const fetch = (url: string, init?: RequestInit) =>
@@ -157,7 +158,9 @@ export class Api {
   private static basesCache: string[] = [];
   /** Endereço -> qualidade anunciada na lista de origem ("4k"…), de `marcas.txt` (igual ao Mac). */
   private static marcasCache: Map<string, string> | null = null;
-  private static fichasMap: Map<string, { tmdbId?: number; poster?: string; genres: string[] }> = new Map();
+  private static fichasMap: Map<string, VODItem> = new Map();
+  /** O mesmo, em minúsculas e sem o ano do fim. */
+  private static fichasSemAno: Map<string, VODItem> = new Map();
 
   /** A capa de um título já conhecido (fichas e catálogo em memória), ou '' se ainda não há. */
   static capaDe(titulo: string): string {
@@ -165,7 +168,7 @@ export class Api {
     if (f) return f;
     const norm = (t: string) => t.toLowerCase().replace(/\s*\(\d{4}\)\s*$/, '').trim();
     const alvo = norm(titulo);
-    const achado = this.vodCache.find((v) => v.title === titulo || norm(v.title) === alvo);
+    const achado = this.fichasSemAno.get(alvo);
     if (achado?.poster) return achado.poster;
     // Os destaques (fileiras da Início) já trazem capa e carregam antes do catálogo inteiro.
     for (const fila of this.destaquesCache) {
@@ -732,10 +735,17 @@ export class Api {
   }
 
   static detalheDe(item: VODItem): Detalhe | undefined {
-    const m = this.detalhesMap;
+    return this.achar(this.detalhesMap, item);
+  }
+
+  /** Procura o título num mapa "f|título" / "s|título"; sem achar, tenta sem o ano do fim. */
+  private static achar<T>(m: Map<string, T> | null, item: VODItem): T | undefined {
     if (!m) return undefined;
     const k = item.isSeries ? 's|' : 'f|';
-    return m.get(k + item.title) || m.get(k + item.title.replace(/\s*\(\d{4}\)\s*$/, ''));
+    const achado = m.get(k + item.title);
+    if (achado) return achado;
+    const curto = semAno(item.title);
+    return curto === item.title ? undefined : m.get(k + curto);
   }
 
   static fetchDetalhes(): Promise<Map<string, Detalhe>> {
@@ -743,12 +753,12 @@ export class Api {
     if (this.detalhesPedido) return this.detalhesPedido;
     this.detalhesPedido = fetch(`${this.getBaseUrl('filmes')}detalhes.txt`, { cache: 'default' })
       .then((r) => (r.ok ? r.text() : ''))
-      .then((texto) => {
+      .then(async (texto) => {
         const mapa = new Map<string, Detalhe>();
-        for (const linha of texto.split('\n')) {
-          if (!linha || linha[0] === '#') continue;
+        await emFatias<string>(texto.split('\n'), (linha) => {
+          if (!linha || linha[0] === '#') return;
           const c = linha.split('\t');
-          if (c.length < 6) continue;
+          if (c.length < 6) return;
           const idade = c[4] === 'L' ? 0 : c[4] ? parseInt(c[4], 10) : -1;
           mapa.set(`${c[0]}|${c[1]}`, {
             ano: parseInt(c[2], 10) || 0,
@@ -757,7 +767,7 @@ export class Api {
             popularidade: parseInt(c[5], 10) || 0,
             pais: (c[6] || '').trim(),
           });
-        }
+        });
         this.detalhesMap = mapa;
         return mapa;
       })
@@ -814,15 +824,15 @@ export class Api {
     if (!this.enderecoSaimo('filmes')) return Promise.resolve(new Map());
     this.categoriasPedido = fetch(`${this.getBaseUrl('filmes')}categorias.txt`, { cache: 'default' })
       .then((r) => (r.ok ? r.text() : ''))
-      .then((texto) => {
+      .then(async (texto) => {
         const mapa = new Map<string, string[]>();
-        for (const linha of texto.split('\n')) {
-          if (!linha || linha[0] === '#') continue;
+        await emFatias<string>(texto.split('\n'), (linha) => {
+          if (!linha || linha[0] === '#') return;
           const c = linha.split('\t');
-          if (c.length < 3) continue;
+          if (c.length < 3) return;
           const lista = c[2].split(',').map((x) => x.trim()).filter(Boolean);
           if (lista.length) mapa.set(`${c[0]}|${c[1]}`, lista);
-        }
+        });
         if (mapa.size) this.categoriasMap = mapa;
         return mapa;
       })
@@ -844,17 +854,17 @@ export class Api {
     if (!this.enderecoSaimo('filmes')) return Promise.resolve([]);
     this.colecoesPedido = fetch(`${this.getBaseUrl('filmes')}colecoes.txt`, { cache: 'default' })
       .then((r) => (r.ok ? r.text() : ''))
-      .then((texto) => {
+      .then(async (texto) => {
         const mapa = new Map<string, string[]>();
         const lista: { id: string; grupo: string; rotulo: string }[] = [];
-        for (const linha of texto.split('\n')) {
-          if (!linha || linha[0] === '#') continue;
+        await emFatias<string>(texto.split('\n'), (linha) => {
+          if (!linha || linha[0] === '#') return;
           const c = linha.split('\t');
-          if (c[0] === 'filtro' && c.length >= 4) { lista.push({ id: c[1], grupo: c[2], rotulo: c[3].trim() }); continue; }
-          if (c.length < 3 || (c[0] !== 'f' && c[0] !== 's')) continue;
+          if (c[0] === 'filtro' && c.length >= 4) { lista.push({ id: c[1], grupo: c[2], rotulo: c[3].trim() }); return; }
+          if (c.length < 3 || (c[0] !== 'f' && c[0] !== 's')) return;
           const ids = c[2].split(',').map((x) => x.trim()).filter(Boolean);
           if (ids.length) mapa.set(`${c[0]}|${c[1]}`, ids);
-        }
+        });
         if (mapa.size) { this.colecoesMapa = mapa; this.colecoesLista = lista; }
         return lista;
       })
@@ -863,32 +873,44 @@ export class Api {
     return this.colecoesPedido;
   }
 
+  /** As coleções de um título. */
+  static colecoesDe(item: VODItem): string[] {
+    return this.achar(this.colecoesMapa, item) || [];
+  }
+
   static temColecao(item: VODItem, colecao: string): boolean {
-    const m = this.colecoesMapa;
-    if (!m) return false;
-    const k = item.isSeries ? 's|' : 'f|';
-    const lista = m.get(k + item.title) || m.get(k + item.title.replace(/\s*\(\d{4}\)\s*$/, ''));
-    return !!lista && lista.includes(colecao);
+    return this.colecoesDe(item).includes(colecao);
   }
 
   static temCategoria(item: VODItem, categoria: string): boolean {
-    const m = this.categoriasMap;
-    if (!m) return false;
-    const k = item.isSeries ? 's|' : 'f|';
-    const lista = m.get(k + item.title) || m.get(k + item.title.replace(/\s*\(\d{4}\)\s*$/, ''));
+    const lista = this.achar(this.categoriasMap, item);
     return !!lista && lista.includes(categoria);
   }
 
   // ===== FICHAS DO ACERVO COMPLETO =====
+  /** Muda quando o acervo em memória muda: quem guarda conta feita sobre ele sabe quando refazer. */
+  static versaoDoAcervo = 0;
+  private static fichasPedido: Promise<VODItem[]> | null = null;
+  private static fichasTexto = '';
+  private static fichasBase = '';
+  private static doKids: { fonte: VODItem[]; idade: number; detalhes: unknown; itens: VODItem[] } | null = null;
+
   static async fetchFichas(): Promise<VODItem[]> {
     const itens = await this.fetchFichasBruto();
     if (!ehKids()) return itens;
     await this.fetchDetalhes();
-    return itens.filter((i) => this.liberadoNoKids(i));
+    const idade = idadeMaximaKids();
+    const g = this.doKids;
+    if (g && g.fonte === itens && g.idade === idade && g.detalhes === this.detalhesMap) return g.itens;
+    const liberados: VODItem[] = [];
+    await emFatias(itens, (i) => { if (this.liberadoNoKids(i)) liberados.push(i); });
+    this.doKids = { fonte: itens, idade, detalhes: this.detalhesMap, itens: liberados };
+    return liberados;
   }
 
   private static async fetchFichasBruto(): Promise<VODItem[]> {
-    if (!this.enderecoSaimo('filmes')) {
+    const base = this.enderecoSaimo('filmes');
+    if (!base) {
       if (Addons.hasEnabled()) {
         if (this.destaquesCache.length === 0) {
           await this.fetchDestaques(true);
@@ -897,56 +919,111 @@ export class Api {
       }
       return [];
     }
-    const vodFresh = this.vodFetchedAt > 0 && Date.now() - this.vodFetchedAt < 5 * 60 * 1000;
-    if (vodFresh && this.vodCache.length > 0) return this.vodCache;
-    try {
-      const url = `${this.getBaseUrl('filmes')}fichas.txt?t=${Math.floor(Date.now() / 300000)}`;
-      const res = await fetch(url, { cache: 'no-store' });
-      if (!res.ok) return this.vodCache;
-      const text = await res.text();
-      const items: VODItem[] = [];
-      const lines = text.split('\n');
-      const nextFichas = new Map<string, { tmdbId?: number; poster?: string; genres: string[] }>();
-
-      for (const line of lines) {
-        if (!line || line[0] === '#' || line.startsWith('capa:')) continue;
-        const p = line.split('\t');
-        if (p.length < 5) continue;
-        const isSeries = p[0] === 's';
-        const title = p[1].trim();
-        const tmdbId = parseInt(p[2]) || undefined;
-        let poster = p[3].trim();
-        if (poster && !poster.startsWith('http')) {
-          poster = `https://image.tmdb.org/t/p/w500${poster}`;
-        }
-        const genres = p[4].split(',').map((g) => g.trim());
-
-        // Extrai a letra do título
-        const primeiraLetra = title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').charAt(0).toUpperCase();
-        const letra = /[A-Z]/.test(primeiraLetra) ? primeiraLetra : '#';
-
-        const item: VODItem = {
-          id: `${isSeries ? 's' : 'f'}_${title}`,
-          title,
-          letra,
-          isSeries,
-          tmdbId,
-          poster,
-          genres,
-        };
-
-        items.push(item);
-        nextFichas.set(title, { tmdbId, poster, genres });
-      }
-      if (items.length > 0) {
-        this.vodCache = items;
-        this.fichasMap = nextFichas;
-        this.vodFetchedAt = Date.now();
-      }
-      return this.vodCache;
-    } catch {
+    if (this.vodCache.length > 0 && this.fichasBase === base) {
+      // Já há acervo: responde na hora e, de meia em meia hora, confere ao fundo se mudou.
+      if (Date.now() - this.vodFetchedAt > 30 * 60 * 1000) void this.baixarFichas(base);
       return this.vodCache;
     }
+    return this.baixarFichas(base);
+  }
+
+  /** Um pedido por vez: Início, On Demand e ficha pediam o mesmo arquivo juntos e a TV lia três vezes. */
+  private static baixarFichas(base: string): Promise<VODItem[]> {
+    if (this.fichasPedido) return this.fichasPedido;
+    this.fichasPedido = this.lerFichas(base)
+      .catch(() => this.vodCache)
+      .then((itens) => { this.fichasPedido = null; return itens; });
+    return this.fichasPedido;
+  }
+
+  private static async lerFichas(base: string): Promise<VODItem[]> {
+    const res = await fetch(`${base}fichas.txt?t=${Math.floor(Date.now() / 300000)}`, { cache: 'no-store' });
+    if (!res.ok) return this.vodCache;
+    const text: string = await res.text();
+    if (text === this.fichasTexto && this.fichasBase === base && this.vodCache.length > 0) {
+      this.vodFetchedAt = Date.now();
+      return this.vodCache;
+    }
+    const items: VODItem[] = [];
+    const nextFichas = new Map<string, VODItem>();
+    const nextSemAno = new Map<string, VODItem>();
+    // São poucas combinações de gêneros para milhares de títulos: uma lista só por combinação.
+    const generosDe = new Map<string, string[]>();
+    await emFatias<string>(text.split('\n'), (line) => {
+      if (!line || line[0] === '#' || line.startsWith('capa:')) return;
+      const p = line.split('\t');
+      if (p.length < 5) return;
+      const isSeries = p[0] === 's';
+      const title = p[1].trim();
+      let poster = p[3].trim();
+      if (poster && !poster.startsWith('http')) {
+        poster = `https://image.tmdb.org/t/p/w500${poster}`;
+      }
+      let genres = generosDe.get(p[4]);
+      if (!genres) {
+        genres = p[4].split(',').map((g) => g.trim());
+        generosDe.set(p[4], genres);
+      }
+
+      // Extrai a letra do título
+      const primeiraLetra = semAcento(title.slice(0, 2)).charAt(0).toUpperCase();
+      const letra = /[A-Z]/.test(primeiraLetra) ? primeiraLetra : '#';
+
+      const item: VODItem = {
+        id: `${isSeries ? 's' : 'f'}_${title}`,
+        title,
+        letra,
+        isSeries,
+        tmdbId: parseInt(p[2]) || undefined,
+        poster,
+        genres,
+      };
+      items.push(item);
+      nextFichas.set(title, item);
+      const curto = semAno(title).toLowerCase();
+      if (!nextSemAno.has(curto)) nextSemAno.set(curto, item);
+    });
+    if (items.length > 0) {
+      this.vodCache = items;
+      this.fichasMap = nextFichas;
+      this.fichasSemAno = nextSemAno;
+      this.fichasTexto = text;
+      this.fichasBase = base;
+      this.vodFetchedAt = Date.now();
+      this.versaoDoAcervo++;
+    }
+    return this.vodCache;
+  }
+
+  /** Chave de comparação de títulos: sem acento, espaço nem pontuação. */
+  static chaveDeTitulo(t: string): string {
+    return semAcento(t).replace(/[^a-z0-9]/g, '');
+  }
+
+  private static indiceFeito: { fonte: unknown; lista: unknown; pronto: Promise<{ porId: Map<string, VODItem>; porTitulo: Map<string, VODItem> }> } | null = null;
+
+  /**
+   * O acervo (e as listas da pessoa) por id do TMDB e por título. Feito uma vez e
+   * guardado: antes a ficha normalizava todos os títulos a cada filme aberto.
+   */
+  static async indiceDoAcervo() {
+    const fonte = await this.fetchFichas();
+    const lista = ListaVod.itens();
+    // Só addons (sem acervo): a base é montada a cada pedido, mas é pequena.
+    if (this.indiceFeito && this.indiceFeito.fonte === fonte && this.indiceFeito.lista === lista) return this.indiceFeito.pronto;
+    const montar = async () => {
+      const porId = new Map<string, VODItem>();
+      const porTitulo = new Map<string, VODItem>();
+      await emFatias(this.getSearchPool(), (v) => {
+        const tipo = v.isSeries ? 's' : 'f';
+        if (v.tmdbId && !porId.has(tipo + v.tmdbId)) porId.set(tipo + v.tmdbId, v);
+        const k = tipo + this.chaveDeTitulo(v.title);
+        if (!porTitulo.has(k)) porTitulo.set(k, v);
+      });
+      return { porId, porTitulo };
+    };
+    this.indiceFeito = { fonte, lista, pronto: montar() };
+    return this.indiceFeito.pronto;
   }
 
   static getDestaquesFlat(): VODItem[] {
@@ -963,6 +1040,8 @@ export class Api {
   }
 
   static getSearchPool(): VODItem[] {
+    // Sem perfil Kids e sem lista própria, é o acervo como está (a busca reconhece que não mudou).
+    if (!ehKids() && this.vodCache.length > 0 && !ListaVod.temAlgo()) return this.vodCache;
     const daLista = ListaVod.itens().filter((i) => this.liberadoNoKids(i));
     if (this.vodCache.length > 0) return this.vodCache.filter((i) => this.liberadoNoKids(i)).concat(daLista);
     return this.getDestaquesFlat().concat(daLista);

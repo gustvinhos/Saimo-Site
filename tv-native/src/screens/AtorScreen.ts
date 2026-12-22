@@ -12,8 +12,6 @@ function esc(t: string): string {
   return t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 }
 
-const semAcento = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
-
 export class AtorScreen {
   private element: HTMLElement;
   private conteudo: HTMLElement;
@@ -76,18 +74,12 @@ export class AtorScreen {
       this.cabeca.querySelector('.tv-ator-bio')!.textContent = perfil.biografia;
     }
 
-    const acervo = await Api.fetchFichas().catch(() => [] as VODItem[]);
+    const { porId, porTitulo } = await Api.indiceDoAcervo();
     if (minha !== this.atual) return;
-    const porId = new Map<string, VODItem>();
-    const porTitulo = new Map<string, VODItem>();
-    for (const v of acervo) {
-      if (v.tmdbId) porId.set(`${v.isSeries ? 's' : 'f'}${v.tmdbId}`, v);
-      porTitulo.set(`${v.isSeries ? 's' : 'f'}${semAcento(v.title)}`, v);
-    }
     const achados: { v: VODItem; papel: string }[] = [];
     const vistos = new Set<string>();
     for (const c of perfil?.creditos || []) {
-      const v = porId.get(`${c.serie ? 's' : 'f'}${c.tmdbId}`) || porTitulo.get(`${c.serie ? 's' : 'f'}${semAcento(c.titulo)}`);
+      const v = porId.get(`${c.serie ? 's' : 'f'}${c.tmdbId}`) || porTitulo.get(`${c.serie ? 's' : 'f'}${Api.chaveDeTitulo(c.titulo)}`);
       if (!v || vistos.has(v.id)) continue;
       vistos.add(v.id);
       achados.push({ v, papel: c.papel });

@@ -4,6 +4,8 @@
  * DecompressionStream. O mesmo arquivo vale para Samsung, LG e Fire TV.
  */
 
+import type { Json } from './json';
+
 const K = new Uint32Array([
   0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
   0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
@@ -415,7 +417,7 @@ export interface RespostaDeLista {
   ok: boolean;
   status: number;
   text(): Promise<string>;
-  json(): Promise<any>;
+  json(): Promise<Json>;
 }
 
 /**
@@ -423,7 +425,14 @@ export interface RespostaDeLista {
  * `base + arquivo` vira o arquivo opaco em `base + c/`, aberto aqui. Devolve
  * `null` quando o pedido não é desses e deve seguir como sempre.
  */
-export function criarCofre(chaveDeste: () => { id: string; chave: Uint8Array } | null) {
+export function criarCofre(
+  chaveDeste: () => { id: string; chave: Uint8Array } | null,
+  /** Quem abre o arquivo e devolve o texto (`null` se não confere). As TVs passam um Worker. */
+  abrirTexto: (chaves: ChavesDasListas, caminho: string, bytes: Uint8Array) => Promise<string | null> | string | null = (chaves, caminho, bytes) => {
+    const claro = abrirArquivo(chaves, caminho, bytes);
+    return claro && deUtf8(claro);
+  },
+) {
   const lembradas: { [base: string]: ChavesDasListas | null } = {};
 
   async function chavesDe(base: string): Promise<ChavesDasListas | null> {
@@ -460,9 +469,9 @@ export function criarCofre(chaveDeste: () => { id: string; chave: Uint8Array } |
     const ok = r.codigo >= 200 && r.codigo < 300;
     let texto = '';
     if (ok) {
-      const claro = abrirArquivo(chaves, caminho, r.bytes);
-      if (!claro) throw new Error('Lista alterada ou incompleta');
-      texto = deUtf8(claro);
+      const aberto = await abrirTexto(chaves, caminho, r.bytes);
+      if (aberto === null) throw new Error('Lista alterada ou incompleta');
+      texto = aberto;
     }
     return {
       ok,

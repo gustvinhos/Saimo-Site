@@ -521,21 +521,14 @@ export class FichaScreen {
    */
   private async renderSimilarTitles(item: VODItem) {
     const LIMITE = 16;
-    const semAcento = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
-    const [sugestoes] = await Promise.all([
+    const semAcento = Api.chaveDeTitulo;
+    const [sugestoes, { porId, porTitulo }] = await Promise.all([
       Api.fetchTMDBRecomendados(item),
-      Api.fetchFichas().catch(() => [] as VODItem[]),
+      Api.indiceDoAcervo(),
     ]);
     if (this.currentItem !== item) return;
 
     const acervo = Api.getSearchPool();
-    const porId = new Map<string, VODItem>();
-    const porTitulo = new Map<string, VODItem>();
-    for (const v of acervo) {
-      const tipo = v.isSeries ? 's' : 'f';
-      if (v.tmdbId && !porId.has(tipo + v.tmdbId)) porId.set(tipo + v.tmdbId, v);
-      if (!porTitulo.has(tipo + semAcento(v.title))) porTitulo.set(tipo + semAcento(v.title), v);
-    }
 
     // Fora do acervo só entra com addon de vídeo, e nunca no perfil Kids
     // (não há classificação etária para conferir).

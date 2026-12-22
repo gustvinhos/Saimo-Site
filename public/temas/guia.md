@@ -108,6 +108,8 @@ apps, mas só foram vistos em tela no TV Box e no site. Nada é desenhado por ci
 | Destaque do item selecionado na TV | `foco` | 13.1 |
 | Transição entre telas | `animacoes` | 13.2 |
 | Barra de progresso dos filmes e do ao vivo | `barras` | 13.3 |
+| Gorro, coroa ou aro nas fotos do elenco | `enfeites` | 12.7 |
+| Botões dos players (cor, forma, tamanho, ícones, foco) | `barras` › `botoes` e `icones` › `player.*` | 13.4 |
 | Sons | `sons` | 14 |
 | Mudar só uma tela | `telas` | 15 |
 | Ser diferente na TV e no celular | `aparelhos` | 16 |
@@ -160,7 +162,9 @@ mexer naquilo.
 | 9 | Efeito de fundo | Nenhum, ou: neve, chuva, meteoros, estrelas, bolhas, folhas, confete, vagalumes, corações, fogos de artifício, brasas, poeira, aurora, ou partícula própria (pedir imagem). Quantidade e velocidade | 11 |
 | 10 | Efeito de botão | Ao clicar/apertar OK: fogo, neve caindo, confete, faíscas, corações, onda, brilho… Em quais botões | 12 |
 | 10b | Acúmulo | Quer neve (ou areia, folhas…) se juntando em cima das capas, botões e menu, que cai ao clicar? Quanto e quão rápido | 12.6 |
+| 10c | Elenco | Quer um enfeite nas fotos do elenco (gorro, coroa, laço) ou um aro colorido? | 12.7 |
 | 11 | Foco (TV) | Como o item escolhido aparece no controle remoto: aumenta, brilha, borda colorida, pulsa | 13 |
+| 11b | Player | Como ficam a barra de progresso, o cartão do canal ao vivo e os **botões do player** (cor, forma, tamanho, só ícone ou com nome, tocar/pausar em destaque)? | 13.3 e 13.4 |
 | 12 | Ícones | Quer trocar ícones? Todos ou só alguns? Usar ícones Material (pelo nome) ou imagens próprias (pedir PNG) | 7 |
 | 13 | Textos | Quer trocar algum texto? Mostre o catálogo (seção 22) agrupado por tela e pergunte quais | 6 |
 | 14 | Sons | Som ao mover o foco e ao clicar? (pedir arquivos curtos) | 14 |
@@ -424,6 +428,8 @@ Legenda: **✅** completo · **🟡** parcial (com a alternativa indicada) · **
 | Colunas (`colunas`) e grade em lista | ✅ | 🟡²² | ✅ | ❌²³ | ✅ | ✅ | ✅ | ✅ | ❌²³ | ❌²³ | ❌²³ | ✅ |
 | Canais do Ao vivo em cartões | ❌²⁴ | ✅ | ❌²⁴ | ❌²⁴ | ✅ | ❌²⁴ | ❌²⁴ | ❌²⁴ | ❌²⁴ | ❌²⁴ | ❌²⁴ | ✅ |
 | Barras de progresso (`barras`) | ✅ | ✅ | ✅ | 🟡²⁵ | ✅ | ✅ | ✅ | ✅ | 🟡²⁵ | ✅ | ✅ | ✅ |
+| Botões dos players (`barras` › `botoes`) | ✅ | ✅ | ✅ | 🟡²⁶ | ✅ | ✅ | ✅ | ✅ | 🟡²⁶ | ✅ | ✅ | ✅ |
+| Enfeite nas fotos do elenco (`enfeites`) | ✅ | ✅ | ✅ | ❌²⁷ | ✅ | ✅ | ✅ | ✅ | 🟡²⁷ | ✅ | ✅ | ✅ |
 | Cantos, sombras, bordas | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡⁵ | ✅ | ✅ | ✅ |
 | Vidro líquido (desfoque real) | 🟡⁶ | 🟡⁶ | 🟡⁶ | 🟡⁷ | ✅⁸ | ✅⁸ | 🟡⁷ | 🟡⁷ | 🟡⁷ | 🟡⁹ | 🟡⁹ | ✅ |
 | Efeito de fundo (partículas) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡¹⁰ | 🟡¹¹ | 🟡¹¹ | ✅ |
@@ -491,9 +497,12 @@ Legenda: **✅** completo · **🟡** parcial (com a alternativa indicada) · **
     `modo: "lista"` não mudam nada. Proporção, largura, espaços e caixa valem.
 24. Nesses apps a lista do Ao vivo fica ao lado do vídeo e continua em linhas. Os **cartões de
     canal** do Início e dos Favoritos seguem as medidas de `aoVivo`.
-25. **Vega:** só no player de filmes e séries (o Ao vivo não tem barra). **Roku:** cor, altura,
-    borda, marcador (`circulo`, `quadrado`, `estrela`, `coracao`, `imagem`), tempo e a primeira
-    figura parada; sem brilho, animação nem efeito na ponta.
+25. **Vega:** a barra aparece no player de filmes e séries; no Ao vivo valem o `painel` atrás do
+    cartão do canal e o `selo`. **Roku:** cor, altura, borda, marcador (`circulo`, `quadrado`,
+    `estrela`, `coracao`, `imagem`), tempo, `painel` (a imagem fica com cantos retos), `selo` e a
+    primeira figura parada; sem brilho, animação nem efeito na ponta.
+26. **Roku e Vega:** não há fileira de botões no player; muda só o ícone de tocar/pausar (13.4).
+27. **Vega:** a tela de detalhes não mostra o elenco. **Roku:** o enfeite não gira.
 
 > **Para a IA:** sempre que o usuário escolher algo com 🟡 ou ❌, diga em uma frase o que
 > aparece no lugar. Exemplo: *"No Roku os botões não aceitam efeitos; lá o botão só pisca
@@ -636,7 +645,8 @@ Depois da identidade, o `tema.json` tem estes blocos (todos opcionais):
 | `acumulo` | Neve acumulada em cima dos itens | 12.6 |
 | `foco` | Aparência do item focado (TV) | 13.1 |
 | `animacoes` | Transições e velocidade | 13.2 |
-| `barras` | Barras de progresso do player, do ao vivo e dos cartões | 13.3 |
+| `enfeites` | Enfeite e aro nas fotos do elenco | 12.7 |
+| `barras` | Barras de progresso do player, do ao vivo e dos cartões, e os botões do player | 13.3 e 13.4 |
 | `sons` | Sons de interface | 14 |
 | `telas` | Exceções por tela | 15 |
 | `controleRemoto` | Controle do Saimo Connect no celular | 15.1 |
@@ -1425,6 +1435,49 @@ Regras fixas:
 - **Roku:** a neve fica parada em cima das capas e canais (🟡, sem cair ao clicar). **Samsung/LG antes de 2020, Windows, Linux, Vega:** a
   pilha cresce, mas sem flocos pousando (`pousar` vira 0).
 
+### 12.7 Enfeites nas fotos do elenco (`enfeites`)
+
+Na tela de detalhes, o elenco aparece em fotos redondas. O tema pode prender um enfeite na moldura
+delas (gorro de Natal, coroa, orelhas, laço…) e pintar o aro:
+
+```json
+"enfeites": {
+  "elenco": {
+    "imagem": "imagens/gorro.png",
+    "tamanho": 0.96, "deslocamentoX": 0, "deslocamentoY": 0.12, "girar": 0,
+    "borda": { "largura": 2, "cor": "#FBBF24" }
+  }
+}
+```
+
+| Campo | Valores |
+|---|---|
+| `imagem` | PNG transparente em `imagens/`, quadrado, 160 × 160 ou 192 × 192. O mesmo enfeite vai em todas as fotos |
+| `tamanho` | lado do enfeite em relação à foto, 0.2 a 1.5 (0.75 = três quartos da foto) |
+| `deslocamentoX`, `deslocamentoY` | −1 a 1, também em relação à foto. Com 0 e 0 o centro do enfeite fica no **meio da borda de cima** |
+| `girar` | graus, −180 a 180 🟡 Roku: não gira (desenhe o PNG já inclinado) |
+| `borda` | aro da foto: `largura` 0–6 e `cor` |
+
+O enfeite é desenhado por cima da moldura; a foto em si não muda.
+
+**Como desenhar para encaixar no círculo.** A foto é um círculo. Um gorro de aba reta fica torto ou
+"voando": a aba precisa ser um **arco do próprio círculo**. Receita que dá certo em todos os apps:
+
+1. Pense na foto com 100 de lado: o círculo tem centro em (50, 50) e raio 50.
+2. Desenhe a aba como uma faixa curva entre os raios 42 e 54 desse círculo, de um lado ao outro da
+   parte de cima (50 graus para cada lado do meio). O resto do gorro, da coroa ou das orelhas sai dela para cima.
+3. Recorte um quadrado de 96 em volta do desenho, com o meio dele 12 abaixo da borda de cima da
+   foto, e exporte esse quadrado como PNG transparente de 192 × 192 ou 240 × 240.
+4. Use `tamanho: 0.96`, `deslocamentoX: 0`, `deslocamentoY: 0.12` e `girar: 0`: é o mesmo quadrado,
+   no mesmo lugar.
+
+Deixe olhos e boca livres: o desenho deve ocupar só o terço de cima da foto. O
+`imagens/gorro.png` do tema oficial Natal Saimo foi feito assim.
+
+**Por aparelho.** Samsung e LG mostram o elenco em cartões; com `enfeites.elenco` a foto vira
+círculo. No Roku a foto encolhe um pouco para o enfeite caber na linha. O app do Fire TV Vega não
+tem a fileira do elenco: lá nada muda.
+
 ## 13. Foco, transições e animações
 
 ### 13.1 Foco (`foco`) — TV e controle remoto
@@ -1546,6 +1599,86 @@ Regras fixas: o tempo precisa continuar legível (contraste mínimo 3:1 com o pa
 player, conferido pelo validador); a barra nunca sai da tela (as margens são cortadas); nenhum campo
 muda o que a barra *faz* (arrastar, pular, voltar 10 s): só a aparência. Em telas de TV a barra
 continua alcançável pelo controle remoto.
+
+**Ao vivo, o `painel` é o cartão do canal** (logo, nome, programa e barra): cor, imagem e cantos valem
+para ele inteiro. `tempo.cor` pinta os horários e `selo` coloca o "AO VIVO" ao lado do nome.
+**Imagem no painel:** faça 1600 × 300, sem nada importante nas beiradas. Cada aparelho corta em cima e
+embaixo conforme a altura dele, e os textos ficam por cima: use desenho escuro e discreto.
+
+### 13.4 Botões dos players (`barras` › `botoes`)
+
+Os botões do player (tocar/pausar, voltar e avançar 10 s, episódios, fontes, áudio, legendas, tela
+cheia…) também são do tema. O bloco `botoes` fica dentro de `barras`: em `padrao` vale para os dois
+players, em `aoVivo` ou `filmes` só para aquele.
+
+```json
+"barras": {
+  "padrao": {
+    "botoes": {
+      "cor": { "gradiente": ["#7F1420E6", "#3B0A12E6"], "angulo": 90 },
+      "icone": "#FFF7E6",
+      "cantos": "redondo", "tamanho": 1.1, "espaco": 12,
+      "borda": { "largura": 1, "cor": "#FBBF2499" },
+      "brilho": { "cor": "#FBBF24", "raio": 10, "intensidade": 0.4 },
+      "rotulo": "padrao", "alinhar": "centro",
+      "foco": { "cor": "#FBBF24", "icone": "#3A1A00", "borda": { "largura": 2, "cor": "#FFFFFF" } },
+      "principal": { "cor": "#FBBF24", "icone": "#3A1A00", "tamanho": 1.4 }
+    }
+  },
+  "aoVivo": { "botoes": { "tamanho": 1 } }
+},
+"icones": {
+  "player.play":  { "arquivo": "icones/tocar.png", "colorido": true },
+  "player.pausa": { "arquivo": "icones/pausar.png", "colorido": true },
+  "player.legendas": "icones/legendas.png"
+}
+```
+
+| Campo | Valores |
+|---|---|
+| `cor` | cor ou gradiente do corpo do botão. `"#00000000"` = sem fundo, só o ícone |
+| `imagem` | arquivo em `imagens/` pintado no corpo (cobre o botão, cortando as sobras). Quadrada, 256 × 256 |
+| `icone` | cor do ícone e do nome do botão |
+| `cantos` | `"redondo"` (círculo ou pílula), `"reto"` ou um número 0–40 |
+| `tamanho` | 0.7 a 1.6 (1 = o de sempre) |
+| `espaco` | distância entre os botões, 0–40 |
+| `borda` | `largura` 0–4 e `cor` |
+| `brilho` | halo em volta: `cor`, `raio` 0–30, `intensidade` 0–1 🟡 Roku: sem halo |
+| `rotulo` | `padrao` (como cada app já faz: uns mostram ícone e nome, outros só o ícone) ou `nunca` (só o ícone em todos) |
+| `alinhar` | `padrao`, `inicio`, `centro` ou `fim`, onde os botões têm uma linha só deles |
+| `foco` | o botão escolhido no controle remoto ou com o mouse em cima: `cor`, `icone`, `borda` |
+| `principal` | só o tocar/pausar: `cor`, `imagem`, `icone`, `tamanho` (0.7–2) e `borda`. O que faltar vem de `botoes` |
+
+O que não for escrito fica como o app já era. Sem o bloco `botoes`, nada muda.
+
+**Trocar o desenho dos ícones** é no bloco `icones` (seção 7), com as chaves `player.*` da
+[seção 23.2](#232-player-e-ações): `player.play`, `player.pausa`, `player.avancar`, `player.voltar`,
+`player.proximo`, `player.legendas`, `player.fontes`, `player.episodios`, `player.telaCheia`… Também valem ali
+`acao.favoritar`, `acao.favoritado`, `acao.enviarTv`, `acao.voltar` e `menu.guia`. Nos players use
+**arquivo PNG 96 × 96** (`icones/…`): branco para o app pintar com `icone`, ou `"colorido": true`
+para manter as cores do desenho. Cada aparelho mostra só os botões que ele tem.
+
+**Botões sem fundo**, só ícones dourados que viram uma bolinha branca no foco:
+
+```json
+"botoes": { "cor": "#00000000", "icone": "#FFD36B", "rotulo": "nunca", "foco": { "cor": "#FFFFFF", "icone": "#1A1A1A" } }
+```
+
+**Botões quadrados neon**, com contorno e halo:
+
+```json
+"botoes": { "cor": "#0A0A1ACC", "icone": "#22D3EE", "cantos": 8, "borda": { "largura": 2, "cor": "#22D3EE" },
+  "brilho": { "cor": "#22D3EE", "raio": 14, "intensidade": 0.7 }, "foco": { "cor": "#22D3EE", "icone": "#04121F" } }
+```
+
+Regras fixas: o ícone precisa aparecer sobre a `cor` do botão, também no foco e no principal
+(contraste mínimo 3:1, conferido pelo validador); nenhum botão some nem muda de função, e a ordem é
+a do app.
+
+**Por aparelho.** Roku e Fire TV Vega não têm fileira de botões no player: valem o ícone de
+tocar/pausar (`principal` e `player.play`/`player.pausa`) e, no Roku, o botão de pular a abertura. O
+Roku não faz degradê (usa a primeira cor) nem halo. Nos outros apps vale tudo. Botões sobre o vídeo não usam vidro
+nas TVs: escolha `cor` com transparência (`#7F1420E6`).
 
 ---
 
@@ -2291,6 +2424,16 @@ Chave do ícone → ícone Material padrão (nome em fonts.google.com/icons).
 | `player.volume` | `volume_up` |
 | `player.mudo` | `volume_off` |
 | `player.fontes` | `swap_horiz` |
+| `player.recomecar` | `replay` |
+| `player.episodios` | `video_library` |
+| `player.lista` | `list` |
+| `player.qualidade` | `hd` |
+| `player.proporcao` | `aspect_ratio` |
+| `player.brilho` | `brightness_medium` |
+| `player.travar` | `lock_open` |
+| `player.canalAnterior` | `arrow_upward` |
+| `player.canalProximo` | `arrow_downward` |
+| `player.multiTela` | `splitscreen` |
 | `acao.favoritar` | `favorite_border` |
 | `acao.favoritado` | `favorite` |
 | `acao.compartilhar` | `share` |
@@ -2412,6 +2555,12 @@ de imagens, contraste e partículas por tela são conferidos pelo validador do S
       "telas": { "anyOf": [ { "const": "todas" }, { "type": "array", "items": { "type": "string" } } ] } } },
     "foco": { "$ref": "#/$defs/foco" },
     "animacoes": { "$ref": "#/$defs/animacoes" },
+    "enfeites": { "type": "object", "properties": { "elenco": { "type": "object", "properties": {
+      "imagem": { "$ref": "#/$defs/arquivo" }, "tamanho": { "type": "number", "minimum": 0.2, "maximum": 1.5 },
+      "deslocamentoX": { "type": "number", "minimum": -1, "maximum": 1 }, "deslocamentoY": { "type": "number", "minimum": -1, "maximum": 1 },
+      "girar": { "type": "number", "minimum": -180, "maximum": 180 },
+      "borda": { "type": "object", "properties": { "largura": { "type": "number", "minimum": 0, "maximum": 6 }, "cor": { "$ref": "#/$defs/cor" } } }
+    } } } },
     "barras": { "type": "object", "properties": {
       "padrao": { "$ref": "#/$defs/barra" }, "aoVivo": { "$ref": "#/$defs/barra" }, "filmes": { "$ref": "#/$defs/barra" } } },
     "sons": { "type": "object", "properties": {
@@ -2605,6 +2754,19 @@ de imagens, contraste e partículas por tela são conferidos pelo validador do S
         "deslocamentoY": { "type": "number", "minimum": -60, "maximum": 60 },
         "girar": { "type": "number", "minimum": -360, "maximum": 360 },
         "balancar": { "type": "boolean" } } } },
+      "botoes": { "type": "object", "properties": {
+        "cor": { "$ref": "#/$defs/corOuGradiente" }, "imagem": { "$ref": "#/$defs/arquivo" }, "icone": { "$ref": "#/$defs/cor" },
+        "cantos": { "anyOf": [{ "enum": ["redondo", "reto"] }, { "type": "number", "minimum": 0, "maximum": 40 }] },
+        "tamanho": { "type": "number", "minimum": 0.7, "maximum": 1.6 }, "espaco": { "type": "number", "minimum": 0, "maximum": 40 },
+        "borda": { "type": "object", "properties": { "largura": { "type": "number", "minimum": 0, "maximum": 4 }, "cor": { "$ref": "#/$defs/cor" } } },
+        "brilho": { "type": "object", "properties": { "cor": { "$ref": "#/$defs/cor" }, "raio": { "type": "number", "minimum": 0, "maximum": 30 }, "intensidade": { "type": "number", "minimum": 0, "maximum": 1 } } },
+        "rotulo": { "enum": ["padrao", "nunca"] }, "alinhar": { "enum": ["padrao", "inicio", "centro", "fim"] },
+        "foco": { "type": "object", "properties": { "cor": { "$ref": "#/$defs/corOuGradiente" }, "icone": { "$ref": "#/$defs/cor" },
+          "borda": { "type": "object", "properties": { "largura": { "type": "number", "minimum": 0, "maximum": 4 }, "cor": { "$ref": "#/$defs/cor" } } } } },
+        "principal": { "type": "object", "properties": { "cor": { "$ref": "#/$defs/corOuGradiente" }, "imagem": { "$ref": "#/$defs/arquivo" }, "icone": { "$ref": "#/$defs/cor" },
+          "tamanho": { "type": "number", "minimum": 0.7, "maximum": 2 },
+          "borda": { "type": "object", "properties": { "largura": { "type": "number", "minimum": 0, "maximum": 4 }, "cor": { "$ref": "#/$defs/cor" } } } } }
+      } },
       "selo": { "type": "object", "properties": {
         "forma": { "enum": ["pilula", "ponto", "nenhum"] },
         "cor": { "$ref": "#/$defs/cor" },

@@ -10,6 +10,7 @@ import { Addons } from '../core/Addons';
 import { VirtualKeyboard } from '../components/VirtualKeyboard';
 import { Rail } from '../components/Rail';
 import { SpatialNav } from '../core/SpatialNav';
+import { emFatias, semAcento } from '../core/fatias';
 import { buscarPessoas, creditosDe } from '../../../src/services/tmdbService';
 
 const RECENTES = 'saimo-buscas-recentes';
@@ -18,7 +19,7 @@ const lerRecentes = (): string[] => {
 };
 
 function normBusca(s: string): string {
-  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  return semAcento(s).replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
 function palavrasPerto(a: string, b: string): boolean {
@@ -111,22 +112,34 @@ export class SearchScreen {
     return this.element;
   }
 
-  private montarIndice() {
+  private indiceDe: VODItem[] | null = null;
+  private montando = 0;
+
+  /** Monta o índice em fatias, e só quando o acervo mudou desde a última vez. */
+  private async montarIndice() {
     const pool = Api.getSearchPool();
-    const idx: Indexado[] = new Array(pool.length);
+    if (pool === this.indiceDe) return;
+    this.indiceDe = pool;
+    const vez = ++this.montando;
+    const idx: Indexado[] = [];
     const porTmdb: { [k: string]: VODItem[] } = {};
-    for (let i = 0; i < pool.length; i++) {
-      const v = pool[i];
+    // A mesma lista de gêneros serve a milhares de títulos: normalizada uma vez.
+    const generos = new Map<string[], string[]>();
+    const inteiro = await emFatias(pool, (v) => {
       const t = normBusca(v.title);
-      idx[i] = { v, t, baixo: v.title.toLowerCase(), g: v.genres ? v.genres.map(normBusca) : [], palavras: t.split(' ') };
+      let g = v.genres ? generos.get(v.genres) : [];
+      if (!g) { g = v.genres.map(normBusca); generos.set(v.genres, g); }
+      idx.push({ v, t, baixo: v.title.toLowerCase(), g, palavras: t.split(' ') });
       if (v.tmdbId) {
         const k = (v.isSeries ? 's:' : 'f:') + v.tmdbId;
         (porTmdb[k] || (porTmdb[k] = [])).push(v);
       }
-    }
+    }, () => vez === this.montando);
+    if (!inteiro) return;
     this.indice = idx;
     this.indicePorTmdb = porTmdb;
     this.chaveVod = '';
+    if (this.currentQuery.trim()) this.performSearch();
   }
 
   private montarCanais() {
@@ -146,11 +159,10 @@ export class SearchScreen {
       }
     }
 
-    this.montarIndice();
+    void this.montarIndice();
     Api.fetchFichas().then((v) => {
       State.vodItems = v;
-      this.montarIndice();
-      if (this.currentQuery.trim()) this.performSearch();
+      return this.montarIndice();
     }).catch(() => {});
 
     this.mostrarRecentes();

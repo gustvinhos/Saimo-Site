@@ -198,6 +198,8 @@ function doM3u(itens: CanalLido[]): Guardado {
 export class ListaVod {
   private static porLista = new Map<string, Guardado>();
   private static itensCache: VODItem[] | null = null;
+  /** Os visíveis agora (listas ativas, adulto travado ou não): a mesma lista enquanto nada muda. */
+  private static visiveis: { de: VODItem[]; chave: string; itens: VODItem[] } | null = null;
   private static pedido: Promise<void> | null = null;
   /** Busca de texto da TV (MinhasListas), injetada para não criar ciclo de import. */
   static buscar: (url: string) => Promise<string> = async () => { throw new Error(); };
@@ -291,7 +293,11 @@ export class ListaVod {
     }
     const ativas = new Set(this.listas().filter((l) => l.ativa).map((l) => l.id));
     const livre = State.unlockedExtras;
-    return this.itensCache.filter((v) => ativas.has(v.lista!.id) && (livre || !v.lista!.adulto));
+    const chave = `${livre}|${[...ativas].join('|')}`;
+    if (!this.visiveis || this.visiveis.de !== this.itensCache || this.visiveis.chave !== chave) {
+      this.visiveis = { de: this.itensCache, chave, itens: this.itensCache.filter((v) => ativas.has(v.lista!.id) && (livre || !v.lista!.adulto)) };
+    }
+    return this.visiveis.itens;
   }
 
   /** Categorias na ordem do servidor, só as que têm algum título visível. */

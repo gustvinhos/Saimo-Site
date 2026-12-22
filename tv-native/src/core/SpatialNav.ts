@@ -512,33 +512,45 @@ export class SpatialNav {
     return (k > 0 ? k : 1) * areaNoQuadro(0, 0, 1000, 0)[2] / 1000;
   }
 
+  /** A fileira que está andando fica numa camada própria: rolar não redesenha o resto da tela. */
+  private static fileiraSolta: HTMLElement | null = null;
+
   private static scrollToElement(el: HTMLElement) {
+    // Primeiro mede tudo, depois move: alternar os dois fazia a TV refazer as contas da tela várias vezes por tecla.
     const k = this.escala();
-    // 1. Rolagem horizontal no trilho pai (Instantânea a 60 FPS na GPU da TV)
+    const elRect = el.getBoundingClientRect();
     const rail = el.closest<HTMLElement>('.tv-rail-items, .tv-scroll-h, .tv-category-chips');
+    const screen = el.closest<HTMLElement>('.tv-screen-scroll, .tv-scroll-v, .tv-escolha-lista');
+
+    // 1. Rolagem horizontal no trilho pai
+    let esquerda = 0;
     if (rail) {
       const railRect = rail.getBoundingClientRect();
-      const elRect = el.getBoundingClientRect();
-      const targetScroll =
-        rail.scrollLeft + ((elRect.left - railRect.left) - (railRect.width / 2 - elRect.width / 2)) / k;
-      rail.style.scrollBehavior = this.emRajada ? 'auto' : '';
-      rail.scrollLeft = targetScroll;
+      esquerda = rail.scrollLeft + ((elRect.left - railRect.left) - (railRect.width / 2 - elRect.width / 2)) / k;
     }
 
     // 2. Rolagem vertical na tela principal
-    const screen = el.closest<HTMLElement>('.tv-screen-scroll, .tv-scroll-v, .tv-escolha-lista');
+    let topo = 0;
     if (screen && screen.classList.contains('com-hero')) {
       // Com cabeçalho parado no topo: a fileira do item focado sobe até logo abaixo dele.
       const linha = el.closest<HTMLElement>('.tv-rail, .tv-radio-linha, .tv-eventos-linha') ?? el;
       const hero = screen.parentElement?.querySelector<HTMLElement>('.tv-hero-banner');
       const topoUtil = hero ? hero.getBoundingClientRect().bottom : 116 + 314;
-      screen.scrollTop = Math.max(0, screen.scrollTop + (linha.getBoundingClientRect().top - topoUtil) / k);
+      topo = Math.max(0, screen.scrollTop + (linha.getBoundingClientRect().top - topoUtil) / k);
     } else if (screen) {
       const screenRect = screen.getBoundingClientRect();
-      const elRect = el.getBoundingClientRect();
-      const targetScrollY =
-        screen.scrollTop + ((elRect.top - screenRect.top) - (screenRect.height / 2 - elRect.height / 2)) / k;
-      screen.scrollTop = targetScrollY;
+      topo = screen.scrollTop + ((elRect.top - screenRect.top) - (screenRect.height / 2 - elRect.height / 2)) / k;
     }
+
+    if (rail) {
+      if (this.fileiraSolta !== rail) {
+        if (this.fileiraSolta) this.fileiraSolta.style.willChange = '';
+        this.fileiraSolta = rail;
+        if (rail.classList.contains('tv-rail-items')) rail.style.willChange = 'transform';
+      }
+      rail.style.scrollBehavior = this.emRajada ? 'auto' : '';
+      rail.scrollLeft = esquerda;
+    }
+    if (screen) screen.scrollTop = topo;
   }
 }

@@ -42,6 +42,23 @@ lidos na hora; o [`versao.json`](https://github.com/SaimoTV/saimo-downloads/rele
 `src/temas/barras.ts` (barras de progresso) valem no site e nas TVs Samsung/LG. A cópia do guia em
 `public/temas/guia.md` vem de `SaimoPlayer/docs/temas.md`.
 
+**Botões e elenco pelo tema** (3.11.0): `src/temas/barras.ts` também desenha os botões dos players
+(`barras.X.botoes`) e o enfeite das fotos do elenco (`enfeites.elenco`), no site e nas TVs. O tema
+escolhido volta sozinho ao abrir o app na Samsung e na LG (`iniciarTemaSaimo` no `tv-native/src/main.ts`).
+
+**Desempenho nas TVs Samsung e LG** (3.11.0): o acervo tem quase 40 mil títulos.
+
+- `tv-native/src/core/fatias.ts`: ler, filtrar e indexar o acervo acontece em fatias de 10 ms; nunca
+  percorra o acervo inteiro num laço só na linha da tela.
+- `cofreTrabalhador.ts`: as listas cifradas abrem num Worker (sem Worker, abre como antes).
+- `Api.indiceDoAcervo()`: índice por id do TMDB e por título, feito uma vez para a ficha e o elenco.
+- O On Demand guarda as fileiras montadas (`assinatura()`): voltar à aba não refaz nada, e o Voltar da
+  ficha devolve o foco ao cartão que a abriu.
+- `SpatialNav`: mede tudo antes de rolar; a fileira em movimento fica numa camada própria.
+
+Medido no Chrome com a CPU 20 vezes mais lenta e o acervo real: abrir o On Demand travava 20 a 30 s e
+passou a menos de 1 s; abrir a ficha, de 3 s para 0,2 s; abrir a Busca, de 4 a 6 s para 0,1 s.
+
 - **Ângulo dos gradientes do tema:** menu, cartões e barras usam 0 = esquerda para a direita e 90 = de cima para baixo, igual aos apps.
 
 ## Ao vivo: filtro de lista

@@ -84,6 +84,8 @@ function menuDoSite(d: Disposicao): string[] {
     b.push(...semMenuEmCima());
     // Partes de largura fixa da janela acompanham o espaço que sobrou.
     b.push(`.vod-fundo-destaque{width:100vw}`);
+    // O destaque do Início passa por trás do menu; o texto dele fica onde estava.
+    b.push(`.heroi{margin-${lado}:-${reserva}px!important;padding-${lado}:${reserva}px!important}`);
   } else {
     const h = Math.round(52 * Math.max(1, e));
     const larg = d.flutuante ? 'auto' : `calc(100vw - ${m * 2}px)`;
@@ -179,6 +181,14 @@ function menuDaTv(d: Disposicao): string[] {
     quadro = { s: 1, dx: 0, dy: cima ? faixa - 116 : -80 };
     altura = cima ? 1080 - (faixa - 116) : 1080 - faixa + 80;
   }
+  // A imagem do título em foco (e a da ficha) cobre a tela inteira, por trás do menu: desfaz o encolhimento da tela.
+  const inteiro = (alvo: string, sobe: number) => {
+    const { s: k, dx, dy } = quadro;
+    const r = (extra: string, div: string) => `left:calc(${-dx / k}px${div})!important;top:calc(${-dy / k}px${div} - ${sobe}px)!important;width:calc(${1920 / k}px${div})!important;height:calc(${1080 / k}px${div})!important${extra}`;
+    s.push(`${visivel} ${alvo}{${r('', '')}}`, `html[data-tamanho] ${visivel} ${alvo}{${r('', ' / var(--k)')}}`);
+  };
+  inteiro('.tv-hero-bg', 116); inteiro('.tv-ficha-backdrop', 0); inteiro('.tv-ficha-screen::before', 0);
+  s.push(`${visivel} .tv-screen.tv-ficha-screen{background:none!important;overflow:visible!important}`, `${visivel} .tv-ficha-screen::before{content:"";position:absolute;background:#070709;z-index:0}`);
   if (soIcone) s.push(`${MENU} .tv-menu-tab>span{display:none!important}`);
   if (d.estilo === 'texto') s.push(`${MENU} .tv-menu-tab:not(#menu-tab-ajustes)>.tv-icone{display:none!important}`);
   // Só com o menu na tela: vídeo em tela cheia ocupa os 1920×1080 de sempre.

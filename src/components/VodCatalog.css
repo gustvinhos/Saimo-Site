@@ -1456,6 +1456,13 @@ body:has(.barra-topo.oculta) .vod-letras-barra {
   transform: translateY(-4px);
 }
 
+.vod-ficha-foto {
+  display: block;
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+}
+
 .vod-ficha-elenco img,
 .vod-ficha-sem-foto {
   width: 76px;

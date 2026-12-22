@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildSync } from 'esbuild';
+import { build } from 'esbuild';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -221,7 +221,15 @@ function pressKey(keyCode, key) {
 
 const outDir = mkdtempSync(join(tmpdir(), 'player-focus-'));
 const bundlePath = join(outDir, 'bundle.mjs');
-buildSync({
+await build({
+  // O Worker das listas cifradas só existe no Vite: aqui entra um vazio.
+  plugins: [{
+    name: 'sem-worker',
+    setup(b) {
+      b.onResolve({ filter: /\?worker&inline$/ }, (a) => ({ path: a.path, namespace: 'sem-worker' }));
+      b.onLoad({ filter: /.*/, namespace: 'sem-worker' }, () => ({ contents: 'export default class {}' }));
+    },
+  }],
   stdin: {
     contents: `
       export { SpatialNav } from './tv-native/src/core/SpatialNav.ts';

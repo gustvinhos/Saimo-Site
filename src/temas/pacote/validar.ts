@@ -247,6 +247,17 @@ export function validarArquivos(arquivos: Map<string, Uint8Array>, op: OpcoesVal
       const chave = `barra/${nomeBarra}/${b.tempo.cor}/${JSON.stringify(sobre)}`;
       if (v < 3 && !vistos.has(chave)) { vistos.add(chave); erro("CONTRASTE", `Tempo da barra de progresso (${nomeBarra}) pouco legível (${onde}): contraste ${v.toFixed(1)}:1, mínimo 3:1`, `barras.${nomeBarra}.tempo.cor`); }
     }
+    // Botões do player: o ícone aparece sobre o corpo, no foco e no tocar/pausar.
+    for (const [nomeBarra, b] of Object.entries(r.barras)) {
+      const bt = b.botoes;
+      if (!bt) continue;
+      for (const [parte, icone, corpo] of [["botoes", bt.icone, bt.cor], ["botoes.foco", bt.foco.icone, bt.foco.cor], ["botoes.principal", bt.principal.icone, bt.principal.cor]] as const) {
+        if (!icone || !corpo) continue;
+        const v = piorContraste(icone, corpo, base);
+        const chave = `${nomeBarra}/${parte}/${icone}/${JSON.stringify(corpo)}`;
+        if (v < 3 && !vistos.has(chave)) { vistos.add(chave); erro("CONTRASTE", `Ícone dos botões do player (${nomeBarra}) pouco visível (${onde}): contraste ${v.toFixed(1)}:1, mínimo 3:1`, `barras.${nomeBarra}.${parte}.icone`); }
+      }
+    }
     // Menu com fundo próprio: os nomes das abas precisam aparecer.
     const disp = (r.layout.menu as { disposicao: Disposicao | null }).disposicao;
     if (disp?.fundo && c.texto) {

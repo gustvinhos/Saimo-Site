@@ -172,7 +172,7 @@ export class PlayerOSD {
 
   /** Um botão: o círculo com o ícone e o nome embaixo. */
   private miolo(nomeDoIcone: string, rotulo: string): string {
-    return `<span class="tv-osd-bola">${icone(nomeDoIcone)}</span><span class="tv-osd-rotulo">${rotulo}</span>`;
+    return `<span class="tv-osd-bola" data-icone="${nomeDoIcone}">${icone(nomeDoIcone)}</span><span class="tv-osd-rotulo">${rotulo}</span>`;
   }
 
   private renderButtons() {

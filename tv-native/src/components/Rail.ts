@@ -99,12 +99,22 @@ export class Rail {
     this.completarAte(Rail.NA_HORA);
   }
 
-  /** Acorda as fileiras vizinhas (acima e abaixo) da que recebeu o foco. */
+  /**
+   * Acorda as fileiras vizinhas (acima e abaixo) da que recebeu o foco: a colada
+   * já, a seguinte quando a tela terminar de desenhar esta tecla.
+   */
   private acordarVizinhas() {
+    this.acordarAte(1);
+    clearTimeout(Rail.longe);
+    Rail.longe = setTimeout(() => this.acordarAte(Rail.VIZINHAS), 90);
+  }
+  private static longe: ReturnType<typeof setTimeout> | undefined;
+
+  private acordarAte(quantas: number) {
     for (const lado of ['nextElementSibling', 'previousElementSibling'] as const) {
       let el = this.element[lado] as HTMLElement | null;
       let vistas = 0;
-      while (el && vistas < Rail.VIZINHAS) {
+      while (el && vistas < quantas) {
         const rail = Rail.porElemento.get(el);
         if (rail) { rail.acordar(); vistas++; }
         el = el[lado] as HTMLElement | null;
