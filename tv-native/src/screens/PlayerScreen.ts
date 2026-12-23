@@ -292,7 +292,9 @@ export class PlayerScreen {
       : vod.title;
 
     this.osd.setInfo(title, `Fonte ${State.currentVariantIndex + 1} de ${Math.max(1, this.activeSources.length)}`);
-    SpatialNav.limpar();
+    // A fonte caiu e o player passou sozinho para a seguinte com um painel aberto (fontes,
+    // legendas, engrenagem): a seleção é do painel. Limpar aqui a fazia sumir e voltar ao topo.
+    if (!this.sourceModal.isOpen() && !this.subtitleModal.aberta() && !this.osd.menuAberto()) SpatialNav.limpar();
     this.velocidade = 1;
     this.player.setVelocidade?.(1);
     this.osd.setPlaying(true);
