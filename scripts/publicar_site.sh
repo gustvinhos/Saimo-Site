@@ -7,7 +7,7 @@
 # saimo-tv-f2w não existem mais nessa conta e saíram daqui (01/12/2026).
 # Publicar no GitHub não publica o site: rode este script.
 # A variável CATALOGO_FILMES (secreta) de cada projeto aponta para
-# https://filmes-saimo.pages.dev. Para voltar a publicar sozinho a cada push, é
+# https://mix-filmes.pages.dev. Para voltar a publicar sozinho a cada push, é
 # preciso conectar o GitHub ao projeto na conta nova (exige a verificação do
 # GitHub, que só o dono faz).
 #

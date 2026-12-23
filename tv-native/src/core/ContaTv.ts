@@ -190,7 +190,9 @@ async function aplicarListas(l: Obj): Promise<void> {
       if (canais && !c) c = canais;
       if (filmes && !f) f = filmes;
     }
-    const quando = em > local ? em : (c || f ? Date.now() : 0);
+    // Data nova só quando ainda não havia nenhuma: carimbar a cada sincronia fazia esta TV
+    // passar por cima do endereço trocado em outro aparelho.
+    const quando = em > local ? em : (local === 0 && (c || f) ? Date.now() : local);
     if (c !== (prefs.urlCanais || '').trim() || f !== (prefs.urlFilmes || '').trim()) {
       TvStorage.savePrefs({ urlCanais: c, urlFilmes: f });
       if (quando) localStorage.setItem(C_LINKS_EM, String(quando));

@@ -1,4 +1,5 @@
-import { useState, useMemo, useRef, useEffect, useCallback, memo } from 'react';
+import { useState, useMemo, useRef, useEffect, useCallback, useSyncExternalStore, memo } from 'react';
+import { aoMudarPaineis, paineisAoVivo } from '../temas/aovivo';
 import type { Channel } from '../types/channel';
 import { categoryOrder } from '../data/categorias';
 import { ChannelIcon } from './ChannelIcon';
@@ -68,9 +69,10 @@ const LinhaDeCanal = memo(function LinhaDeCanal({
         {numero}
       </span>
 
-      <ChannelIcon channel={channel} size={46} />
+      <span className="canal-icone-do-painel"><ChannelIcon channel={channel} size={46} /></span>
 
       <div className="painel-canal-info">
+        <span className="painel-canal-grupo">{channel.category}</span>
         <span className="painel-canal-nome" title={channel.name}>
           {channel.name}
         </span>
@@ -104,6 +106,43 @@ const LinhaDeCanal = memo(function LinhaDeCanal({
   );
 });
 
+/** O tema só monta painéis em janela larga; estreita, fica a lista de sempre. */
+function usePaineis() {
+  const tema = useSyncExternalStore(aoMudarPaineis, paineisAoVivo);
+  const larga = useSyncExternalStore((f) => { window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, () => window.innerWidth > 768);
+  return larga ? tema : null;
+}
+
+const hora = (d: Date) => d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+/** Painel da programação do canal no ar. */
+function Programacao({ channel, numero }: { channel?: Channel; numero: number | null }) {
+  const [ms, setMs] = useState(() => Date.now());
+  useEffect(() => {
+    const f = () => setMs(Date.now());
+    const tirar = onEPGUpdate(f);
+    const relogio = window.setInterval(f, 30_000);
+    return () => { tirar(); window.clearInterval(relogio); };
+  }, []);
+  if (!channel) return <div className="pav-programa"><div className="p">Selecione um canal</div></div>;
+  const p = getCurrentProgram(channel.id);
+  const agora = p?.current;
+  return (
+    <div className="pav-programa">
+      <div className="c">{numero}  {channel.name}</div>
+      <div className="p">{agora ? agora.title : 'Sem programação disponível'}</div>
+      {agora && (
+        <>
+          <div className="u"><div style={{ width: `${Math.min(100, Math.max(0, Math.round(p?.progress ?? 0)))}%` }} /></div>
+          <div className="h">{hora(agora.startTime)} – {hora(agora.endTime)}{`  ·  faltam ${Math.max(0, Math.ceil((agora.endTime.getTime() - ms) / 60000))} min`}</div>
+        </>
+      )}
+      {p?.next && <div className="h">A seguir: {p.next.title}</div>}
+      <div className="pav-pe"><b>GUIA DE PROGRAMAÇÃO · EPG</b><div className="pav-dica">Clique num canal para assistir · Esc tela cheia</div></div>
+    </div>
+  );
+}
+
 export const PainelDeCanais = memo(function PainelDeCanais({
   channels,
   seletorDeLista,
@@ -121,6 +160,7 @@ export const PainelDeCanais = memo(function PainelDeCanais({
   onSelectSide,
   hasSecondChannel = true,
 }: PainelDeCanaisProps) {
+  const paineis = usePaineis();
   const [busca, setBusca] = useState('');
   const [categoriaAtiva, setCategoriaAtiva] = useState<string>('Todos');
   const [menuContexto, setMenuContexto] = useState<{ x: number; y: number; channel: Channel } | null>(null);
@@ -141,6 +181,14 @@ export const PainelDeCanais = memo(function PainelDeCanais({
     if (!activeChannelId) return null;
     return numeros.get(activeChannelId) ?? null;
   }, [activeChannelId, numeros]);
+
+  // O menu e o vídeo mudam de lugar enquanto os painéis estão abertos.
+  const emPaineis = !!paineis && isOpen && !isMobileInline;
+  useEffect(() => {
+    if (!emPaineis) return;
+    document.body.classList.add('com-paineis');
+    return () => document.body.classList.remove('com-paineis');
+  }, [emPaineis]);
 
   // Fecha no Esc
   useEffect(() => {
@@ -231,6 +279,7 @@ export const PainelDeCanais = memo(function PainelDeCanais({
     if (activeChannelId && categoriaAtiva === 'Todos' && !busca.trim()) {
       const idx = channels.findIndex((c) => c.id === activeChannelId);
       if (idx >= 0) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- volta ao começo quando a lista muda
         setRenderLimit(Math.min(channels.length, Math.max(CHUNK_SIZE, idx + 15)));
         return;
       }
@@ -326,18 +375,13 @@ export const PainelDeCanais = memo(function PainelDeCanais({
 
   if (!isOpen && !isMobileInline) return null;
 
-  return (
-    <aside
-      className={`painel-de-canais-container ${isMobileInline ? 'mobile-inline' : ''}`}
-      aria-label="Painel de Canais"
-      onClick={(e) => e.stopPropagation()}
-    >
-      {/* Topo do painel */}
+  // Topo do painel
+  const topo = (
       <div className="painel-topo">
-        <h2 className="painel-titulo">Canais</h2>
+        <h2 className="painel-titulo">{paineis && !isMobileInline ? 'Todos os canais' : 'Canais'}</h2>
         <div className="painel-topo-direita">
-          {activeChannelIndex !== null && (
-            <span className="painel-numero-ativo">{activeChannelIndex}</span>
+          {(activeChannelIndex !== null || (paineis && !isMobileInline)) && (
+            <span className="painel-numero-ativo">{paineis && !isMobileInline ? canaisFiltrados.length : activeChannelIndex}</span>
           )}
           <span className="painel-contagem-total">{channels.length}</span>
           {!isMobileInline && (
@@ -355,9 +399,9 @@ export const PainelDeCanais = memo(function PainelDeCanais({
           )}
         </div>
       </div>
-
-      {/* Seletor de Tela quando em Multi-Tela */}
-      {isMultiScreen && onSelectSide && (
+  );
+  // Seletor de Tela quando em Multi-Tela
+  const telas = isMultiScreen && onSelectSide && (
         <div className="painel-seletor-tela" role="tablist" aria-label="Escolher tela para o canal">
           <button
             type="button"
@@ -379,9 +423,9 @@ export const PainelDeCanais = memo(function PainelDeCanais({
             {!hasSecondChannel && <span className="painel-tela-aviso">escolha</span>}
           </button>
         </div>
-      )}
-
-      {/* Caixa de Busca */}
+      );
+  // Caixa de Busca
+  const caixaDeBusca = (
       <div className="painel-busca-box">
         <svg className="painel-busca-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <circle cx="11" cy="11" r="8" />
@@ -409,8 +453,9 @@ export const PainelDeCanais = memo(function PainelDeCanais({
           </button>
         )}
       </div>
-
-      {/* Pílulas de Categoria horizontais */}
+  );
+  // Pílulas de Categoria horizontais
+  const pilulas = (
       <div className="painel-pilulas-scroll">
         {seletorDeLista && seletorDeLista.opcoes.length > 0 && (
           <select
@@ -437,8 +482,9 @@ export const PainelDeCanais = memo(function PainelDeCanais({
           );
         })}
       </div>
-
-      {/* Lista de Canais com grupos */}
+  );
+  // Lista de Canais com grupos
+  const lista = (
       <div className="painel-lista-rolagem" ref={listaRef} onScroll={handleScroll}>
         {grupos.length === 0 ? (
           <div className="painel-vazio">Nenhum canal encontrado</div>
@@ -474,14 +520,15 @@ export const PainelDeCanais = memo(function PainelDeCanais({
           </div>
         )}
       </div>
-
-      {/* Rodapé explicativo */}
+  );
+  // Rodapé explicativo
+  const rodape = (
       <div className="painel-rodape">
         Clique assiste · botão direito: fontes e favoritos · ⌘↑ ⌘↓ trocam de canal
       </div>
-
-      {/* Menu de Contexto (botão direito) */}
-      {menuContexto && (
+  );
+  // Menu de Contexto (botão direito)
+  const contexto = menuContexto && (
         <div
           className="painel-menu-contexto"
           style={{ top: menuContexto.y, left: menuContexto.x }}
@@ -540,7 +587,40 @@ export const PainelDeCanais = memo(function PainelDeCanais({
             </button>
           )}
         </div>
-      )}
+      );
+
+  // Tema com o Ao vivo em painéis: categorias, canais e programação em caixas separadas.
+  if (paineis && !isMobileInline) {
+    return (
+      <aside className="painel-de-canais-container em-paineis" aria-label="Painel de Canais" onClick={(e) => e.stopPropagation()}>
+        {paineis.paineis.categorias && (
+          <div className="pav-categorias">
+            <div className="pav-tit">TV AO VIVO</div>
+            <div className="pav-sub">Categorias</div>
+            {pilulas}
+            <div className="pav-dica">Clique escolhe · Esc fecha</div>
+          </div>
+        )}
+        <div className="pav-canais">{topo}{telas}{caixaDeBusca}{lista}{rodape}</div>
+        {paineis.paineis.programa && <Programacao channel={channels.find((c) => c.id === activeChannelId)} numero={activeChannelIndex} />}
+        {contexto}
+      </aside>
+    );
+  }
+
+  return (
+    <aside
+      className={`painel-de-canais-container ${isMobileInline ? 'mobile-inline' : ''}`}
+      aria-label="Painel de Canais"
+      onClick={(e) => e.stopPropagation()}
+    >
+      {topo}
+      {telas}
+      {caixaDeBusca}
+      {pilulas}
+      {lista}
+      {rodape}
+      {contexto}
     </aside>
   );
 });

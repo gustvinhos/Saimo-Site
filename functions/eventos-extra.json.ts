@@ -167,24 +167,17 @@ interface EpgCentral {
 let central: EpgCentral | null = null;
 let centralEmVoo: Promise<EpgCentral | null> | null = null;
 
-/** Lê um JSON publicado na lista de canais: primeiro o cifrado (mix), depois os abertos. */
+/** Lê um JSON publicado (cifrado) na lista de canais. */
 async function lerDaLista(arquivo: string, segredo: string | undefined): Promise<unknown> {
-  const fontes: ((sinal: AbortSignal) => Promise<unknown>)[] = [
-    (sinal) => lerJsonCifrado('https://mix-canais.pages.dev/', arquivo, segredo, sinal),
-    ...['https://canais-saimo.pages.dev/', 'https://saimo-canais.pages.dev/'].map((base) => async (sinal: AbortSignal) => {
-      const r = await fetch(base + arquivo, { signal: sinal });
-      return r.ok ? r.json() : null;
-    }),
-  ];
-  for (const ler of fontes) {
-    try {
-      const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 5000);
-      const d = await ler(ctrl.signal).finally(() => clearTimeout(t));
-      if (d) return d;
-    } catch { /* tenta a próxima */ }
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 5000);
+  try {
+    return await lerJsonCifrado('https://mix-canais.pages.dev/', arquivo, segredo, ctrl.signal);
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(t);
   }
-  return null;
 }
 
 async function gradeCentral(agora: number, segredo: string | undefined): Promise<EpgCentral | null> {

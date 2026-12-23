@@ -9,6 +9,8 @@
 import { type Cor, resolverCor } from "./cor.ts";
 import { type Base, type Contexto, type ModoVidro, PADRAO, PALETAS, capacidades, grupos } from "./padrao.ts";
 import { PROTEGIDOS, TEXTOS } from "./contrato.gerado.ts";
+import { resolverFileiras } from "./fileiras.ts";
+import { resolverAoVivo } from "./aovivo.ts";
 import { resolverDisposicao, resolverMedida } from "./layout.ts";
 
 type Obj = Record<string, unknown>;
@@ -84,6 +86,13 @@ export interface BotoesResolvidos {
   principal: { cor: Cor | null; imagem?: string; icone: string | null; tamanho: number; borda: { largura: number; cor: string } };
 }
 
+export type LugarDoPular = "padrao" | "baixo-esquerda" | "baixo-centro" | "baixo-direita" | "cima-esquerda" | "cima-centro" | "cima-direita";
+/** "Pular abertura/recapitulação/prévia" (seção 13.5): um botão como os do player, com lugar e movimento próprios. */
+export interface PularResolvido extends BotoesResolvidos {
+  mostrarIcone: boolean; lugar: LugarDoPular; margemLateral: number | null; margemVertical: number | null;
+  animacao: "nenhuma" | "pulsar" | "respirar";
+}
+
 export interface BarraResolvida {
   /** O tema mexeu nesta barra? false = o app mantém a barra de sempre. */
   personalizada: boolean;
@@ -106,6 +115,8 @@ export interface BarraResolvida {
   selo: { forma: "pilula" | "ponto" | "nenhum"; cor: string; pulsar: boolean };
   /** Botões do player; null = o tema não mexeu neles. */
   botoes: BotoesResolvidos | null;
+  /** Pular abertura; sem `pular` no tema, veste o mesmo de `botoes`. null = o do app. */
+  pular: PularResolvido | null;
 }
 
 /** Enfeite preso na moldura das fotos redondas do elenco (seção 12.7). Medidas em fração do lado da foto. */
@@ -213,6 +224,30 @@ function resolverBotoes(def: Obj, rica: boolean, cor: (v: unknown, padrao: strin
   };
 }
 
+const LUGARES_DO_PULAR = ["baixo-esquerda", "baixo-centro", "baixo-direita", "cima-esquerda", "cima-centro", "cima-direita"];
+
+function resolverPular(def: Obj, rica: boolean, movimento: boolean, cor: (v: unknown, padrao: string) => Cor): PularResolvido | null {
+  const dele = ehObj(def.pular) ? def.pular : null;
+  const dos = ehObj(def.botoes) ? def.botoes : null;
+  if (!dele && !dos) return null;
+  // Herda a aparência dos botões; tamanho e lugar são só dele. Com cor própria, a imagem dos botões não passa por cima.
+  const veste: Obj = {};
+  for (const k of ["cor", "imagem", "icone", "cantos", "borda", "brilho", "foco"]) {
+    if (dele?.[k] !== undefined) veste[k] = dele[k];
+    else if (dos?.[k] !== undefined && !(k === "imagem" && dele?.cor !== undefined)) veste[k] = dos[k];
+  }
+  if (dele?.tamanho !== undefined) veste.tamanho = dele.tamanho;
+  const p = dele ?? {};
+  return {
+    ...resolverBotoes(veste, rica, cor),
+    mostrarIcone: p.mostrarIcone !== false,
+    lugar: LUGARES_DO_PULAR.includes(p.lugar as string) ? p.lugar as LugarDoPular : "padrao",
+    margemLateral: p.margemLateral === undefined ? null : corta(p.margemLateral, 0, 200, 48),
+    margemVertical: p.margemVertical === undefined ? null : corta(p.margemVertical, 0, 300, 48),
+    animacao: movimento && ["pulsar", "respirar"].includes(p.animacao as string) ? p.animacao as "pulsar" : "nenhuma",
+  };
+}
+
 function resolverBarra(
   def: Obj, cap: { barraRica: boolean }, ctx: Contexto, cor: (v: unknown, padrao: string) => Cor,
   materiais: Record<string, MaterialResolvido>, ehAoVivo: boolean, compat: Set<string>, personalizada: boolean,
@@ -310,6 +345,7 @@ function resolverBarra(
       pulsar: movimento && sel.pulsar === true,
     },
     botoes: ehObj(def.botoes) ? resolverBotoes(def.botoes, rica, cor) : null,
+    pular: resolverPular(def, rica, movimento, cor),
   };
 }
 
@@ -454,7 +490,7 @@ export function resolver(temaBruto: unknown, ctx: Contexto): TemaResolvido {
   if (menu.posicao === "inferior" && (tv || gs.includes("computador"))) menu.posicao = "lateral";
   menu.disposicao = resolverDisposicao(menu, cor, { tv, gradiente: cap.gradienteAoVivo });
   menu.ocultar = Array.isArray(menu.ocultar) ? menu.ocultar.filter((s) => s !== "ajustes" && s !== "temas") : [];
-  const layout: Obj = { formaPadrao, secoes, menu, densidade: ["compacta", "confortavel", "espacosa"].includes(lay.densidade as string) ? lay.densidade : "confortavel" };
+  const layout: Obj = { formaPadrao, secoes, menu, fileiras: resolverFileiras(lay.fileiras), aoVivo: resolverAoVivo(lay.aoVivo, cor), densidade: ["compacta", "confortavel", "espacosa"].includes(lay.densidade as string) ? lay.densidade : "confortavel" };
 
   // Materiais
   const mat = ehObj(m.materiais) ? m.materiais : {};

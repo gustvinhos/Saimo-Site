@@ -64,6 +64,20 @@ passou a menos de 1 s; abrir a ficha, de 3 s para 0,2 s; abrir a Busca, de 4 a 6
 
 - **Ângulo dos gradientes do tema:** menu, cartões e barras usam 0 = esquerda para a direita e 90 = de cima para baixo, igual aos apps.
 
+**Ordem das fileiras, fontes e imagens deitadas** (23/12/2026): `layout.fileiras` do tema ordena e esconde
+fileiras no site e nas TVs; cartão deitado usa a imagem deitada do título (`fundos.ts`). Janelas têm sempre
+base opaca, mesmo com material de vidro.
+
+**Lista de fontes nas TVs**: rola junto com o foco, e Voltar fecha só a lista (`SourceModal.ts`). A sinopse inteira
+usa top/left/right/bottom, porque TVs antigas não conhecem `inset`.
+
+**Conta nas TVs**: a data dos endereços (`saimo_tv_links_em`) só muda quando o endereço muda ou ainda não tinha
+data. Simulador LG ligado a uma conta real sincroniza o que for gravado nele: sair da conta antes de testar.
+
+**Ao vivo em painéis** (`layout.aoVivo`): `src/temas/aovivo.ts`, `PainelDeCanais.tsx` no site e `ChannelDrawer.ts` nas
+TVs. Em tela estreita os painéis ficam empilhados. O guia e o tema `painel-azul.saimo` saem de `public/temas`.
+
+
 ## Ao vivo: filtro de lista
 
 - **Filtro de lista no Ao vivo:** escolha todas as listas ou só uma que você colocou (lista principal, "Minhas listas" ou addon de canais). No site e nas TVs LG/Samsung é a primeira pílula da lista de canais.

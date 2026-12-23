@@ -95,7 +95,10 @@ body, html {
 
 /* Painel de fontes (Ao vivo e player) */
 .tv-fontes-dica { font-size: 24px; line-height: 1.35; color: rgba(255,255,255,.62); margin: 8px 0 28px; }
-.tv-fontes-lista { max-height: 760px; overflow-y: auto; scrollbar-width: none; }
+/* A lista ocupa o que sobra da altura (com texto grande os 760px fixos passavam da tela) e rola. */
+.tv-modal-content.tv-fontes { display: flex; flex-direction: column; height: 1080px; max-height: 100%; box-sizing: border-box; }
+.tv-modal-content.tv-fontes > * { flex: 0 0 auto; }
+.tv-modal-content.tv-fontes > .tv-fontes-lista { flex: 1 1 0px; min-height: 0; overflow-y: auto; scrollbar-width: none; }
 .tv-fontes-lista::-webkit-scrollbar { display: none; }
 .tv-fonte { width: 100%; margin-bottom: 10px; justify-content: flex-start; }
 .tv-fonte-nome { flex: 0 0 auto; }
@@ -452,7 +455,7 @@ html.tizen.tizen-mse-ativo, html.tizen.tizen-mse-ativo body, html.tizen.tizen-ms
 /* Inicial do nome quando não há imagem */
 .tv-card-placeholder { align-items: center; justify-content: center; width: 100%; height: 100%; font-size: 96px; font-weight: 500; color: #4FE3D0; background: rgba(255,255,255,.06); }
 .tv-card-wide-inner { position: relative; }
-.tv-card-wide-inner .tv-card-placeholder { position: absolute; inset: 0; border-radius: 22px; font-size: 80px; }
+.tv-card-wide-inner .tv-card-placeholder { position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: 22px; font-size: 80px; }
 
 /* Ficha: o conteúdo rola (dados, temporadas, episódios, elenco, parecidos) */
 .tv-ficha-content { overflow-y: auto; overflow-x: hidden; height: 100%; scrollbar-width: none; padding-bottom: 120px; }

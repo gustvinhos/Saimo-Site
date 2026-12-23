@@ -587,7 +587,8 @@ function abrirSinopseInteira(titulo: string, texto: string): void {
   if (!texto.trim()) return;
   const antes = document.activeElement as HTMLElement | null;
   const fundo = document.createElement('div');
-  fundo.style.cssText = 'position:fixed;inset:0;z-index:300;background:rgba(5,8,15,.94);display:flex;align-items:center;justify-content:center;';
+  fundo.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:300;background:#05080f;display:flex;align-items:center;justify-content:center;';
+  // TVs antigas (navegador de antes de 2020) não conhecem inset: sem os quatro lados, a tela de trás aparecia no texto.
   const caixa = document.createElement('div');
   caixa.style.cssText = 'width:72%;max-height:80%;display:flex;flex-direction:column;gap:18px;';
   const t = document.createElement('div');

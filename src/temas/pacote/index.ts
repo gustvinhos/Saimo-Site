@@ -9,4 +9,5 @@ export { PALETAS, PADRAO, APPS, capacidades, grupos, ehFraco, type AppId, type C
 export { resolver, misturar, ehProtegido, frequenciaPisca, type TemaResolvido, type EfeitoFundo, type EfeitoBotao, type MaterialResolvido } from "./resolver.ts";
 export { validarSaimo, validarArquivos, TELAS, type Resultado, type Problema } from "./validar.ts";
 export { validarEsquema } from "./esquema.ts";
+export { GRUPOS_DE_FILEIRA, grupoDaFileira, ordenarFileiras, type Fileiras } from "./fileiras.ts";
 export { TEXTOS, ICONES, PROTEGIDOS, ESQUEMA } from "./contrato.gerado.ts";

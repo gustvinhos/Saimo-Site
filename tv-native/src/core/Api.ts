@@ -936,6 +936,14 @@ export class Api {
     return this.fichasPedido;
   }
 
+  /** Capa → imagem deitada, para os temas com cartão deitado. */
+  static async fetchFundos(): Promise<string | null> {
+    const base = this.enderecoSaimo('filmes');
+    if (!base) return null;
+    const res = await fetch(`${base}fundos.txt`);
+    return res.ok ? res.text() : null;
+  }
+
   private static async lerFichas(base: string): Promise<VODItem[]> {
     const res = await fetch(`${base}fichas.txt?t=${Math.floor(Date.now() / 300000)}`, { cache: 'no-store' });
     if (!res.ok) return this.vodCache;

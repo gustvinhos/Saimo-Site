@@ -114,7 +114,9 @@ function menuDoSite(d: Disposicao): string[] {
     const larg = Math.round(60 * e);
     const y = d.alinhamento === 'centro' ? 'top:50%!important;bottom:auto!important;transform:translateY(-50%)' : d.alinhamento === 'fim' ? `top:auto!important;bottom:calc(${mm}px + env(safe-area-inset-bottom))!important` : `top:calc(${mm}px + env(safe-area-inset-top))!important;bottom:auto!important`;
     c.push(`.navegacao-mobile{${lado}:${mm}px!important;${outro}:auto!important;width:${larg}px!important;${d.flutuante ? y : 'top:0!important;bottom:0!important;align-content:center'};grid-template-columns:1fr!important;gap:${d.espacamento}px;padding:6px 4px!important}`);
-    c.push(`body{padding-bottom:0!important;padding-${lado}:${larg + mm * 2}px!important}`, `body:has(.movie-player-overlay),body:has(.tv-page.theater-mode){padding-${lado}:0!important}`, '.tv-layout{height:calc(100dvh - 52px)!important}');
+    c.push(`body{padding-bottom:0!important;padding-${lado}:${larg + mm * 2}px!important}`, `body:has(.movie-player-overlay),body:has(.tv-page.theater-mode){padding-${lado}:0!important}`, '.tv-layout{height:calc(100dvh - 52px)!important}',
+      // O Ao vivo é uma página fixa: não herda o vão do `body`.
+      `.tv-page:not(.theater-mode):not(.tocando){${lado}:${larg + mm * 2}px!important;width:auto!important}`);
   } else {
     const h = Math.round(58 * e);
     const cima = d.beirada === 'topo';
@@ -189,7 +191,7 @@ function menuDaTv(d: Disposicao): string[] {
   };
   inteiro('.tv-hero-bg', 116); inteiro('.tv-ficha-backdrop', 0); inteiro('.tv-ficha-screen::before', 0);
   s.push(`${visivel} .tv-screen.tv-ficha-screen{background:none!important;overflow:visible!important}`, `${visivel} .tv-ficha-screen::before{content:"";position:absolute;background:#070709;z-index:0}`);
-  if (soIcone) s.push(`${MENU} .tv-menu-tab>span{display:none!important}`);
+  if (soIcone) s.push(`${MENU} .tv-menu-tab:not(.tv-menu-perfil)>span{display:none!important}`);
   if (d.estilo === 'texto') s.push(`${MENU} .tv-menu-tab:not(#menu-tab-ajustes)>.tv-icone{display:none!important}`);
   // Só com o menu na tela: vídeo em tela cheia ocupa os 1920×1080 de sempre.
   const { s: k, dx, dy } = quadro;

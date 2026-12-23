@@ -287,8 +287,14 @@ export class SpatialNav {
     const primeiro = itens.firstElementChild, ultimo = itens.lastElementChild;
     if (!primeiro || !ultimo || Math.abs(primeiro.getBoundingClientRect().top - ultimo.getBoundingClientRect().top) > 2) return null;
 
-    let v = (dir === 'up' ? fileira.previousElementSibling : fileira.nextElementSibling) as HTMLElement | null;
-    for (; v; v = (dir === 'up' ? v.previousElementSibling : v.nextElementSibling) as HTMLElement | null) {
+    // Fileiras na ordem do tema (CSS order): a vizinha é a que se vê, não a do HTML.
+    let irmas = Array.prototype.slice.call(fileira.parentElement?.children || []) as HTMLElement[];
+    if (fileira.parentElement?.classList.contains('tema-fileiras')) {
+      irmas = irmas.map((e, i) => ({ e, i, o: Number(e.style.order) || 0 })).sort((a, b) => a.o - b.o || a.i - b.i).map((x) => x.e);
+    }
+    const passo = dir === 'up' ? -1 : 1;
+    for (let i = irmas.indexOf(fileira) + passo; i >= 0 && i < irmas.length; i += passo) {
+      const v = irmas[i];
       if (v.offsetParent === null) continue; // escondida
       if (!v.classList.contains('tv-rail')) {
         if (v.querySelector(this.SELETOR)) return null;
@@ -520,7 +526,7 @@ export class SpatialNav {
     const k = this.escala();
     const elRect = el.getBoundingClientRect();
     const rail = el.closest<HTMLElement>('.tv-rail-items, .tv-scroll-h, .tv-category-chips');
-    const screen = el.closest<HTMLElement>('.tv-screen-scroll, .tv-scroll-v, .tv-escolha-lista');
+    const screen = el.closest<HTMLElement>('.tv-screen-scroll, .tv-scroll-v, .tv-escolha-lista, .tv-fontes-lista');
 
     // 1. Rolagem horizontal no trilho pai
     let esquerda = 0;

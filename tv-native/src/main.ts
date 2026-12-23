@@ -47,6 +47,7 @@ import { DoacaoScreen } from './screens/DoacaoScreen';
 import { NovelinhaScreen } from './screens/NovelinhaScreen';
 import { iniciarTema } from '../../src/plataforma/tema';
 import { iniciarTemaSaimo } from '../../src/temas/tela';
+import { usarFundosDe } from '../../src/temas/fundos';
 import { iniciarConnectTv } from './core/ConnectTv';
 import { PerfisScreen } from './screens/PerfisScreen';
 import { iniciarConta } from '../../src/conta/conta';
@@ -157,6 +158,7 @@ class SaimoTVApp {
 
     iniciarTema();
     // Tema .saimo escolhido: volta ao abrir o app, resolvido para esta TV.
+    usarFundosDe(() => Api.fetchFundos());
     iniciarTemaSaimo(Platform.isWebOS ? 'lg' : 'samsung');
     // Saimo Connect: o celular manda abrir o Saimo na TV e a TV se liga a ele.
     iniciarConnectTv();
@@ -281,7 +283,7 @@ function iniciarApp() {
     const root = document.getElementById('app') || document.body;
     const aviso = document.createElement('div');
     aviso.style.cssText =
-      'position:fixed;inset:0;background:#0d0e12;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:sans-serif;padding:48px;z-index:99999;text-align:center;';
+      'position:fixed;top:0;left:0;right:0;bottom:0;background:#0d0e12;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:sans-serif;padding:48px;z-index:99999;text-align:center;';
     aviso.innerHTML =
       '<h1 style="font-size:40px;margin-bottom:16px;color:#e50914;">Saimo TV</h1>' +
       '<p style="font-size:26px;opacity:0.85;">Erro ao inicializar aplicativo na TV.</p>' +

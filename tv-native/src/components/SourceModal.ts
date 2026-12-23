@@ -4,6 +4,7 @@
  */
 
 import { ChannelVariant } from '../core/Api';
+import { Platform } from '../core/Platform';
 import { SpatialNav } from '../core/SpatialNav';
 import { marcarFechamentoDePainel } from './Escolha';
 
@@ -36,6 +37,14 @@ export class SourceModal {
 
     this.titleEl = this.element.querySelector('#source-modal-title')!;
     this.listEl = this.element.querySelector('#source-modal-list')!;
+    // VOLTAR fecha só esta lista. O tratador global escuta a mesma janela: sem parar o
+    // evento aqui ele também agia, fechava o canal e ia para o Início.
+    window.addEventListener('keydown', (e) => {
+      if (!this.isOpen() || !Platform.isBackKey(e.keyCode)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      this.close();
+    }, true);
   }
 
   getElement(): HTMLElement {
@@ -96,8 +105,9 @@ export class SourceModal {
     SpatialNav.pausado = false;
     SpatialNav.setTrap(this.element);
 
-    const first = this.listEl.querySelector<HTMLElement>('.tv-btn');
-    if (first) SpatialNav.focus(first);
+    // Abre na fonte em uso; a lista rola até ela.
+    const alvo = this.listEl.querySelector<HTMLElement>('.tv-btn.primary') || this.listEl.querySelector<HTMLElement>('.tv-btn');
+    if (alvo) SpatialNav.focus(alvo);
   }
 
   close() {

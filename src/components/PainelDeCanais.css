@@ -646,3 +646,7 @@
   background: #16161c;
   color: #ffffff;
 }
+
+/* Nome da categoria dentro da linha: só aparece no Ao vivo em painéis (tema). */
+.painel-canal-grupo { display: none; }
+.canal-icone-do-painel { display: contents; }

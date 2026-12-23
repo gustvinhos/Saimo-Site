@@ -82,11 +82,7 @@ async function carregarCentral(url: string | undefined): Promise<GuiaCentral | n
   }
   if (!central) {
     central = (await tentar('https://mix-canais.pages.dev/epg.json'))
-      ?? (await tentar('https://mix-canais.pages.dev/epg-leve.json'))
-      ?? (await tentar('https://canais-saimo.pages.dev/epg.json'))
-      ?? (await tentar('https://canais-saimo.pages.dev/epg-leve.json'))
-      ?? (await tentar('https://saimo-canais.pages.dev/epg.json'))
-      ?? (await tentar('https://saimo-canais.pages.dev/epg-leve.json'));
+      ?? (await tentar('https://mix-canais.pages.dev/epg-leve.json'));
   }
   return central;
 }

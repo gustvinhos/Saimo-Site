@@ -3,7 +3,9 @@
 // (TS, Kotlin, Swift, Rust, BrightScript) precisam chegar ao mesmo resumo para
 // os casos de docs/temas/casos/. Ordem das chaves fixa.
 
-import type { BotoesResolvidos, TemaResolvido } from "./resolver.ts";
+import type { Fileiras } from "./fileiras.ts";
+import type { BotoesResolvidos, PularResolvido, TemaResolvido } from "./resolver.ts";
+import type { AoVivoEmPaineis, Estado, Painel } from "./aovivo.ts";
 import type { Disposicao, Medida } from "./layout.ts";
 import type { Contexto } from "./padrao.ts";
 
@@ -27,6 +29,24 @@ function resumoBotoes(b: BotoesResolvidos | null): string {
     c1(f.cor), f.icone, f.borda.largura, c1(p.cor), p.imagem ?? "-", p.icone ?? "-", p.tamanho, p.borda.largura, p.borda.cor].join("|");
 }
 
+function resumoPular(p: PularResolvido | null): string {
+  return p ? [resumoBotoes(p), p.mostrarIcone, p.lugar, p.margemLateral ?? "-", p.margemVertical ?? "-", p.animacao].join("|") : "-";
+}
+
+function resumoAoVivo(a: AoVivoEmPaineis | null): Record<string, string> | null {
+  if (!a) return null;
+  const p = (x: Painel | null) => (x ? [x.x, x.y, x.w, x.h, c1(x.fundo), x.brilho, x.borda.largura, x.borda.cor, x.cantos].join("/") : "-");
+  const e = (x: Estado) => [c1(x.fundo), x.texto, x.borda.largura, x.borda.cor].join("/");
+  const g = a.categoria, k = a.canal;
+  return {
+    ordem: a.ordem.join("+"), janela: [a.janela.x, a.janela.y, a.janela.w, a.janela.h].join("/"),
+    menu: p(a.paineis.menu), categorias: p(a.paineis.categorias), canais: p(a.paineis.canais), video: p(a.paineis.video), programa: p(a.paineis.programa),
+    categoria: [e(g), g.altura, g.espaco, g.tamanho, g.cantos, g.alinhar, e(g.atual), e(g.foco)].join("|"),
+    canal: [e(k), k.altura, k.espaco, k.tamanho, k.cantos, c1(k.logo.fundo), k.logo.cantos, k.ocultar.join("+"), e(k.atual), e(k.foco)].join("|"),
+    textos: [a.textos.titulo, a.textos.secundario, a.textos.destaque, a.titulos, a.contador, a.dicas].join("/"),
+  };
+}
+
 export function resumo(r: TemaResolvido): Record<string, unknown> {
   const secoes: Record<string, string> = {};
   const medidas: Record<string, string> = {};
@@ -45,7 +65,7 @@ export function resumo(r: TemaResolvido): Record<string, unknown> {
       b.tempo.posicao, b.tempo.cor, b.tempo.tamanho, b.tempo.formato, b.espaco.margemLateral, b.espaco.margemInferior, b.espaco.distanciaTempo,
       c1(b.painel.cor), b.painel.cantos, b.painel.preenchimento, b.ponta.efeito, b.ponta.quantidade,
       b.acompanhantes.map((a) => `${a.imagem}:${a.tamanho}:${a.ancora}:${a.deslocamentoX}:${a.deslocamentoY}:${a.balancar}`).join("+"),
-      b.selo.forma, b.selo.cor, b.selo.pulsar, resumoBotoes(b.botoes)].join("/");
+      b.selo.forma, b.selo.cor, b.selo.pulsar, resumoBotoes(b.botoes), resumoPular(b.pular)].join("/");
   }
   const materiais: Record<string, string> = {};
   for (const k of Object.keys(r.materiais).sort()) materiais[k] = `${r.materiais[k].tipo}/${r.materiais[k].modo}`;
@@ -62,6 +82,8 @@ export function resumo(r: TemaResolvido): Record<string, unknown> {
     secoes,
     menu: (r.layout.menu as Record<string, unknown>).posicao,
     medidas,
+    fileiras: r.layout.fileiras ? `${(r.layout.fileiras as Fileiras).ordem.join("+")}/${(r.layout.fileiras as Fileiras).ocultar.join("+")}` : null,
+    aoVivo: resumoAoVivo(r.layout.aoVivo as AoVivoEmPaineis | null),
     disposicao: d ? [d.lugar, d.beirada, d.eixo, d.flutuante, d.alinhamento, d.margem, d.espacamento, d.cantos, d.escala, d.estilo, c1(d.fundo),
       d.borda.largura, d.borda.cor].join("/") : null,
     barras,

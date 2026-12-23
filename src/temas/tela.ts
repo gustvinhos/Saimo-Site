@@ -5,6 +5,9 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { montarBarras } from './barras';
+import { desligarFundos, ligarFundos } from './fundos';
+import { arrumarFileiras, CSS_DAS_FILEIRAS, desfazerFileiras } from './fileiras';
+import { cssDosPaineis, definirPaineis } from './aovivo';
 import { cssDasGrades, cssDoMenu, limparDisposicao } from './disposicao';
 export type AppDoTema = 'site' | 'samsung' | 'lg';
 export interface TemaPronto { id: string; marca?: string; versao?: string; tema: any; padroes: Record<string, string>; urls: Record<string, string> }
@@ -57,17 +60,21 @@ export function aplicar(t: TemaPronto, guardar = true): void {
   tirar(false);
   atual = t;
   if (guardar) try { localStorage.setItem(CHAVE, JSON.stringify(t)); } catch { /* sem espaço: vale até fechar */ }
+  definirPaineis(t.tema.layout?.aoVivo, fundoEmCss());
   pintar();
   montarFundo();
   montarEfeitos();
   desfazerBarras = montarBarras(t.tema, t.urls, app !== 'site');
   marcarRota();
+  ligarFundos(t.tema.layout?.secoes);
   trocarTextos(document.body);
   arrumarMenu();
+  arrumarFileiras(t.tema.layout?.fileiras);
   observador = new MutationObserver((ms) => {
     for (const m of ms) for (let i = 0; i < m.addedNodes.length; i++) trocarTextos(m.addedNodes[i]);
     marcarRota();
     arrumarMenu();
+    arrumarFileiras(t.tema.layout?.fileiras);
   });
   observador.observe(document.body, { childList: true, subtree: true });
   remedir();
@@ -97,9 +104,12 @@ function desfazerNaTela(): void {
 
 function tirar(esquecer = true): void {
   atual = null;
+  if (esquecer) definirPaineis(null);
   if (esquecer) try { localStorage.removeItem(CHAVE); } catch { /* ignora */ }
   observador?.disconnect(); observador = null;
   desfazerNaTela();
+  desligarFundos();
+  desfazerFileiras();
   desfazerBarras(); desfazerBarras = () => {};
   limparDisposicao();
   if (esquecer) remedir();
@@ -173,11 +183,22 @@ function pintar(): void {
   // Telas de fundo liso ficam transparentes para o fundo do tema aparecer.
   const letra = rgbDoTema('texto');
   if (letra) saida.push(`body{color:rgb(${letra[0]})!important}`);
+  // A cor de destaque dos Ajustes é uma variável: com tema, vale a do tema.
+  const destaque = rgbDoTema('primaria');
+  if (destaque) saida.push(`:root{--saimo-acento:rgb(${destaque[0]})!important;--saimo-acento-rgb:${destaque[0]}!important}`);
   saida.push('html,body{background:transparent!important}#root,#app,.tv-screen,.app{background-color:transparent!important;position:relative}.tela,.movies-page:not(.playing){background:transparent!important}');
   aparencia(saida);
   estilo = document.createElement('style');
   estilo.textContent = saida.join('\n');
   document.head.appendChild(estilo);
+}
+
+/** O fundo do tema numa linha de CSS (cor, imagem e escurecido), para quem o repete em outro lugar. */
+function fundoEmCss(): string {
+  const f = atual!.tema.fundo || {}, url = f.imagem && atual!.urls[f.imagem], e = f.escurecer || 0;
+  const c = String(atual!.tema.cores?.fundo || '#000000');
+  const lisa = `rgb(${[1, 3, 5].map((i) => parseInt(c.substr(i, 2), 16) || 0).join(',')})`;
+  return url ? `linear-gradient(rgba(0,0,0,${e}),rgba(0,0,0,${e})),url("${url}") center bottom/cover no-repeat,${lisa}` : lisa;
 }
 
 function montarFundo(): void {
@@ -220,7 +241,7 @@ function aparencia(saida: string[]): void {
       saida.push(`@font-face{font-family:tema-${papel};src:url("${atual!.urls[f]}")}`, `${seletor}{font-family:tema-${papel},sans-serif!important}`);
     }
   };
-  familia('texto', 'body,button,input,div,span,p,a,li');
+  familia('texto', 'body,button,input,select,textarea,div,span,p,a,li');
   familia('titulo', 'h1,h2,h3,h1 *,h2 *,h3 *');
   const escala = t.tipografia?.escala;
   if (escala && escala !== 1) saida.push(`html{font-size:${Math.round(escala * 100)}%!important}`);
@@ -245,7 +266,13 @@ function aparencia(saida: string[]): void {
   vidro('cartoes', CARTOES);
   vidro('botoes', BOTOES);
   vidro('menu', '.tv-menu-global,.navegacao-mobile,.barra-topo');
-  vidro('janelas', '[role="dialog"],.modal,.modal-content');
+  // Janela é para ler (sinopse, listas): o vidro fica sobre uma base opaca, senão a tela de trás se mistura ao texto.
+  if (t.materiais?.janelas && t.materiais.janelas.tipo !== 'liso') {
+    const m = t.materiais.janelas;
+    const base = `rgb(${(rgbDoTema('superficie') || rgbDoTema('fundo') || ['13, 16, 26'])[0]})`;
+    const tom = m.tipo === 'metal' ? 'rgba(255,255,255,.12)' : m.tipo === 'transparente' ? 'rgba(0,0,0,0)' : cor(m.tom, 'rgba(255,255,255,.1)');
+    saida.push(`[role="dialog"],.modal,.modal-content{background:linear-gradient(${tom},${tom}),${base}!important;border:1px solid rgba(255,255,255,${m.brilhoBorda ?? 0.3})!important}`);
+  }
   // Só as peças: a camada dos controles cobre o vídeo inteiro.
   vidro('controlesPlayer', '.tv-osd-progress-line,.controls-bottom,.video-glass-controlbar');
 
@@ -262,10 +289,12 @@ function aparencia(saida: string[]): void {
 
   const menu = t.layout?.menu || {};
   if (menu.estilo === 'texto') saida.push(`${MENU.split(',').map((s) => `${s}:not(#menu-tab-ajustes) svg,${s}:not(#menu-tab-ajustes) img[data-tema]`).join(',')}{display:none!important}`);
-  if (menu.estilo === 'icones') saida.push('.tv-menu-tab span,.navegacao-mobile-item span{display:none!important}');
+  if (menu.estilo === 'icones') saida.push('.tv-menu-tab:not(.tv-menu-perfil) span,.navegacao-mobile-item span{display:none!important}');
 
   // Lugar do menu e medidas das grades.
   saida.push(...cssDoMenu(menu.disposicao, app !== 'site'), ...cssDasGrades(secoes, app !== 'site'));
+  saida.push(...cssDosPaineis(atual?.tema.layout?.aoVivo, app !== 'site'));
+  if (atual?.tema.layout?.fileiras) saida.push(CSS_DAS_FILEIRAS);
 
   const an = t.animacoes || {};
   const vel = an.velocidade === 0 ? 0 : 1 / (an.velocidade || 1);

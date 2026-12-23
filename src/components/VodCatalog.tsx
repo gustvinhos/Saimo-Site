@@ -1949,7 +1949,7 @@ export function VodCatalog({
           {(secao === null || secao === 'filmes' || secao === 'series') && (detalhes || colecoes || generos) && barraDeFiltros(true)}
           {/* Fileira 1: Categorias (Quando na raiz On Demand) */}
           {secao === null && (
-            <section className="vod-fileira">
+            <section className="vod-fileira" data-fileira="Categorias">
               <header className="vod-fileira-header">
                 <h2>Categorias</h2>
               </header>
@@ -2193,12 +2193,12 @@ export function VodCatalog({
                 aoPassar={passarItem}
               />
             );
-            return idx < 2 ? elemento : <LazyFileira key={fila.titulo}>{elemento}</LazyFileira>;
+            return idx < 2 ? elemento : <LazyFileira key={fila.titulo} titulo={fila.titulo}>{elemento}</LazyFileira>;
           })}
 
           {/* Fileiras de Gênero dinâmicas com Lazy Loading (Filmes, Séries, Animes ou Doramas) */}
           {fileirasSemRepetir.map((fg) => (
-            <LazyFileira key={fg.titulo}>
+            <LazyFileira key={fg.titulo} titulo={fg.titulo}>
               <CarrosselFileira
                 titulo={fg.titulo}
                 itens={fg.itens}
@@ -2216,7 +2216,7 @@ export function VodCatalog({
 
           {/* Coleções: Marvel, DC, Star Wars, Pixar, Netflix... */}
           {fileirasDeColecao.map((fc) => (
-            <LazyFileira key={`col-${fc.colecao}`}>
+            <LazyFileira key={`col-${fc.colecao}`} titulo={fc.titulo}>
               <CarrosselFileira
                 titulo={fc.titulo}
                 itens={fc.itens}
@@ -2234,7 +2234,7 @@ export function VodCatalog({
           ))}
 
           {/* Seção Explorar de A a Z */}
-          <section className="vod-fileira">
+          <section className="vod-fileira" data-fileira="Explorar">
             <header className="vod-fileira-header">
               <h2>
                 {secao && secao !== 'extra' ? `Explorar ${NOME_SECAO[secao]} de A a Z` : 'Explorar de A a Z'}
@@ -2894,11 +2894,13 @@ export function VodCatalog({
 // ─────────────────────────────────────────────────────────────────────────────
 
 interface LazyFileiraProps {
+  /** O nome da fileira, para o tema ordenar antes de ela aparecer. */
+  titulo: string;
   children: React.ReactNode;
   altura?: number;
 }
 
-const LazyFileira = memo(function LazyFileira({ children, altura = 300 }: LazyFileiraProps) {
+const LazyFileira = memo(function LazyFileira({ titulo, children, altura = 300 }: LazyFileiraProps) {
   const [visivel, setVisivel] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -2924,7 +2926,7 @@ const LazyFileira = memo(function LazyFileira({ children, altura = 300 }: LazyFi
   }, []);
 
   return (
-    <div ref={ref} style={visivel ? undefined : { minHeight: `${altura}px` }}>
+    <div ref={ref} data-fileira={titulo} style={visivel ? undefined : { minHeight: `${altura}px` }}>
       {visivel ? children : null}
     </div>
   );
@@ -2981,7 +2983,7 @@ function CarrosselFileira({
   };
 
   return (
-    <section className="vod-fileira">
+    <section className="vod-fileira" data-fileira={titulo}>
       <header className="vod-fileira-header">
         <h2>{titulo}</h2>
         {verTodos && (

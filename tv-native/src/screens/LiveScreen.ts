@@ -6,6 +6,7 @@
  */
 
 import { areaNoQuadro } from '../../../src/temas/disposicao';
+import { paineisAoVivo } from '../../../src/temas/aovivo';
 import { noAr } from '../../../src/services/uso';
 import { State } from '../core/State';
 import { ehCanalDeAddon, resolverCanalDeAddon } from '../../../src/utils/addonCanais';
@@ -69,7 +70,8 @@ export class LiveScreen {
       // (as fontes ficam no OK longo e no HUD do canal).
       () => this.fecharPainel(),
       () => this.subirAoMenu(),
-      () => this.drawer.escolherSegunda(State.channels, State.currentChannel)
+      () => this.drawer.escolherSegunda(State.channels, State.currentChannel),
+      () => this.fecharPainel()
     );
 
     this.sourceModal = new SourceModal();
@@ -155,6 +157,7 @@ export class LiveScreen {
 
   private janela(x: number, y: number, w: number, h: number) {
     this.player.setRect?.(x, y, w, h);
+    LogoCarregando.janela(x, y, w, h);
     const v = document.getElementById('tv-video') as HTMLElement;
     Object.assign(v.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
   }
@@ -218,8 +221,10 @@ export class LiveScreen {
     if (this.drawer.isOpen()) return;
     this.zapHud.hide();
     // Com o menu em outro lugar (tema), a janela do vídeo acompanha o painel.
-    const [x, y, w, h] = areaNoQuadro(896, 130, 988, 556);
+    const j = paineisAoVivo()?.janela;
+    const [x, y, w, h] = j ? [j.x, j.y, j.w, j.h] : areaNoQuadro(896, 130, 988, 556);
     this.player.setRect?.(x, y, w, h);
+    LogoCarregando.janela(x, y, w, h);
     const v = document.getElementById('tv-video') as HTMLElement;
     Object.assign(v.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
     SpatialNav.limpar();
@@ -230,6 +235,7 @@ export class LiveScreen {
   private fecharPainel() {
     this.drawer.close();
     this.player.setRect?.(0, 0, 1920, 1080);
+    LogoCarregando.janela(0, 0, 1920, 1080);
     const v = document.getElementById('tv-video') as HTMLElement;
     Object.assign(v.style, { left: '0', top: '0', width: '1920px', height: '1080px' });
     State.emit('tela-cheia', true);
@@ -451,14 +457,7 @@ export class LiveScreen {
 
     // Se o Drawer de Canais ou o Modal de Fontes estiver aberto, deixa o SpatialNav tratar
     if (this.drawer.isOpen() || this.sourceModal.isOpen()) {
-      if (e.keyCode === 10009 || e.keyCode === 461 || e.keyCode === 8 || e.keyCode === 27) {
-        // BACK: modal fecha; o painel deixa o Voltar ir para o Início
-        if (this.sourceModal.isOpen()) {
-          e.preventDefault();
-          e.stopPropagation();
-          this.sourceModal.close();
-        }
-      }
+      // VOLTAR: a lista de fontes fecha sozinha (SourceModal); o painel, pelo tratador global.
       return;
     }
 

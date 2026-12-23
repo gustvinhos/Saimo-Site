@@ -149,7 +149,7 @@ export function capacidades(ctx: Contexto): Capacidades {
   else if (a === "samsung" || a === "lg") vidro = (ctx.anoTv ?? 2022) >= 2021 ? "real" : "simulado";
 
   let videoFundo: Capacidades["videoFundo"] = "nunca";
-  if (a === "celular" || a === "iphone" || a === "ipad" || a === "mac" || a === "site") videoFundo = "sempre";
+  if (a === "celular" || a === "iphone" || a === "ipad" || a === "mac" || a === "site" || a === "windows" || a === "linux") videoFundo = "sempre";
   else if ((a === "tvbox" || a === "fireos" || a === "samsung" || a === "lg") && mem >= 2048) videoFundo = "inicio";
 
   let max = 120;

@@ -3,11 +3,12 @@
 // O mesmo código roda no site (/temas/validar), na galeria (envio) e nos apps.
 
 import { ESQUEMA, ICONES, TEXTOS } from "./contrato.gerado.ts";
-import { piorContraste } from "./cor.ts";
+import { compor, corMedia, piorContraste, type Cor } from "./cor.ts";
 import { validarEsquema } from "./esquema.ts";
 import { ACENTOS, dimensoes, faltandoNaFonte, tipoReal } from "./midia.ts";
 import { type AppId, type Contexto } from "./padrao.ts";
 import { ehProtegido, frequenciaPisca, resolver } from "./resolver.ts";
+import type { AoVivoEmPaineis } from "./aovivo.ts";
 import type { Disposicao } from "./layout.ts";
 import { ErroZip, LIMITES_ZIP, lerZip } from "./zip.ts";
 
@@ -258,12 +259,50 @@ export function validarArquivos(arquivos: Map<string, Uint8Array>, op: OpcoesVal
         if (v < 3 && !vistos.has(chave)) { vistos.add(chave); erro("CONTRASTE", `Ícone dos botões do player (${nomeBarra}) pouco visível (${onde}): contraste ${v.toFixed(1)}:1, mínimo 3:1`, `barras.${nomeBarra}.${parte}.icone`); }
       }
     }
+    // Pular abertura: é texto, então pede o mesmo contraste dos nomes. O herdado de `botoes` já foi conferido acima.
+    const pul = r.barras.filmes.pular;
+    const defPular = ["padrao", "filmes"].some((k) => {
+      const b = ((tema.barras ?? {}) as Record<string, Record<string, unknown>>)[k];
+      return !!b && typeof b === "object" && "pular" in b;
+    });
+    if (pul && defPular) {
+      for (const [parte, icone, corpo] of [["pular", pul.icone, pul.cor], ["pular.foco", pul.foco.icone, pul.foco.cor]] as const) {
+        if (!icone || !corpo) continue;
+        const v = piorContraste(icone, corpo, base);
+        const chave = `${parte}/${icone}/${JSON.stringify(corpo)}`;
+        if (v < 4.5 && !vistos.has(chave)) { vistos.add(chave); erro("CONTRASTE", `Nome do botão de pular pouco legível (${onde}): contraste ${v.toFixed(1)}:1, mínimo 4.5:1`, `barras.filmes.${parte}.icone`); }
+      }
+    }
     // Menu com fundo próprio: os nomes das abas precisam aparecer.
     const disp = (r.layout.menu as { disposicao: Disposicao | null }).disposicao;
     if (disp?.fundo && c.texto) {
       const v = piorContraste(c.texto, disp.fundo, base);
       const chave = `menu/${JSON.stringify(c.texto)}/${JSON.stringify(disp.fundo)}`;
       if (v < 4.5 && !vistos.has(chave)) { vistos.add(chave); erro("CONTRASTE", `Nomes do menu pouco legíveis (${onde}): contraste ${v.toFixed(1)}:1, mínimo 4.5:1`, "layout.menu.fundo"); }
+    }
+    // Ao vivo em painéis: o que se lê precisa aparecer sobre cada caixa.
+    const av = r.layout.aoVivo as AoVivoEmPaineis | null;
+    if (av) {
+      const sobre = (caixa: Cor, fundo: Cor): string => compor(corMedia(caixa), compor(corMedia(fundo), compor(base, "#000000FF")));
+      const pares: [string, string, Cor, string][] = [];
+      const { categorias, canais, programa } = av.paineis;
+      const solido = "#000000FF";
+      for (const [nome, p] of [["categorias", categorias], ["canais", canais], ["programa", programa]] as const) {
+        if (!p) continue;
+        pares.push([`título do painel ${nome}`, av.textos.titulo, p.fundo, base], [`texto secundário do painel ${nome}`, av.textos.secundario, p.fundo, base], [`destaque do painel ${nome}`, av.textos.destaque, p.fundo, base]);
+      }
+      if (categorias) for (const [q, e] of [["categoria", av.categoria], ["categoria.atual", av.categoria.atual], ["categoria.foco", av.categoria.foco]] as const) pares.push([q, e.texto, sobre(e.fundo, categorias.fundo), solido]);
+      if (canais) for (const [q, e] of [["canal", av.canal], ["canal.atual", av.canal.atual], ["canal.foco", av.canal.foco]] as const) pares.push([q, e.texto, sobre(e.fundo, canais.fundo), solido]);
+      for (const [q, texto, atras, chao] of pares) {
+        const v = piorContraste(texto, atras, chao);
+        const chave = `aoVivo/${q}/${texto}/${JSON.stringify(atras)}`;
+        if (v < 4.5 && !vistos.has(chave)) { vistos.add(chave); erro("CONTRASTE", `Ao vivo: ${q} pouco legível (${onde}): contraste ${v.toFixed(1)}:1, mínimo 4.5:1`, "layout.aoVivo"); }
+      }
+      const igual = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+      for (const [q, e] of [["categoria", av.categoria], ["canal", av.canal]] as const) {
+        const n = { fundo: e.fundo, borda: e.borda };
+        if (igual(n, { fundo: e.foco.fundo, borda: e.foco.borda }) && !vistos.has(`foco/${q}`)) { vistos.add(`foco/${q}`); erro("FOCO_INVISIVEL", `Ao vivo: ${q} em foco fica igual a parada; mude fundo ou borda de ${q}.foco`, `layout.aoVivo.${q}.foco`); }
+      }
     }
     const f = r.foco as { escala: number; borda: { largura: number }; brilho: { intensidade: number } };
     if (!(f.borda.largura >= 2 || f.escala >= 1.05 || f.brilho.intensidade >= 0.4)) {

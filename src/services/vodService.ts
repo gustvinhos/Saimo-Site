@@ -846,6 +846,9 @@ export interface Generos {
 
 let generosEmMemoria: Generos | null = null;
 
+/** Capa → imagem deitada, para os temas com cartão deitado (src/temas/fundos.ts). */
+export const fundosDeitados = () => arquivo('fundos.txt');
+
 export async function generos(): Promise<Generos> {
   sincronizar();
   if (generosEmMemoria) return generosEmMemoria;

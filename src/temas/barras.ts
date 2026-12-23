@@ -88,6 +88,40 @@ const BOTOES_DA_TV: Record<string, string> = {
   'player.episodios': 'episodes', 'player.legendas': 'subs', 'player.audio': 'audio', 'player.recomecar': 'inicio', 'menu.ajustes': 'settings',
 };
 
+/** "Pular abertura" (seção 13.5): corpo, letra, ícone, lugar e movimento. Só no site (Samsung/LG não têm o botão). */
+function pular(p: any, icones: any, urls: Record<string, string>): string[] {
+  const o: string[] = [];
+  const S = '.skip-intro-btn', C = '.skip-intro-container';
+  const v = icones?.['player.pular'];
+  const url = urls[typeof v === 'string' ? v : v?.arquivo];
+  if (url && p?.mostrarIcone !== false) {
+    o.push(`${S} svg{display:none !important}`, `${S}::before{content:"";display:block;width:1.5em;height:1.5em;` +
+      (typeof v === 'object' && v.colorido ? `background:url("${url}") center/contain no-repeat}`
+        : `background:currentColor;-webkit-mask:url("${url}") center/contain no-repeat;mask:url("${url}") center/contain no-repeat}`));
+  }
+  if (!p) return o;
+  const corpo = (x: any): string => (x.imagem && urls[x.imagem] ? `background:url("${urls[x.imagem]}") center/cover !important;` : x.cor ? `background:${css(x.cor)} !important;` : '');
+  const borda = (x: any): string => (x.largura > 0 ? `border:${x.largura}px solid ${x.cor} !important;` : '');
+  const halo = p.brilho.intensidade > 0 && p.brilho.raio > 0
+    ? `box-shadow:0 0 ${p.brilho.raio}px ${Math.round(p.brilho.raio / 4)}px ${p.brilho.cor.slice(0, 7)}${Math.round(p.brilho.intensidade * 255).toString(16).padStart(2, '0')} !important;` : '';
+  o.push(`${S}{${corpo(p)}${p.icone ? `color:${p.icone} !important;` : ''}${borda(p.borda)}${halo}` +
+    `${p.cantos === null ? '' : `border-radius:${p.cantos >= 99 ? '999px' : `${p.cantos}px`} !important;`}` +
+    `${p.tamanho !== 1 ? `font-size:${(0.92 * p.tamanho).toFixed(2)}rem !important;padding:${Math.round(10 * p.tamanho)}px ${Math.round(18 * p.tamanho)}px !important;` : ''}` +
+    `${p.animacao === 'nenhuma' ? '' : `animation:saimo-pular-${p.animacao} .9s ease-in-out infinite alternate;`}}`);
+  o.push(`${S}:hover,${S}:focus-visible,${S}.dpad-focused{background:${css(p.foco.cor)} !important;color:${p.foco.icone} !important;${borda(p.foco.borda)}}`);
+  if (!p.mostrarIcone) o.push(`${S} svg{display:none !important}`);
+  o.push('@keyframes saimo-pular-pulsar{to{transform:scale(1.06)}}', '@keyframes saimo-pular-respirar{to{opacity:.6}}');
+  if (p.lugar !== 'padrao' || p.margemLateral !== null || p.margemVertical !== null) {
+    const cima = p.lugar.indexOf('cima') === 0, lado = `${p.margemLateral ?? 24}px`, vao = p.margemVertical ?? 28;
+    // Embaixo e em cima, sai da frente dos controles e do título.
+    const x = /esquerda$/.test(p.lugar) ? `left:${lado};right:auto` : /centro$/.test(p.lugar) ? 'left:0;right:0;margin:0 auto;width:-moz-fit-content;width:fit-content' : `right:${lado};left:auto`;
+    for (const [classe, y] of [['sem-controles', vao], ['com-controles', Math.max(vao, cima ? 90 : 110)]] as const) {
+      o.push(`${C}.${classe}{${x};${cima ? `top:${y}px;bottom:auto` : `bottom:${y}px;top:auto`}}`);
+    }
+  }
+  return o;
+}
+
 /** Botões do player (seção 13.4) e os ícones `player.*` do tema. */
 function botoes(b: any, vivo: boolean, icones: any, urls: Record<string, string>, tv: boolean): string[] {
   const o: string[] = [];
@@ -281,6 +315,7 @@ export function montarBarras(tema: any, urls: Record<string, string>, tv = false
   }
   if (vivo?.personalizada) out.push(...cartaoAoVivo(vivo, urls, tema.materiais, tv));
   if (bs.filmes) out.push(...botoes(bs.filmes, false, icones, urls, tv));
+  if (bs.filmes && !tv) out.push(...pular(bs.filmes.pular, icones, urls));
   if (bs.aoVivo && !tv) out.push(...botoes(bs.aoVivo, true, icones, urls, false));
   if (enfeite) out.push(enfeite);
   estilo.textContent = out.join('\n');

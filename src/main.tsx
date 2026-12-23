@@ -16,6 +16,8 @@ import { adaptadorDoSite } from './conta/site'
 import { mostrarFalha, ProtecaoDeFalha } from './plataforma/falha'
 import { iniciarTema } from './plataforma/tema'
 import { iniciarTemaSaimo } from './temas/tela'
+import { usarFundosDe } from './temas/fundos'
+import { fundosDeitados } from './services/vodService'
 import { iniciarNovosEpisodios } from './services/novosEpisodios'
 import { aplicarEstiloDeLegenda } from './plataforma/legendaEstilo'
 
@@ -27,6 +29,7 @@ try {
   iniciarTv()
   iniciarBrilho()
   iniciarTema()
+  usarFundosDe(fundosDeitados)
   iniciarTemaSaimo('site')
   aplicarEstiloDeLegenda()
   iniciarTelemetria()

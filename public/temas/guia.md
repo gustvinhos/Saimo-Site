@@ -31,6 +31,8 @@ marcado abaixo; o resto é aceito no arquivo e ignorado até a atualização do 
 | Menu: ordem e esconder | sim | sim | sim | sim | só com `menu.lugar` |
 | Menu: textos e ícones próprios | sim | sim | sim | sim | só ícones |
 | **Cartões próprios** (proporção, largura, espaços, caixa, lugar do nome) | sim | sim | sim | sim | sim |
+| **Ordem das fileiras** (`layout.fileiras`) | sim | sim | sim | sim | sim |
+| **Ao vivo em painéis** (`layout.aoVivo`) | sim | sim | sim | sim | sim (ainda não visto no aparelho) |
 | Colunas da grade | sim | sim | só no site | só Windows/Linux | não (só tem fileiras) |
 | Grade em lista | sim | sim | só no site | só Windows/Linux | não |
 | **Barras de progresso** (`barras`) | sim | sim | sim | sim (Vega: só no player) | simples |
@@ -97,10 +99,14 @@ apps, mas só foram vistos em tela no TV Box e no site. Nada é desenhado por ci
 | Soltar o menu da borda (flutuante) | `layout.menu.flutuante` | 9.5 |
 | Mudar a ordem das abas ou esconder uma | `layout.menu.ordem`, `ocultar` | 9.5 |
 | Mudar tamanho e formato das capas | `layout.secoes.filmes`: `formato`, `proporcao`, `largura` | 9.3 |
+| Mudar a ordem das fileiras (por gênero, por tipo, do seu jeito) ou esconder alguma | `layout.fileiras` | 9.9 |
 | Escolher quantas colunas e o espaço entre elas | `colunas`, `espacamento`, `espacamentoLinhas` | 9.3 |
 | Pôr o nome sobre a capa, ou esconder | `mostrarTitulo` | 9.3 |
 | Moldura, fundo e sombra nos cartões | `cartao` | 9.8 |
 | Mudar os cartões de canal | `layout.secoes.aoVivo` | 9.3 e 9.7 |
+| Montar a tela Ao vivo em painéis (menu, categorias, canais, vídeo, programação) | `layout.aoVivo` | 9.11 |
+| Mudar a ordem, a largura ou esconder um painel do Ao vivo | `layout.aoVivo`: `ordem`, `larguras`, `programa` | 9.11 |
+| Mudar as linhas de canal e as categorias do Ao vivo | `layout.aoVivo`: `canal`, `categoria` | 9.11 |
 | Vidro, fosco, metal | `materiais` | 10 |
 | Neve, chuva, meteoros no fundo | `efeitosFundo` | 11 |
 | Efeito ao clicar num botão | `efeitosBotao` | 12 |
@@ -110,6 +116,7 @@ apps, mas só foram vistos em tela no TV Box e no site. Nada é desenhado por ci
 | Barra de progresso dos filmes e do ao vivo | `barras` | 13.3 |
 | Gorro, coroa ou aro nas fotos do elenco | `enfeites` | 12.7 |
 | Botões dos players (cor, forma, tamanho, ícones, foco) | `barras` › `botoes` e `icones` › `player.*` | 13.4 |
+| Botão "Pular abertura" | `barras` › `pular` | 13.5 |
 | Sons | `sons` | 14 |
 | Mudar só uma tela | `telas` | 15 |
 | Ser diferente na TV e no celular | `aparelhos` | 16 |
@@ -159,6 +166,7 @@ mexer naquilo.
 | 7 | Material | Quer efeito de **vidro (liquid glass)**? Em quê: tudo, menus, cartões, barras, botões, janelas | 10 |
 | 8a | Lugar do menu | Onde o menu fica: em cima, embaixo, à esquerda, à direita ou num canto? Preso à beirada ou flutuante (caixa solta)? Só ícones, só texto ou os dois? | 9.5 |
 | 8 | Layout | Para cada seção (Ao vivo, Filmes, Séries, Rádios, Busca…): cartões ou lista? Tamanho dos cartões, cantos arredondados, proporção da imagem, quantas colunas, espaço entre eles, nome embaixo ou por cima da capa, moldura | 9 |
+| 8c | Ao vivo | Lista de sempre ou **tela em painéis** (menu, categorias, canais, vídeo e programação, cada um na sua caixa)? Se painéis: em que ordem, qual some, cor, borda, brilho e cantos das caixas | 9.11 |
 | 9 | Efeito de fundo | Nenhum, ou: neve, chuva, meteoros, estrelas, bolhas, folhas, confete, vagalumes, corações, fogos de artifício, brasas, poeira, aurora, ou partícula própria (pedir imagem). Quantidade e velocidade | 11 |
 | 10 | Efeito de botão | Ao clicar/apertar OK: fogo, neve caindo, confete, faíscas, corações, onda, brilho… Em quais botões | 12 |
 | 10b | Acúmulo | Quer neve (ou areia, folhas…) se juntando em cima das capas, botões e menu, que cai ao clicar? Quanto e quão rápido | 12.6 |
@@ -327,11 +335,11 @@ Zipe o **conteúdo**, não a pasta. Dê só o nome das pastas que existem.
 2. **Não adicione o ícone/logo do Saimo** nem tente trocá-lo: não pode.
 3. **Neve acumulada (`acumulo`) fica em cima dos menus** quando `em` inclui `menu`. Use só
    em tema de neve; em tema espacial, deixe de fora.
-4. **No Windows/Linux o anel de foco é do app**; o bloco `foco` vale em TV Box, Mac,
-   iPhone, site e TVs. Não prometa borda girando no computador.
+4. **O bloco `foco` vale também no Windows/Linux** (cor, largura, brilho e aumento). No Roku
+   só a cor muda.
 5. **Mac e Windows não usam todas as chaves de texto** (ex.: saudações no Windows). O
    tema continua válido; só não aparece nesses apps.
-6. **Vídeo de fundo não roda em todo lugar** (tabela 2.2): Vega, Windows, Linux e Roku
+6. **Vídeo de fundo não roda em todo lugar** (tabela 2.2): Vega e Roku
    usam a imagem `fundo`; Fire OS, Samsung e LG só rodam o vídeo no Início e com 2 GB de
    memória. **Sempre ponha também uma imagem `fundo`.** O Roku ainda só pulsa nos botões.
 7. **Ao trocar de tema, nada do anterior pode ficar**: se o tema só muda cor, não
@@ -417,18 +425,20 @@ Legenda: **✅** completo · **🟡** parcial (com a alternativa indicada) · **
 | Recurso | TV Box | Celular | Fire OS | Vega | iPhone | Mac | Win | Linux | Roku | Samsung | LG | Site |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Cores, gradientes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡¹ | ✅ | ✅ | ✅ |
-| Fontes próprias | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Fontes próprias | ✅ | ✅ | ✅ | ❌²⁹ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Trocar textos | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Ícones (imagem própria) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Ícones Material pelo nome | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡² | ✅ | ✅ | ✅ |
 | Imagem de fundo | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Vídeo de fundo | ✅ | ✅ | 🟡³ | ❌⁴ | ✅ | ✅ | ❌⁴ | ❌⁴ | ❌⁴ | 🟡³ | 🟡³ | ✅ |
+| Vídeo de fundo | ✅ | ✅ | 🟡³ | ❌⁴ | ✅ | ✅ | ✅ | ✅ | ❌⁴ | 🟡³ | 🟡³ | ✅ |
 | Menu em outro lugar (`menu.lugar`) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡²⁰ | ✅ | ✅ | ✅ |
 | Cartões próprios (proporção, largura, espaços, caixa) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡²¹ | ✅ | ✅ | ✅ |
 | Colunas (`colunas`) e grade em lista | ✅ | 🟡²² | ✅ | ❌²³ | ✅ | ✅ | ✅ | ✅ | ❌²³ | ❌²³ | ❌²³ | ✅ |
 | Canais do Ao vivo em cartões | ❌²⁴ | ✅ | ❌²⁴ | ❌²⁴ | ✅ | ❌²⁴ | ❌²⁴ | ❌²⁴ | ❌²⁴ | ❌²⁴ | ❌²⁴ | ✅ |
+| Ao vivo em painéis (`layout.aoVivo`) | ✅ | 🟡³² | ✅ | ✅ | 🟡³² | ✅ | ✅ | ✅ | 🟡³³ | ✅ | ✅ | 🟡³² |
 | Barras de progresso (`barras`) | ✅ | ✅ | ✅ | 🟡²⁵ | ✅ | ✅ | ✅ | ✅ | 🟡²⁵ | ✅ | ✅ | ✅ |
 | Botões dos players (`barras` › `botoes`) | ✅ | ✅ | ✅ | 🟡²⁶ | ✅ | ✅ | ✅ | ✅ | 🟡²⁶ | ✅ | ✅ | ✅ |
+| Botão "Pular abertura" (`barras` › `pular`) | ✅ | ✅ | ✅ | ❌²⁸ | ✅ | ✅ | ✅ | ✅ | 🟡²⁸ | ❌²⁸ | ❌²⁸ | ✅ |
 | Enfeite nas fotos do elenco (`enfeites`) | ✅ | ✅ | ✅ | ❌²⁷ | ✅ | ✅ | ✅ | ✅ | 🟡²⁷ | ✅ | ✅ | ✅ |
 | Cantos, sombras, bordas | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡⁵ | ✅ | ✅ | ✅ |
 | Vidro líquido (desfoque real) | 🟡⁶ | 🟡⁶ | 🟡⁶ | 🟡⁷ | ✅⁸ | ✅⁸ | 🟡⁷ | 🟡⁷ | 🟡⁷ | 🟡⁹ | 🟡⁹ | ✅ |
@@ -437,9 +447,9 @@ Legenda: **✅** completo · **🟡** parcial (com a alternativa indicada) · **
 | Partícula com imagem própria | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡¹⁰ | ✅ | ✅ | ✅ |
 | Efeito ao clicar (fogo, neve…) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌¹² | 🟡¹¹ | 🟡¹¹ | ✅ |
 | Acúmulo (neve em cima dos itens) | ✅ | ✅ | ✅ | 🟡¹⁹ | ✅ | ✅ | 🟡¹⁹ | 🟡¹⁹ | 🟡¹⁹ | 🟡¹⁹ | 🟡¹⁹ | ✅ |
-| Efeito de foco (TV) | ✅ | — | ✅ | ✅ | — | — | — | — | 🟡¹³ | ✅ | ✅ | — |
+| Efeito de foco (TV) | ✅ | — | ✅ | ✅ | — | — | ✅ | ✅ | 🟡¹³ | ✅ | ✅ | — |
 | Transições de tela | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡¹⁴ | 🟡¹⁴ | 🟡¹⁴ | ✅ | ✅ | ✅ |
-| Sons de clique/foco | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡¹⁵ |
+| Sons de clique/foco | ✅ | ✅ | ✅ | ❌²⁹ | 🟡²⁹ | 🟡²⁹ | ✅ | ✅ | ❌²⁹ | ✅ | ✅ | 🟡¹⁵ |
 | Saimo Connect: controle no celular | — | ✅ | — | — | ✅ | — | — | — | — | — | — | — |
 | Saimo Connect: aviso/pareamento na TV | ✅ | — | ✅ | ✅ | — | — | — | — | 🟡¹⁸ | ✅ | ✅ | — |
 | Receber tema do celular pelo Connect | ✅ | — | ✅ | ✅ | — | — | — | — | ✅ | ✅ | ✅ | — |
@@ -455,13 +465,14 @@ Legenda: **✅** completo · **🟡** parcial (com a alternativa indicada) · **
 3. **Fire OS, Samsung, LG:** vídeo de fundo só na tela Início e só em aparelhos com 2 GB de
    memória ou mais. Nos outros, usa a imagem `fundo` (obrigatório ter uma) — mesmo caso
    dos aparelhos com pouca memória no TV Box.
-4. **Vega, Windows, Linux, Roku:** sem vídeo de fundo. Usa a imagem `fundo`.
+4. **Vega, Roku:** sem vídeo de fundo. Usa a imagem `fundo`.
 5. **Roku:** cantos arredondados vêm de máscara pronta (4, 8, 12, 16, 24 px: usa o mais
    perto); sem sombra; borda só reta ou arredondada pela mesma máscara.
 6. **Android (TV Box, celular, Fire OS):** desfoque real só no Android 12 ou mais novo.
    Antes disso (a maioria dos TV Box), o vidro vira **vidro fosco simulado**: cor
    translúcida + brilho na borda + leve granulado. Parece vidro, sem desfocar o fundo.
-7. **Vega, Windows, Linux, Roku:** sempre vidro fosco simulado (nota 6).
+7. **Vega, Roku:** sempre vidro fosco simulado (nota 6). **Windows, Linux:** o vidro mostra a
+   imagem de fundo do tema já borrada; não borra as capas que passam por trás.
 8. **iPhone e Mac:** no iOS/macOS 26 ou mais novo usa o **Liquid Glass nativo** da Apple
    (refração real). Em versões anteriores, desfoque comum (material translúcido).
 9. **Samsung e LG:** desfoque real só em TVs de 2021 em diante (navegador com
@@ -473,8 +484,7 @@ Legenda: **✅** completo · **🟡** parcial (com a alternativa indicada) · **
     (glow).
 12. **Roku: botões não aceitam efeitos** (fogo, neve, confete ao clicar). O botão só dá um
     **pulso de cor** (aumenta e volta, na cor `primaria`).
-13. **Roku:** foco aceita aumentar, cor da borda e cor de fundo. Sem brilho animado nem
-    pulsar.
+13. **Roku:** do foco vale só a cor da borda. Sem aumentar, brilho nem pulsar.
 14. **Windows, Linux, Roku:** transições trocadas por esmaecer (fade) simples.
 15. **Site:** o navegador só toca som depois do primeiro clique da pessoa na página.
 16. **Roku:** a abertura do canal (splash) é fixa pela loja do Roku. A imagem do tema
@@ -487,7 +497,8 @@ Legenda: **✅** completo · **🟡** parcial (com a alternativa indicada) · **
     clicar, mas os flocos do fundo não pousam (`pousar` = 0). Samsung/LG de 2020 em
     diante pousam normalmente.
 
-20. **Roku:** o menu fica no topo na tela Ao vivo (a janela do vídeo tem lugar fixo). A caixa
+20. **Roku:** o menu fica no topo na tela Ao vivo (a janela do vídeo tem lugar fixo), menos com
+    `layout.aoVivo` em painéis: aí o menu é o painel `menu`. A caixa
     tem um só raio de canto pronto (`cantos` menor que 4 = reta) e gradiente vira a primeira cor.
 21. **Roku:** cantos são retos (`cantos` menor que 3), os de sempre ou `circulo`; sem sombra;
     o véu de `mostrarTitulo: "sobre"` é liso, sem degradê.
@@ -495,7 +506,8 @@ Legenda: **✅** completo · **🟡** parcial (com a alternativa indicada) · **
     ("Ver tudo") e no Ao vivo em cartões, até 4.
 23. **Vega, Roku, Samsung, LG:** esses apps só têm fileiras, não têm grade: `colunas` e
     `modo: "lista"` não mudam nada. Proporção, largura, espaços e caixa valem.
-24. Nesses apps a lista do Ao vivo fica ao lado do vídeo e continua em linhas. Os **cartões de
+24. Nesses apps a lista do Ao vivo fica ao lado do vídeo e continua em linhas (para mudá-la, use
+    `layout.aoVivo`, 9.11). Os **cartões de
     canal** do Início e dos Favoritos seguem as medidas de `aoVivo`.
 25. **Vega:** a barra aparece no player de filmes e séries; no Ao vivo valem o `painel` atrás do
     cartão do canal e o `selo`. **Roku:** cor, altura, borda, marcador (`circulo`, `quadrado`,
@@ -503,6 +515,18 @@ Legenda: **✅** completo · **🟡** parcial (com a alternativa indicada) · **
     primeira figura parada; sem brilho, animação nem efeito na ponta.
 26. **Roku e Vega:** não há fileira de botões no player; muda só o ícone de tocar/pausar (13.4).
 27. **Vega:** a tela de detalhes não mostra o elenco. **Roku:** o enfeite não gira.
+28. **Samsung, LG, Vega:** ainda não têm o botão na tela. **Roku:** cor, borda, nome, tamanho e lugar;
+    sem imagem, halo nem movimento, e o canto é sempre o de pílula.
+29. **Vega:** sem fontes próprias e sem sons. **Roku:** sem sons. **iPhone, Mac:** só o som de clique.
+30. **Leitura garantida:** janelas (sinopse, menus, avisos) têm sempre uma base opaca, mesmo com
+    material `vidroLiquido` ou `transparente`. No Roku, fora do Início, a imagem de fundo é
+    escurecida até sobrar 35% dela, contando o `escurecer` do tema.
+31. **Capas deitadas:** com proporção larga nos `filmes` (1,2 ou mais), os apps trocam a capa em pé
+    pela imagem deitada do título. Título sem imagem deitada continua com a capa, cortada.
+32. **Tela em pé (celular, site estreito):** não cabem cinco colunas. Vídeo, categorias e canais ficam
+    um embaixo do outro, cada um com a caixa do seu painel; borda e cantos pela metade. Com o celular
+    deitado, os painéis abrem inteiros sobre o player pelo botão **Canais**.
+33. **Roku:** gradiente e brilho viram imagem feita na hora; os cantos usam a máscara mais perto (nota 5).
 
 > **Para a IA:** sempre que o usuário escolher algo com 🟡 ou ❌, diga em uma frase o que
 > aparece no lugar. Exemplo: *"No Roku os botões não aceitam efeitos; lá o botão só pisca
@@ -1116,7 +1140,34 @@ A moldura em volta do cartão inteiro (imagem e nome):
 | `preenchimento` | 0–24: distância entre a moldura e a imagem |
 | `sombra` | `nenhuma`, `leve`, `media`, `forte` |
 
-### 9.9 Interfaces prontas para copiar
+### 9.9 Ordem das fileiras (`fileiras`)
+
+Organiza as fileiras do Início e do On Demand por tipo, por gênero ou na ordem que você preferir:
+
+```json
+"layout": {
+  "fileiras": {
+    "ordem": ["continuar", "terror", "emAlta", "animes"],
+    "organizar": "genero",
+    "ocultar": ["kids"]
+  }
+}
+```
+
+| Campo | Valores | O que faz |
+|---|---|---|
+| `organizar` | `tipo`, `genero`, `novidades` | Ordem pronta. `tipo`: Filmes, Séries, Animes, Doramas, Novelas, Kids e depois o resto. `genero`: as fileiras de gênero logo depois de Continuar e Favoritos. `novidades`: Lançamentos e Em alta primeiro |
+| `ordem` | lista | Sua ordem. Aceita os grupos abaixo e o **nome** de uma fileira (`"Em alta"`, `"Filmes de ação"` ou só `"ação"`; acento e maiúscula não importam). Com `organizar` junto, a sua lista vem primeiro |
+| `ocultar` | lista | Fileiras que somem, pelos mesmos nomes. Categorias, Filtros e Explorar não somem: são o caminho para o acervo inteiro |
+
+Grupos: `continuar`, `favoritos`, `aoVivo`, `categorias`, `filtros`, `explorar`, `colecoes`, `emAlta`,
+`lancamentos`, `filmes`, `series`, `animes`, `doramas`, `novelas`, `kids`, `generos` (as de gênero e
+as que não são de nenhum outro grupo, como as dos addons).
+
+O que o tema não cita vem depois, na ordem de sempre. No Roku, Categorias e Filtros ficam sempre no
+alto do On Demand; no iPhone, o carrossel e Continuar assistindo ficam no alto.
+
+### 9.10 Interfaces prontas para copiar
 
 **Cinema:** menu solto embaixo, capas deitadas grandes, nome só no foco.
 
@@ -1144,6 +1195,216 @@ A moldura em volta do cartão inteiro (imagem e nome):
   "secoes": { "filmes": { "formato": "circulo", "espacamento": 20, "alinharTitulo": "centro" }, "aoVivo": { "formato": "circulo" } }
 }
 ```
+
+### 9.11 Ao vivo em painéis (`aoVivo`)
+
+Troca a tela Ao vivo por caixas separadas, cada uma no seu lugar. Quem está vendo um canal em tela
+cheia aperta **esquerda** no controle e a tela inteira vira isto, com o canal tocando na janela:
+
+```
+┌──┐┌──────────┐┌─────────────────┐┌──────────────┐
+│  ││TV AO VIVO││Todos os canais  ││              │
+│m ││          ││                 ││    vídeo     │
+│e ││categorias││ 1 [logo] Canal  ││              │
+│n ││          ││   programa ▬▬▬  │└──────────────┘
+│u ││          ││ 2 [logo] Canal  │┌──────────────┐
+│  ││          ││   programa ▬▬   ││   programa   │
+└──┘└──────────┘└─────────────────┘└──────────────┘
+```
+
+Para ligar basta `"formato": "paineis"`; todo o resto tem valor de fábrica e usa as cores do tema.
+Sem `aoVivo`, ou com `"formato": "padrao"`, fica a tela de sempre.
+
+```json
+"layout": { "aoVivo": { "formato": "paineis" } }
+```
+
+**Medidas:** pontos de uma TV de **960×540** (1 ponto = 2 pixels em Full HD). Larguras em **% da tela**.
+
+**Onde fica cada caixa**
+
+| Campo | Valores | O que faz |
+|---|---|---|
+| `ordem` | lista com `menu`, `categorias`, `canais`, `video` | Colunas da esquerda para a direita. Coluna fora da lista **some**. `canais` e `video` sempre existem: se faltarem, vão para o fim |
+| `margem` | 0–48 (10) | Distância até a beirada da tela |
+| `espaco` | 0–32 (8) | Vão entre as caixas |
+| `larguras` | `menu` 3–20 (5), `categorias` 10–32 (18), `canais` 20–55 (34) | O vídeo fica com o que sobra, nunca menos de 30% da tela: se não couber, as outras encolhem por igual |
+| `alturaVideo` | 25–100 (em %) | Sem ele, a caixa do vídeo é 16:9. A imagem fica sempre em 16:9, sem distorcer |
+| `programa` | `embaixo`, `em-cima`, `oculto` | Onde fica a caixa da programação em relação ao vídeo |
+
+Menu com `larguras.menu` de **12 ou mais** mostra ícone e nome; mais fino, só ícones.
+
+**A aparência das caixas:** `painel` vale para todas; `paineis` muda só uma (`menu`, `categorias`,
+`canais`, `video`, `programa`), campo por campo.
+
+| Campo | Valores | O que faz |
+|---|---|---|
+| `fundo` | cor ou gradiente (`@superficie`) | Cor da caixa |
+| `brilho` | 0–100 (0) | Reflexo de vidro na diagonal, no canto de cima à esquerda |
+| `borda` | `largura` 0–6 (1), `cor` (`@borda`) | Contorno |
+| `cantos` | 0–40 (14) | Arredondado |
+
+**As categorias (`categoria`) e as linhas de canal (`canal`)**
+
+| Campo | `categoria` | `canal` |
+|---|---|---|
+| `altura` | 20–60 (30) | 40–120 (62) |
+| `espaco` | 0–20 (6) | 0–20 (3) |
+| `tamanho` (letra) | 10–24 (14) | 12–28 (18) |
+| `cantos` | 0–40 (15) | 0–40 (12) |
+| `alinhar` | `inicio`, `centro`, `fim` | — |
+| `logo` | — | `fundo`, `cantos` 0–40 (9): a caixinha do logo |
+| `ocultar` | — | lista com `numero`, `logo`, `programa`, `progresso`, `grupo` |
+| `fundo`, `texto`, `borda` | item parado | item parado |
+| `atual` | a categoria aberta | o canal que está tocando |
+| `foco` | o item em que o controle está | o mesmo |
+
+`atual` e `foco` aceitam `fundo`, `texto` e `borda`. `grupo` é o nome da categoria em cima do nome do
+canal; aparece só na linha em foco.
+
+**Escritos**
+
+| Campo | Valores | O que faz |
+|---|---|---|
+| `textos` | `titulo`, `secundario`, `destaque` | Cores dos títulos; dos números, programas e dicas; e do canal, das barras e do grupo |
+| `titulos` | true/false (true) | "TV AO VIVO", "Categorias" e "Todos os canais" |
+| `contador` | true/false (true) | Canal atual e total, no alto da lista |
+| `dicas` | true/false (true) | As frases no pé de cada caixa |
+
+Para trocar as palavras, use `textos` do tema (seção 6) com as chaves `aovivo.painel`,
+`aovivo.categorias`, `aovivo.todosOsCanais`, `aovivo.aSeguir`, `aovivo.guiaDaTela`,
+`aovivo.dicaCategorias`, `aovivo.dicaCanais` e `aovivo.dicaPrograma` (22.4). Os ícones do menu são os
+`menu.*` da seção 23.1; a ordem e o que some no menu vêm de `layout.menu` (9.5).
+
+**Como se usa em cada aparelho**
+
+| Aparelho | Abrir | Andar | Fechar |
+|---|---|---|---|
+| TV Box, Fire TV, Vega, Samsung, LG, Roku | esquerda, com o canal em tela cheia | setas; os lados trocam de caixa | passar da última caixa para o lado do vídeo, ou voltar |
+| Windows, Linux, Mac | seta esquerda, ou o botão da lista | setas e Enter, ou o mouse | Esc, ou clicar no vídeo |
+| Celular deitado | botão **Canais** no player | toque | tocar no vídeo |
+| Celular em pé, site estreito | a própria aba Ao vivo | toque | — |
+
+**Receita pronta: painel azul com reflexo.** O tema completo está em
+[`painel-azul.saimo`](painel-azul.saimo). Copie as cores e o `aoVivo` e troque o que quiser:
+
+```json
+"cores": {
+  "primaria": "#38BDF8",
+  "primariaTexto": "#04121F",
+  "fundo": "#030B1A",
+  "superficie": "#0A1F40",
+  "superficieAlta": "#12305E",
+  "texto": "#FFFFFF",
+  "textoSecundario": "#B4C6E0",
+  "foco": "#38BDF8",
+  "borda": "#8FC4FF55",
+  "progresso": "#38BDF8"
+}
+```
+
+```json
+"layout": { "aoVivo": {
+  "formato": "paineis",
+  "ordem": [
+    "menu",
+    "categorias",
+    "canais",
+    "video"
+  ],
+  "margem": 9,
+  "espaco": 7,
+  "larguras": {
+    "menu": 4.8,
+    "categorias": 17.5,
+    "canais": 34.5
+  },
+  "painel": {
+    "fundo": {
+      "gradiente": [
+        "#123A73",
+        "#071731"
+      ],
+      "angulo": 60
+    },
+    "brilho": 20,
+    "borda": {
+      "largura": 1,
+      "cor": "#8FC4FF55"
+    },
+    "cantos": 16
+  },
+  "paineis": {
+    "video": {
+      "borda": {
+        "largura": 2,
+        "cor": "#8FC4FF88"
+      },
+      "cantos": 18
+    }
+  },
+  "categoria": {
+    "altura": 31,
+    "espaco": 6,
+    "tamanho": 14,
+    "cantos": 16,
+    "fundo": "#FFFFFF14",
+    "atual": {
+      "fundo": "#38BDF82E",
+      "texto": "#6FD3FF"
+    },
+    "foco": {
+      "fundo": "#FFFFFF33",
+      "borda": {
+        "largura": 2,
+        "cor": "#38BDF8"
+      }
+    }
+  },
+  "canal": {
+    "altura": 66,
+    "espaco": 3,
+    "cantos": 14,
+    "logo": {
+      "fundo": "#FFFFFF1F",
+      "cantos": 10
+    },
+    "atual": {
+      "fundo": "#FFFFFF14"
+    },
+    "foco": {
+      "fundo": "#FFFFFF2E",
+      "borda": {
+        "largura": 2.5,
+        "cor": "#38BDF8"
+      }
+    }
+  },
+  "textos": {
+    "destaque": "#5CCBFF"
+  }
+} }
+```
+
+**Outras montagens**
+
+```json
+"aoVivo": { "formato": "paineis", "ordem": ["video", "canais", "categorias"], "programa": "em-cima" }
+```
+
+Vídeo à esquerda, listas à direita, sem menu, programação em cima do vídeo.
+
+```json
+"aoVivo": { "formato": "paineis", "ordem": ["canais", "video"], "larguras": { "canais": 40 }, "programa": "oculto",
+  "margem": 0, "espaco": 0, "painel": { "cantos": 0, "borda": { "largura": 0 } },
+  "canal": { "altura": 44, "ocultar": ["numero", "progresso"] } }
+```
+
+Só lista e vídeo, colados nas beiradas, linhas baixas.
+
+> **Para a IA:** se o usuário mandar uma **foto** de uma tela assim, conte as caixas da esquerda para a
+> direita (`ordem`), meça a largura de cada uma em % (`larguras`), veja o vão e a margem, e tire da foto o
+> gradiente, a borda, o arredondado e se há reflexo (`brilho`). Comece pela receita acima e ajuste.
 
 ---
 
@@ -1679,6 +1940,36 @@ a do app.
 tocar/pausar (`principal` e `player.play`/`player.pausa`) e, no Roku, o botão de pular a abertura. O
 Roku não faz degradê (usa a primeira cor) nem halo. Nos outros apps vale tudo. Botões sobre o vídeo não usam vidro
 nas TVs: escolha `cor` com transparência (`#7F1420E6`).
+
+### 13.5 Botão "Pular abertura" (`barras` › `pular`)
+
+O botão que aparece sozinho no filme ou na série (*Pular abertura*, *Pular recapitulação*, *Pular
+prévia*). Fica em `barras.filmes.pular` (ou `barras.padrao.pular`).
+
+```json
+"barras": { "filmes": { "pular": {
+  "cor": { "gradiente": ["#7F1420", "#3B0A12"], "angulo": 90 }, "icone": "#FFF7E6",
+  "cantos": 12, "tamanho": 1.2,
+  "borda": { "largura": 2, "cor": "#FBBF24" }, "brilho": { "cor": "#FBBF24", "raio": 14, "intensidade": 0.6 },
+  "foco": { "cor": "#FBBF24", "icone": "#3A1A00" },
+  "lugar": "baixo-esquerda", "margemLateral": 60, "margemVertical": 40, "animacao": "respirar"
+} } },
+"icones": { "player.pular": { "arquivo": "icones/treno.png", "colorido": true } },
+"textos": { "player.pularAbertura": "Pular para o Natal" }
+```
+
+| Campo | Valores |
+|---|---|
+| `cor`, `imagem`, `icone`, `cantos`, `tamanho`, `borda`, `brilho`, `foco` | iguais aos de `botoes` (13.4); `icone` é a cor do ícone **e do nome** |
+| `mostrarIcone` | `false` deixa só o nome |
+| `lugar` | `padrao` (o de cada app), `baixo-esquerda`, `baixo-centro`, `baixo-direita`, `cima-esquerda`, `cima-centro` ou `cima-direita` |
+| `margemLateral`, `margemVertical` | distância da borda da tela, 0–200 e 0–300. Embaixo, sobe sozinho quando os controles aparecem |
+| `animacao` | `nenhuma`, `pulsar` (o tamanho) ou `respirar` (a transparência). 🟡 Roku e aparelhos fracos: parado |
+
+O nome é o texto `player.pularAbertura`, `player.pularRecap` e `player.pularPrevia` (seção 6), e o
+desenho é o ícone `player.pular` (seção 7). Sem o bloco `pular`, o botão veste o mesmo de `botoes`; sem
+nenhum dos dois, fica como sempre foi. O nome precisa de contraste 4.5:1 sobre a `cor`, também no foco.
+Samsung, LG e Fire TV Vega ainda não têm esse botão (nas TVs, Ajustes > Pular aberturas automaticamente).
 
 ---
 
@@ -2219,6 +2510,12 @@ Formato das chaves: `grupo.nome`. A coluna **máx.** é o número máximo de car
 | `aovivo.fontes` | Fontes | 16 | |
 | `aovivo.trocarFonte` | Trocar fonte | 20 | |
 | `aovivo.canais` | plural: 1 canal / {n} canais | 20 | `{n}` |
+| `aovivo.painel` | TV AO VIVO | 20 | |
+| `aovivo.todosOsCanais` | Todos os canais | 26 | |
+| `aovivo.guiaDaTela` | GUIA DE PROGRAMAÇÃO · EPG | 40 | |
+| `aovivo.dicaCategorias` | OK selecionar · VOLTAR fechar | 60 | |
+| `aovivo.dicaCanais` | OK assistir · VOLTAR fechar | 80 | |
+| `aovivo.dicaPrograma` | OK reproduzir · VOLTAR tela cheia | 80 | |
 | `guia.titulo` | Guia de TV | 20 | |
 | `guia.lembrar` | Lembrar | 14 | |
 | `guia.lembrete` | {programa} começa em {tempo} | 60 | `{programa}`, `{tempo}` |
@@ -2418,6 +2715,7 @@ Chave do ícone → ícone Material padrão (nome em fonts.google.com/icons).
 | `player.avancar` | `forward_10` |
 | `player.voltar` | `replay_10` |
 | `player.proximo` | `skip_next` |
+| `player.pular` | `skip_next` |
 | `player.anterior` | `skip_previous` |
 | `player.legendas` | `closed_caption` |
 | `player.audio` | `audiotrack` |
@@ -2634,6 +2932,15 @@ de imagens, contraste e partículas por tela são conferidos pelo validador do S
       "cantos": { "type": "number", "minimum": 0, "maximum": 32 },
       "altura": { "enum": ["baixa", "media", "alta"] },
       "separador": { "enum": ["linha", "espaco", "nenhum"] } } },
+    "bordaLarga": { "type": "object", "properties": {
+      "largura": { "type": "number", "minimum": 0, "maximum": 6 }, "cor": { "$ref": "#/$defs/cor" } } },
+    "estado": { "type": "object", "properties": {
+      "fundo": { "$ref": "#/$defs/corOuGradiente" }, "texto": { "$ref": "#/$defs/cor" }, "borda": { "$ref": "#/$defs/bordaLarga" } } },
+    "painel": { "type": "object", "properties": {
+      "fundo": { "$ref": "#/$defs/corOuGradiente" },
+      "brilho": { "type": "number", "minimum": 0, "maximum": 100 },
+      "borda": { "$ref": "#/$defs/bordaLarga" },
+      "cantos": { "type": "number", "minimum": 0, "maximum": 40 } } },
     "layout": { "type": "object", "properties": {
       "formaPadrao": { "type": "object", "properties": {
         "cantos": { "type": "number", "minimum": 0, "maximum": 32 },
@@ -2657,6 +2964,46 @@ de imagens, contraste e partículas por tela são conferidos pelo validador do S
         "recolhido": { "type": "boolean" },
         "ordem": { "type": "array", "items": { "type": "string" } },
         "ocultar": { "type": "array", "items": { "not": { "enum": ["ajustes", "temas"] } } } } },
+      "fileiras": { "type": "object", "properties": {
+        "organizar": { "enum": ["tipo", "genero", "novidades"] },
+        "ordem": { "type": "array", "maxItems": 40, "items": { "type": "string", "maxLength": 60 } },
+        "ocultar": { "type": "array", "maxItems": 40, "items": { "type": "string", "maxLength": 60 } } } },
+      "aoVivo": { "type": "object", "properties": {
+        "formato": { "enum": ["padrao", "paineis"] },
+        "ordem": { "type": "array", "maxItems": 4, "uniqueItems": true, "items": { "enum": ["menu", "categorias", "canais", "video"] } },
+        "margem": { "type": "number", "minimum": 0, "maximum": 48 },
+        "espaco": { "type": "number", "minimum": 0, "maximum": 32 },
+        "larguras": { "type": "object", "properties": {
+          "menu": { "type": "number", "minimum": 3, "maximum": 20 },
+          "categorias": { "type": "number", "minimum": 10, "maximum": 32 },
+          "canais": { "type": "number", "minimum": 20, "maximum": 55 } } },
+        "alturaVideo": { "type": "number", "minimum": 25, "maximum": 100 },
+        "programa": { "enum": ["embaixo", "em-cima", "oculto"] },
+        "painel": { "$ref": "#/$defs/painel" },
+        "paineis": { "type": "object", "additionalProperties": false, "properties": {
+          "menu": { "$ref": "#/$defs/painel" }, "categorias": { "$ref": "#/$defs/painel" }, "canais": { "$ref": "#/$defs/painel" },
+          "video": { "$ref": "#/$defs/painel" }, "programa": { "$ref": "#/$defs/painel" } } },
+        "categoria": { "type": "object", "properties": {
+          "altura": { "type": "number", "minimum": 20, "maximum": 60 },
+          "espaco": { "type": "number", "minimum": 0, "maximum": 20 },
+          "tamanho": { "type": "number", "minimum": 10, "maximum": 24 },
+          "cantos": { "type": "number", "minimum": 0, "maximum": 40 },
+          "alinhar": { "enum": ["inicio", "centro", "fim"] },
+          "fundo": { "$ref": "#/$defs/corOuGradiente" }, "texto": { "$ref": "#/$defs/cor" }, "borda": { "$ref": "#/$defs/bordaLarga" },
+          "atual": { "$ref": "#/$defs/estado" }, "foco": { "$ref": "#/$defs/estado" } } },
+        "canal": { "type": "object", "properties": {
+          "altura": { "type": "number", "minimum": 40, "maximum": 120 },
+          "espaco": { "type": "number", "minimum": 0, "maximum": 20 },
+          "tamanho": { "type": "number", "minimum": 12, "maximum": 28 },
+          "cantos": { "type": "number", "minimum": 0, "maximum": 40 },
+          "logo": { "type": "object", "properties": {
+            "fundo": { "$ref": "#/$defs/corOuGradiente" }, "cantos": { "type": "number", "minimum": 0, "maximum": 40 } } },
+          "ocultar": { "type": "array", "items": { "enum": ["numero", "logo", "programa", "progresso", "grupo"] } },
+          "fundo": { "$ref": "#/$defs/corOuGradiente" }, "texto": { "$ref": "#/$defs/cor" }, "borda": { "$ref": "#/$defs/bordaLarga" },
+          "atual": { "$ref": "#/$defs/estado" }, "foco": { "$ref": "#/$defs/estado" } } },
+        "textos": { "type": "object", "properties": {
+          "titulo": { "$ref": "#/$defs/cor" }, "secundario": { "$ref": "#/$defs/cor" }, "destaque": { "$ref": "#/$defs/cor" } } },
+        "titulos": { "type": "boolean" }, "contador": { "type": "boolean" }, "dicas": { "type": "boolean" } } },
       "densidade": { "enum": ["compacta", "confortavel", "espacosa"] } } },
     "materiais": { "type": "object", "properties": {
       "aplicar": { "type": "object", "additionalProperties": { "type": "string" } } },
@@ -2769,6 +3116,19 @@ de imagens, contraste e partículas por tela são conferidos pelo validador do S
         "principal": { "type": "object", "properties": { "cor": { "$ref": "#/$defs/corOuGradiente" }, "imagem": { "$ref": "#/$defs/arquivo" }, "icone": { "$ref": "#/$defs/cor" },
           "tamanho": { "type": "number", "minimum": 0.7, "maximum": 2 },
           "borda": { "type": "object", "properties": { "largura": { "type": "number", "minimum": 0, "maximum": 4 }, "cor": { "$ref": "#/$defs/cor" } } } } }
+      } },
+      "pular": { "type": "object", "properties": {
+        "cor": { "$ref": "#/$defs/corOuGradiente" }, "imagem": { "$ref": "#/$defs/arquivo" }, "icone": { "$ref": "#/$defs/cor" },
+        "cantos": { "anyOf": [{ "enum": ["redondo", "reto"] }, { "type": "number", "minimum": 0, "maximum": 40 }] },
+        "tamanho": { "type": "number", "minimum": 0.7, "maximum": 1.6 },
+        "borda": { "type": "object", "properties": { "largura": { "type": "number", "minimum": 0, "maximum": 4 }, "cor": { "$ref": "#/$defs/cor" } } },
+        "brilho": { "type": "object", "properties": { "cor": { "$ref": "#/$defs/cor" }, "raio": { "type": "number", "minimum": 0, "maximum": 30 }, "intensidade": { "type": "number", "minimum": 0, "maximum": 1 } } },
+        "foco": { "type": "object", "properties": { "cor": { "$ref": "#/$defs/corOuGradiente" }, "icone": { "$ref": "#/$defs/cor" },
+          "borda": { "type": "object", "properties": { "largura": { "type": "number", "minimum": 0, "maximum": 4 }, "cor": { "$ref": "#/$defs/cor" } } } } },
+        "mostrarIcone": { "type": "boolean" },
+        "lugar": { "enum": ["padrao", "baixo-esquerda", "baixo-centro", "baixo-direita", "cima-esquerda", "cima-centro", "cima-direita"] },
+        "margemLateral": { "type": "number", "minimum": 0, "maximum": 200 }, "margemVertical": { "type": "number", "minimum": 0, "maximum": 300 },
+        "animacao": { "enum": ["nenhuma", "pulsar", "respirar"] }
       } },
       "selo": { "type": "object", "properties": {
         "forma": { "enum": ["pilula", "ponto", "nenhum"] },

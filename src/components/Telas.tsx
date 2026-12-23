@@ -62,7 +62,7 @@ export function Fileira({ titulo, children, aoVerTodos, rotuloVerTodos = 'Ver to
     trilho.current?.scrollBy({ left: sentido * trilho.current.clientWidth * 0.85, behavior: 'smooth' });
 
   return (
-    <section className="fileira">
+    <section className="fileira" data-fileira={titulo}>
       <header>
         <h2>{titulo}</h2>
         {aoVerTodos && <button className="fileira-ver" onClick={aoVerTodos}>{rotuloVerTodos} ›</button>}
