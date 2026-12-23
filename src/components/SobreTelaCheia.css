@@ -1,0 +1,6 @@
+/* Sem caixa própria: não entra no layout do player. O cursor volta a aparecer,
+   porque o player o esconde junto com os controles. */
+.sobre-tela-cheia {
+  display: contents;
+  cursor: default;
+}

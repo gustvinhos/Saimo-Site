@@ -17,6 +17,8 @@ import { useDpad } from '../contexts/dpadContexto';
 export function useControleTv(o: {
   ativo: boolean;
   painelAberto: boolean;
+  /** Guia de programação aberto: as teclas são dele, não do player por trás. */
+  guiaAberto: boolean;
   controlesVisiveis: boolean;
   abrirPainel: () => void;
   fecharPainel: () => void;
@@ -104,7 +106,7 @@ export function useControleTv(o: {
           if (linha) { consumir(); setFocus(linha); return; }
         }
       }
-      if (s.painelAberto) return; // aí o D-pad cuida
+      if (s.painelAberto || s.guiaAberto) return; // aí o D-pad cuida
       // Controles à vista com um botão deles em foco: as setas andam entre os
       // botões. Sem botão em foco (na LG o ponteiro do Magic Remote deixa os
       // controles sempre à vista), vale o padrão do ao vivo abaixo.

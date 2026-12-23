@@ -1,5 +1,6 @@
 import { useState, useMemo, useRef, useEffect, useCallback, useSyncExternalStore, memo } from 'react';
 import { aoMudarPaineis, paineisAoVivo } from '../temas/aovivo';
+import { useElementoEmTelaCheia } from '../hooks/useTelaCheia';
 import type { Channel } from '../types/channel';
 import { categoryOrder } from '../data/categorias';
 import { ChannelIcon } from './ChannelIcon';
@@ -106,11 +107,15 @@ const LinhaDeCanal = memo(function LinhaDeCanal({
   );
 });
 
-/** O tema só monta painéis em janela larga; estreita, fica a lista de sempre. */
+/**
+ * O tema só monta painéis em janela larga; estreita, fica a lista de sempre. Em
+ * tela cheia também: o vídeo ocupa tudo, sem a moldura que os painéis esperam.
+ */
 function usePaineis() {
   const tema = useSyncExternalStore(aoMudarPaineis, paineisAoVivo);
   const larga = useSyncExternalStore((f) => { window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, () => window.innerWidth > 768);
-  return larga ? tema : null;
+  const emTelaCheia = !!useElementoEmTelaCheia();
+  return larga && !emTelaCheia ? tema : null;
 }
 
 const hora = (d: Date) => d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });

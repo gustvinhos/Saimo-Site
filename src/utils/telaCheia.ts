@@ -27,6 +27,16 @@ export function elementoEmTelaCheia(): Element | null {
   return document.fullscreenElement ?? doc().webkitFullscreenElement ?? null;
 }
 
+/**
+ * Onde pôr o que aparece por cima do vídeo em tela cheia: o navegador só
+ * desenha o elemento em tela cheia e o que há dentro dele. `null` fora dela, e
+ * também no player nativo, porque um <video> não desenha filhos.
+ */
+export function lugarDasCamadas(): Element | null {
+  const el = elementoEmTelaCheia();
+  return el?.tagName === 'VIDEO' ? null : el;
+}
+
 /** Eventos de entrar e sair da tela cheia, com ou sem prefixo. */
 export const EVENTOS_TELA_CHEIA = ['fullscreenchange', 'webkitfullscreenchange'] as const;
 

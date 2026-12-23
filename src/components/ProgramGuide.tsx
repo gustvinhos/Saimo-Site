@@ -21,6 +21,7 @@ import {
 } from '../services/epgService';
 import { normalise } from '../utils/nomes';
 import { useVoltarFecha } from '../hooks/useVoltarFecha';
+import { SobreTelaCheia } from './SobreTelaCheia';
 import './ProgramGuide.css';
 
 // ============================================================
@@ -352,7 +353,9 @@ export const ProgramGuide = memo(function ProgramGuide(props: ProgramGuideProps)
   // O voltar do celular (e o Esc) fecha o guia, não a página.
   useVoltarFecha(props.isOpen, props.onClose);
   if (!props.isOpen) return null;
-  return <GuiaAberto {...props} />;
+  // A camada fica aqui dentro: entrar ou sair da tela cheia refaz o que está nela,
+  // e refazer o `useVoltarFecha` acima fecharia o guia.
+  return <SobreTelaCheia><GuiaAberto {...props} /></SobreTelaCheia>;
 });
 
 function GuiaAberto({ channels, currentChannel, onSelectChannel, onClose }: ProgramGuideProps) {

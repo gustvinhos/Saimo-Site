@@ -11,6 +11,7 @@ import { Busca } from './telas/Busca';
 import { parar as pararRadio } from './services/radioPlayer';
 import { Ajustes } from './telas/Ajustes';
 import { Toast } from './components/Toast';
+import { SobreTelaCheia } from './components/SobreTelaCheia';
 import { NavegacaoMobile } from './components/NavegacaoMobile';
 import { useVoltarFecha } from './hooks/useVoltarFecha';
 import { useCanais } from './hooks/useCanais';
@@ -32,6 +33,7 @@ import type { Movie, SeriesEpisodeInfo } from './types/movie';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { DpadNavigationProvider } from './contexts/DpadContext';
 import { useControleTv } from './hooks/useControleTv';
+import { useElementoEmTelaCheia } from './hooks/useTelaCheia';
 import { DoacaoModal } from './components/DoacaoModal';
 import './App.css';
 import { IconeMaterial } from './components/IconeMaterial';
@@ -119,6 +121,21 @@ function TVPage() {
   if (prevPath !== location.pathname) {
     setPrevPath(location.pathname);
     if (window.innerWidth > 640 || !ehCelular()) {
+      setIsChannelsPanelOpen(true);
+    }
+  }
+
+  // Tela cheia começa só com o vídeo: a lista fecha ao entrar (o botão Canais a
+  // abre por cima) e, se estava aberta, volta ao sair.
+  const emTelaCheia = !!useElementoEmTelaCheia();
+  const [telaCheiaAntes, setTelaCheiaAntes] = useState(emTelaCheia);
+  const [reabrirPainel, setReabrirPainel] = useState(false);
+  if (telaCheiaAntes !== emTelaCheia) {
+    setTelaCheiaAntes(emTelaCheia);
+    if (emTelaCheia) {
+      setReabrirPainel(isChannelsPanelOpen);
+      setIsChannelsPanelOpen(false);
+    } else if (reabrirPainel) {
       setIsChannelsPanelOpen(true);
     }
   }
@@ -247,6 +264,7 @@ function TVPage() {
   useControleTv({
     ativo: !!selectedChannel,
     painelAberto: isChannelsPanelOpen,
+    guiaAberto: isGuideOpen,
     controlesVisiveis: controlsVisible,
     abrirPainel: () => setIsChannelsPanelOpen(true),
     fecharPainel: () => setIsChannelsPanelOpen(false),
@@ -309,20 +327,22 @@ function TVPage() {
             </div>
 
             {/* Gaveta flutuante de canais quando em tela cheia ou celular deitado */}
-            {(isTheaterMode || deitado) && isChannelsPanelOpen && (
-              <PainelDeCanais
-                channels={channels}
-                seletorDeLista={filtroDeLista}
-                activeChannelId={selectedChannel?.id || null}
-                favorites={favorites}
-                isOpen={isChannelsPanelOpen}
-                onClose={() => setIsChannelsPanelOpen(false)}
-                onSelectChannel={(ch) => {
-                  handleSelectChannel(ch);
-                  setIsChannelsPanelOpen(false);
-                }}
-                onToggleFavorite={handleToggleFavorite}
-              />
+            {(isTheaterMode || deitado || emTelaCheia) && isChannelsPanelOpen && (
+              <SobreTelaCheia>
+                <PainelDeCanais
+                  channels={channels}
+                  seletorDeLista={filtroDeLista}
+                  activeChannelId={selectedChannel?.id || null}
+                  favorites={favorites}
+                  isOpen={isChannelsPanelOpen}
+                  onClose={() => setIsChannelsPanelOpen(false)}
+                  onSelectChannel={(ch) => {
+                    handleSelectChannel(ch);
+                    setIsChannelsPanelOpen(false);
+                  }}
+                  onToggleFavorite={handleToggleFavorite}
+                />
+              </SobreTelaCheia>
             )}
           </div>
         )}
@@ -506,36 +526,38 @@ function TVPage() {
             )}
 
             {/* Painel de Canais Flutuante de Vidro como no macOS AoVivo.swift */}
-            <PainelDeCanais
-              channels={channels}
-              seletorDeLista={filtroDeLista}
-              activeChannelId={
-                isMultiScreen && activeSide === 'secondary'
-                  ? secondChannel?.id || null
-                  : selectedChannel?.id || null
-              }
-              favorites={favorites}
-              isOpen={isChannelsPanelOpen}
-              onClose={() => setIsChannelsPanelOpen(false)}
-              onSelectChannel={handleSelectChannel}
-              onToggleFavorite={handleToggleFavorite}
-              onOpenOtherScreen={(ch) => {
-                if (!isMultiScreen) setIsMultiScreen(true);
-                if (activeSide === 'secondary') {
-                  setSelectedChannel(ch);
-                  setLastChannelId(ch.id);
-                  showToast(`Tela 1: ${ch.name}`, 'info');
-                } else {
-                  setSecondChannel(ch);
-                  setActiveSide('secondary');
-                  showToast(`Tela 2: ${ch.name}`, 'info');
+            <SobreTelaCheia>
+              <PainelDeCanais
+                channels={channels}
+                seletorDeLista={filtroDeLista}
+                activeChannelId={
+                  isMultiScreen && activeSide === 'secondary'
+                    ? secondChannel?.id || null
+                    : selectedChannel?.id || null
                 }
-              }}
-              isMultiScreen={isMultiScreen}
-              activeSide={activeSide}
-              onSelectSide={setActiveSide}
-              hasSecondChannel={Boolean(secondChannel)}
-            />
+                favorites={favorites}
+                isOpen={isChannelsPanelOpen}
+                onClose={() => setIsChannelsPanelOpen(false)}
+                onSelectChannel={handleSelectChannel}
+                onToggleFavorite={handleToggleFavorite}
+                onOpenOtherScreen={(ch) => {
+                  if (!isMultiScreen) setIsMultiScreen(true);
+                  if (activeSide === 'secondary') {
+                    setSelectedChannel(ch);
+                    setLastChannelId(ch.id);
+                    showToast(`Tela 1: ${ch.name}`, 'info');
+                  } else {
+                    setSecondChannel(ch);
+                    setActiveSide('secondary');
+                    showToast(`Tela 2: ${ch.name}`, 'info');
+                  }
+                }}
+                isMultiScreen={isMultiScreen}
+                activeSide={activeSide}
+                onSelectSide={setActiveSide}
+                hasSecondChannel={Boolean(secondChannel)}
+              />
+            </SobreTelaCheia>
           </div>
         )}
 
@@ -550,7 +572,9 @@ function TVPage() {
       </Suspense>}
 
       {toast && (
-        <Toast key={toast.id} message={toast.message} type={toast.type} onClose={() => setToast(null)} />
+        <SobreTelaCheia>
+          <Toast key={toast.id} message={toast.message} type={toast.type} onClose={() => setToast(null)} />
+        </SobreTelaCheia>
       )}
     </div>
   );
