@@ -18,6 +18,12 @@ html[data-tamanho] .tv-screen:not(#screen-player):not(#screen-live) {
   transform: scale(var(--k)); transform-origin: 0 0;
   width: calc(1920px / var(--k)); height: calc(1080px / var(--k));
 }
+/* Painel lateral (fontes, filtros, opções) dentro de uma tela ampliada: ocupa a tela, não 1920x1080,
+   que ampliados passavam da borda e escondiam as últimas opções. */
+html[data-tamanho] .tv-screen:not(#screen-player):not(#screen-live) .tv-modal-overlay { width: 100%; height: 100%; }
+html[data-tamanho] .tv-screen:not(#screen-player):not(#screen-live) .tv-escolha { display: flex; flex-direction: column; box-sizing: border-box; }
+html[data-tamanho] .tv-screen:not(#screen-player):not(#screen-live) .tv-escolha > * { flex: 0 0 auto; }
+html[data-tamanho] .tv-screen:not(#screen-player):not(#screen-live) .tv-escolha > .tv-escolha-lista { flex: 0 1 auto; min-height: 0; }
 
 /* O cabeçalho (menu do topo) acompanha o tamanho */
 html[data-tamanho] .tv-menu-tab { height: calc(64px * var(--k)); padding: 0 calc(18px * var(--k)); font-size: calc(30px * var(--k)); }
