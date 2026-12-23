@@ -32,7 +32,7 @@ marcado abaixo; o resto é aceito no arquivo e ignorado até a atualização do 
 | Menu: textos e ícones próprios | sim | sim | sim | sim | só ícones |
 | **Cartões próprios** (proporção, largura, espaços, caixa, lugar do nome) | sim | sim | sim | sim | sim |
 | **Ordem das fileiras** (`layout.fileiras`) | sim | sim | sim | sim | sim |
-| **Ao vivo em painéis** (`layout.aoVivo`) | sim | sim | sim | sim | sim (ainda não visto no aparelho) |
+| **Ao vivo em painéis** (`layout.aoVivo`) | sim | sim | sim | sim | sim |
 | Colunas da grade | sim | sim | só no site | só Windows/Linux | não (só tem fileiras) |
 | Grade em lista | sim | sim | só no site | só Windows/Linux | não |
 | **Barras de progresso** (`barras`) | sim | sim | sim | sim (Vega: só no player) | simples |
@@ -1268,7 +1268,7 @@ canal; aparece só na linha em foco.
 |---|---|---|
 | `textos` | `titulo`, `secundario`, `destaque` | Cores dos títulos; dos números, programas e dicas; e do canal, das barras e do grupo |
 | `titulos` | true/false (true) | "TV AO VIVO", "Categorias" e "Todos os canais" |
-| `contador` | true/false (true) | Canal atual e total, no alto da lista |
+| `contador` | true/false (true) | Canais da categoria aberta e total, no alto da lista |
 | `dicas` | true/false (true) | As frases no pé de cada caixa |
 
 Para trocar as palavras, use `textos` do tema (seção 6) com as chaves `aovivo.painel`,

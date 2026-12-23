@@ -344,3 +344,5 @@ A lista `radios.txt` agora vem como `nome|endereço|logo|estilo|uf`. A tela de r
 - TVs LG: as listas de fontes, legendas e episódios rolam com o ponteiro e a rodinha do controle.
 - "Verificar conexão" diz o que travou, por quê e como resolver (3.8.1).
 - Site: o aviso de que o Saimo é gratuito aparece só na página "/" (no topo, quando ela abre o app no navegador).
+
+**Logo do menu (Samsung/LG):** `tv-native/public/img/icone.png` é só o ladrilho, com fundo transparente.
