@@ -17,7 +17,7 @@ import { useDpad } from '../contexts/dpadContexto';
 export function useControleTv(o: {
   ativo: boolean;
   painelAberto: boolean;
-  /** Guia de programação aberto: as teclas são dele, não do player por trás. */
+  /** Guia de programação aberto: setas e OK são dele, não do player por trás. */
   guiaAberto: boolean;
   controlesVisiveis: boolean;
   abrirPainel: () => void;
@@ -49,6 +49,7 @@ export function useControleTv(o: {
   useEffect(() => {
     if (!ehTv() || !o.painelAberto) return;
     const t = window.setTimeout(() => {
+      if (ref.current.guiaAberto) return; // a lista voltou por trás do guia: o foco é dele
       const atual = document.querySelector('.dpad-focused');
       if (atual?.classList.contains('painel-linha-canal')) return;
       const linha = document.querySelector<HTMLElement>('.painel-linha-canal.no-ar')
